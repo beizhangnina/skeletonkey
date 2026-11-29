@@ -32,6 +32,7 @@ src/apis.ts enforces for apis.yaml, field for field, so one schema covers both f
 Exit code 0 = pass, 1 = fail.  Usage: python3 validate.py [dir]
 """
 import sys, os, re, glob, datetime
+from urllib.parse import urlsplit
 
 try:
     import yaml
@@ -157,7 +158,7 @@ PRICING_KEYS = ['model', 'free_tier', 'starting_price_usd', 'unit',
                 'pricing_url', 'notes', 'api_access_gate', 'min_monthly_usd',
                 'min_prepay_usd', 'gate_source_url', 'free_usage_source_url',
                 'cost_label']
-ENDPOINT_ROW_KEYS = ['method', 'path', 'summary', 'returns', 'docs_url']
+ENDPOINT_ROW_KEYS = ['method', 'path', 'base_url', 'summary', 'returns', 'docs_url']
 
 # ---- the pricing gate (ND-12) ------------------------------------------------
 # Kept byte-identical in meaning to src/apis.ts (API_ACCESS_GATES,
@@ -1001,6 +1002,30 @@ def check_cost_badge(errs, where, e):
                     % (where, expected, got))
 
 
+def check_endpoint_base_url(v):
+    """Returns an error suffix (the part after '<at>.base_url: ') for an
+    invalid `endpoints[].base_url`, or None when `v` is valid -- see
+    ../README.md 'endpoints[].base_url'. `v` is already known to be present
+    on the row (the key exists); absence is the caller's concern, not
+    this function's."""
+    if not isinstance(v, str):
+        return 'expected a string (omit the key when unknown)'
+    if re.search(r'\s', v):
+        return 'expected no query string, fragment, credentials or whitespace'
+    parts = urlsplit(v)
+    if parts.scheme not in ('http', 'https') or not parts.hostname:
+        return 'expected an absolute http(s) URL with a host'
+    if parts.username is not None or parts.password is not None:
+        return 'expected no query string, fragment, credentials or whitespace'
+    if parts.query or parts.fragment:
+        return 'expected no query string, fragment, credentials or whitespace'
+    if v.endswith('/'):
+        return 'expected no trailing slash (path carries the leading "/")'
+    if '{' in v or '}' in v:
+        return 'expected no "{...}" placeholders'
+    return None
+
+
 def check_endpoints(errs, where, e):
     """`endpoints` + `endpoints_note`: `null` means not verified yet, `[]`
     means verified that there is no official self-serve API surface to list
@@ -1053,8 +1078,17 @@ def check_endpoints(errs, where, e):
             errs.append('%s.path: expected no whitespace' % rat)
         else:
             path_key = p
+        base_valid = False
+        if 'base_url' in row:
+            base = row.get('base_url')
+            base_err = check_endpoint_base_url(base)
+            if base_err:
+                errs.append('%s.base_url: %s' % (rat, base_err))
+            else:
+                base_valid = True
         if isinstance(method, str) and path_key:
-            key = '%s %s' % (method, path_key)
+            key = ('%s %s%s' % (method, row.get('base_url'), path_key)) if base_valid \
+                else ('%s %s' % (method, path_key))
             if key in seen:
                 errs.append('%s: duplicate method+path %r' % (rat, key))
             else:

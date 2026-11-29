@@ -160,11 +160,13 @@ same way by both `validate.py` and `src/apis.ts` (and checked for drift by
   pricing_url, notes}`. `model` is one of `free | freemium | pay_as_you_go |
   subscription | prepaid_credits | contact_sales | unknown`, or null.
   `starting_price_usd` is never guessed.
-- **`endpoints`** -- null, or a list of at most 50 `{method, path, summary,
-  returns, docs_url}` rows. `null` means not verified yet; `[]` means verified
-  that there is **no** official self-serve API surface to list, which requires
-  a non-empty `endpoints_note`. `method` is uppercase HTTP; `path` starts with
-  `/`; duplicate `(method, path)` pairs in one row are an error.
+- **`endpoints`** -- null, or a list of at most 50 `{method, path, base_url,
+  summary, returns, docs_url}` rows. `null` means not verified yet; `[]`
+  means verified that there is **no** official self-serve API surface to
+  list, which requires a non-empty `endpoints_note`. `method` is uppercase
+  HTTP; `path` starts with `/`; duplicate `(method, path)` pairs in one row
+  are an error (see `endpoints[].base_url` below for how a shared host
+  changes that).
 - **`endpoints_note`** -- string or null, one line, at most 300 characters:
   why `endpoints` is empty or partial.
 
@@ -175,6 +177,55 @@ hand-filled fields" below for how a rebuild keeps a hand-filled value instead
 of wiping it -- the mechanism is generic and covers these five fields the
 same way it covers `offering` and any other hand-filled extra a shard row
 carries.
+
+### `endpoints[].base_url` (ND-16)
+
+Some vendors serve different endpoints of the same API from different hosts
+-- TinyFish documents `POST /v1/automation/run-sse` on `agent.tinyfish.ai`,
+`POST /` + `DELETE /{session_id}` on `api.browser.tinyfish.ai`, and `GET /`
+on `api.search.tinyfish.ai`. Without a way to say which host a given `path`
+is relative to, those three `GET /`-shaped rows would look identical (or
+worse, collide as duplicates). `base_url` says which host (+ optional path
+prefix) one specific endpoint row is served from:
+
+- **Optional.** Absent means not verified yet -- same as every other
+  endpoint-row field. Never written as `base_url: null`: `build.py` omits
+  the key entirely when it is absent, unlike `summary`/`returns`/`docs_url`
+  on the same row, which always print (`null` when unknown). A shard with an
+  explicit `base_url: null` still parses -- the validator rejects it with
+  "expected a string (omit the key when unknown)" rather than silently
+  accepting it as "unverified".
+- **Value**: an absolute URL with a host, no userinfo, no query string, no
+  fragment, no trailing slash, and no whitespace. `http://` is only meant
+  for a vendor whose own docs list no `https://` form; the validator itself
+  accepts either scheme. May carry a path prefix, e.g.
+  `https://api.example.com/v2`. Never a path-template placeholder
+  (`{...}`) -- a token-in-the-host service like QuickNode's
+  `{your-endpoint-name}.quiknode.pro/{your-token}/` just omits `base_url`
+  for that row.
+- **Full request URL** is `base_url + path`. The no-trailing-slash rule on
+  `base_url` plus the required leading `/` on `path` (already enforced
+  above) is what keeps that concatenation unambiguous.
+- **Duplicate detection**: the `(method, path)` dedupe key above becomes
+  `method base_url+path` for a row that carries `base_url` -- so `GET /` on
+  two different hosts is not a duplicate, but the same `method` +
+  `base_url` + `path` repeated within one row still is.
+
+Validation errors (`<row>` is `entries[N].endpoints[M]` in `src/apis.ts`,
+`<category>.yaml[N].endpoints[M]` in `validate.py`):
+
+```
+<row>.base_url: expected an absolute http(s) URL with a host
+<row>.base_url: expected no trailing slash (path carries the leading "/")
+<row>.base_url: expected no query string, fragment, credentials or whitespace
+<row>.base_url: expected no "{...}" placeholders
+<row>.base_url: expected a string (omit the key when unknown)
+```
+
+Like the rest of `endpoints[]`, a hand-filled `base_url` is preserved
+through a `build.py` rebuild by the generic "Preserving hand-filled fields"
+mechanism below -- `endpoints` as a whole is never computed from `raw/`, so
+the entire list (base_url included) always comes from the old shard row.
 
 ## ND-12 pricing gate
 

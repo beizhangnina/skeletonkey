@@ -40,16 +40,19 @@ apis:
     endpoints:
       - method: "POST"
         path: "/v1/agents"
+        base_url: "https://api.browserbase.com"
         summary: "Create a reusable Agent with a name, optional system prompt, and optional result schema guiding every run that references it."
         returns: "201 with an Agent object containing agentId, name, systemPrompt, resultSchema, createdAt, and updatedAt."
         docs_url: "https://docs.browserbase.com/reference/api/create-an-agent.md"
       - method: "GET"
         path: "/v1/agents"
+        base_url: "https://api.browserbase.com"
         summary: "List agents across the account, filterable by creation time, with limit and cursor pagination."
         returns: "200 with a page of agents: data array, limit, and nextCursor (null when no more results)."
         docs_url: "https://docs.browserbase.com/reference/api/openapi.v1.yaml"
       - method: "POST"
         path: "/v1/agents/runs"
+        base_url: "https://api.browserbase.com"
         summary: "Run a browser agent to complete a natural-language task using web search and browser tooling, optionally with a custom agentId, variables, and browser settings."
         returns: "Response body not stated in the provided excerpt (schema truncated after request fields)."
         docs_url: "https://docs.browserbase.com/reference/api/openapi.v1.yaml"
@@ -106,6 +109,7 @@ apis:
     endpoints:
       - method: "GET"
         path: "/user/migrations"
+        base_url: "https://api.github.com"
         summary: "List every migration the authenticated account owner has started."
         returns: null
         docs_url: "https://docs.github.com/en/rest/migrations/users"

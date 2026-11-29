@@ -621,6 +621,15 @@ export interface ApiPricing {
 export interface ApiEndpoint {
   method: HttpMethod;
   path: string;
+  /**
+   * The vendor's own host (+ optional path prefix) this specific endpoint is
+   * served from, e.g. "https://api.example.com/v2" -- see
+   * ../data/apis/README.md "endpoints[].base_url" (ND-16). Optional: absent
+   * means not verified yet, never null. Distinguishes same-vendor endpoints
+   * served from different hosts (one row's `endpoints[]` all share a
+   * `docs_url`/vendor, but not necessarily a host).
+   */
+  base_url?: string;
   summary: string | null;
   returns: string | null;
   docs_url: string | null;
@@ -1887,6 +1896,39 @@ function validatePricing(errors: string[], at: string, value: unknown): void {
 }
 
 /**
+ * Returns an error suffix (the part after `<row>.base_url: `) for an invalid
+ * `endpoints[].base_url`, or null when `value` is valid -- see
+ * ../data/apis/README.md "endpoints[].base_url" (ND-16). Mirrors Python's
+ * `check_endpoint_base_url` in data/apis/scripts/validate.py exactly.
+ */
+function checkEndpointBaseUrl(value: unknown): string | null {
+  if (typeof value !== "string") return "expected a string (omit the key when unknown)";
+  if (/\s/.test(value)) return "expected no query string, fragment, credentials or whitespace";
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return "expected an absolute http(s) URL with a host";
+  }
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || url.hostname === "") {
+    return "expected an absolute http(s) URL with a host";
+  }
+  if (url.username !== "" || url.password !== "") {
+    return "expected no query string, fragment, credentials or whitespace";
+  }
+  if (url.search !== "" || url.hash !== "") {
+    return "expected no query string, fragment, credentials or whitespace";
+  }
+  if (value.endsWith("/")) {
+    return 'expected no trailing slash (path carries the leading "/")';
+  }
+  if (value.includes("{") || value.includes("}")) {
+    return 'expected no "{...}" placeholders';
+  }
+  return null;
+}
+
+/**
  * Validates `endpoints` and `endpoints_note` together: `null` means not
  * verified yet, `[]` means verified that there is no official self-serve API
  * surface to list -- and an empty list REQUIRES `endpoints_note` to say why,
@@ -1931,7 +1973,7 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
       return;
     }
     const item = raw as Record<string, unknown>;
-    const known = new Set(["method", "path", "summary", "returns", "docs_url"]);
+    const known = new Set(["method", "path", "base_url", "summary", "returns", "docs_url"]);
     for (const key of Object.keys(item)) {
       if (!known.has(key)) errors.push(`${row}.${key}: unknown field`);
     }
@@ -1950,8 +1992,17 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
     } else {
       pathKey = p;
     }
+    let baseValid = false;
+    if ("base_url" in item) {
+      const baseErr = checkEndpointBaseUrl(item["base_url"]);
+      if (baseErr) {
+        errors.push(`${row}.base_url: ${baseErr}`);
+      } else {
+        baseValid = true;
+      }
+    }
     if (typeof method === "string" && pathKey !== "") {
-      const key = `${method} ${pathKey}`;
+      const key = baseValid ? `${method} ${item["base_url"] as string}${pathKey}` : `${method} ${pathKey}`;
       if (seen.has(key)) {
         errors.push(`${row}: duplicate method+path ${JSON.stringify(key)}`);
       } else {
@@ -2551,13 +2602,15 @@ function apiPricing(raw: Record<string, unknown>): ApiPricing {
 }
 
 function apiEndpoint(raw: Record<string, unknown>): ApiEndpoint {
-  return {
+  const endpoint: ApiEndpoint = {
     method: raw["method"] as HttpMethod,
     path: String(raw["path"]),
     summary: typeof raw["summary"] === "string" ? (raw["summary"] as string) : null,
     returns: typeof raw["returns"] === "string" ? (raw["returns"] as string) : null,
     docs_url: typeof raw["docs_url"] === "string" ? (raw["docs_url"] as string) : null,
   };
+  if (typeof raw["base_url"] === "string") endpoint.base_url = raw["base_url"];
+  return endpoint;
 }
 
 function apiAlternative(raw: Record<string, unknown>): ApiAlternative {

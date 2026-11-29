@@ -186,6 +186,7 @@ apis:
     endpoints:
       - method: "GET"
         path: "/product"
+        base_url: "https://api.keepa.com"
         summary: "Retrieve product data and price history by ASIN or product code."
         returns: "Products, including price history, for the requested ASINs or product codes."
         docs_url: "https://keepa.com/api-docs/"
