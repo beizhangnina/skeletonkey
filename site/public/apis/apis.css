@@ -20,10 +20,10 @@
 .apis-page .site-head .wrap > div, .apis-page .head-nav { display: flex; }
 .head-apis { margin-left: auto; margin-right: var(--s-100); }
 .apis-main { padding: var(--s-700) 0 var(--s-900); }
-.apis-main section { padding: 0; }
+.apis-main section:not(.ap-card) { padding: 0; }
 .ap-title { font-family: var(--font-display); font-weight: 400; font-size: var(--f-5); line-height: var(--lh-display); margin: 0 0 var(--s-200); letter-spacing: -0.01em; }
 .ap-lede { font-size: var(--f-1); line-height: var(--lh-lede); color: var(--muted); max-width: 44rem; margin: 0 0 var(--s-400); }
-.ap-lede a, .ap-card a, .ap-small a { color: var(--accent); }
+.ap-lede a, .ap-card a:not(.btn), .ap-small a { color: var(--accent); }
 .ap-crumb { font-size: var(--f--1); color: var(--meta); margin-bottom: var(--s-200); }
 .ap-crumb a { color: var(--accent); }
 .ap-meta { display: flex; gap: var(--s-200); align-items: center; font-size: var(--f--1); color: var(--meta); margin: 0 0 var(--s-300); }

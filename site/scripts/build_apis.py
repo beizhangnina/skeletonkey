@@ -919,10 +919,15 @@ def glasser_preview_card(item):
         links.append(f'<a href="/apis/{E(s)}/">Vendor page</a>')
     elif item.get('vendor_page'):
         links.append(f'<a href="{E(item["vendor_page"])}" rel="noopener">Vendor docs</a>')
+    if price:
+        head, sep, tail = price.partition(' Up to ')
+        price_html = E(head) + (' · Up to ' + E(tail) if sep else '')
+    else:
+        price_html = '—'
     return ('<div class="ap-nd20b-preview-card">'
             f'<h3>{E(name)}</h3><p>{E(purpose)}</p>'
             f'<pre class="ap-nd20b-call"><code>{E(call) if call else "—"}</code></pre>'
-            f'<p class="ap-nd20b-price">{E(price) if price else "—"}</p>'
+            f'<p class="ap-nd20b-price">{price_html}</p>'
             + (f'<p class="ap-nd20b-links">{" · ".join(links)}</p>' if links else '')
             + '</div>')
 
