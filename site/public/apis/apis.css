@@ -117,3 +117,49 @@
 
 /* ND-18: long endpoint paths must wrap at 375px instead of widening the page. */
 .apis-main code, .apis-main .ap-ex, .apis-main td, .apis-main th { overflow-wrap: anywhere; }
+
+/* ---------- ND-20b: TinyFish vendor page + Glasser aggregator page mock.
+   New classes only, prefixed ap-nd20b- -- no existing rule above is changed,
+   and apis.css?v=3 is not bumped, so this file's content can grow without
+   changing the <link> on every other generated page. ---------- */
+.ap-nd20b-purpose strong { color: var(--meta); font-weight: 600; margin-right: var(--s-75); text-transform: uppercase; font-size: var(--f--2); letter-spacing: .04em; vertical-align: middle; }
+.ap-nd20b-cards { display: grid; gap: var(--s-200); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: var(--s-200); }
+.ap-nd20b-product { border: 1px solid var(--border); border-radius: var(--r-base); padding: var(--s-200); background: var(--surface); }
+.ap-nd20b-product h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--f-1); margin: 0 0 var(--s-100); }
+.ap-nd20b-eptable { width: 100%; }
+.ap-nd20b-eptable td:nth-child(4), .ap-nd20b-eptable th:nth-child(4) { text-align: right; }
+.ap-nd20b-eptable .btn { padding: var(--s-100) var(--s-300); font-size: var(--f--1); }
+.ap-nd20b-account { border-style: dashed; }
+.ap-nd20b-btnrow { display: flex; flex-wrap: wrap; gap: var(--s-100); margin-top: var(--s-200); }
+.ap-nd20b-preview-grid { display: grid; gap: var(--s-200); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: var(--s-200); }
+.ap-nd20b-preview-card { border: 1px solid var(--border); border-radius: var(--r-base); padding: var(--s-200); background: var(--surface); }
+.ap-nd20b-preview-card h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--f-1); margin: 0 0 var(--s-75); }
+.ap-nd20b-preview-card p { margin: 0 0 var(--s-75); }
+.ap-nd20b-call { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--f--2); background: var(--accent-wash); border-radius: var(--r-sm); padding: var(--s-100); margin: 0 0 var(--s-75); }
+.ap-nd20b-price { font-weight: 600; }
+.ap-nd20b-links { font-size: var(--f--1); }
+.ap-nd20b-links a { color: var(--accent); margin-right: var(--s-100); }
+.ap-nd20b-fulllist { margin-top: var(--s-300); }
+
+@media (max-width: 639px) {
+  .ap-nd20b-eptable td:nth-child(4), .ap-nd20b-eptable th:nth-child(4) { text-align: left; }
+}
+
+/* ND-20b fix: the eptable's six columns were crushed inside the 52rem .ap-card
+   (shared with every other vendor page) combined with the global
+   `td, th { overflow-wrap: anywhere }` rule above -- Product/Call/Price/Docs
+   lost their min-content width and the Docs .btn stacked letter-by-letter.
+   Desktop-only: widen just these two cards (same idea as #routes) and restore
+   nowrap on the columns that must stay tidy; Does/Limit keep wrapping. */
+@media (min-width: 640px) {
+  .ap-nd20b-calls { max-width: 68rem; }
+  .ap-nd20b-eptable thead th { white-space: nowrap; overflow-wrap: normal; }
+  .ap-nd20b-eptable th:nth-child(1), .ap-nd20b-eptable td:nth-child(1),
+  .ap-nd20b-eptable th:nth-child(3), .ap-nd20b-eptable td:nth-child(3),
+  .ap-nd20b-eptable th:nth-child(4), .ap-nd20b-eptable td:nth-child(4),
+  .ap-nd20b-eptable th:nth-child(6), .ap-nd20b-eptable td:nth-child(6) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  .ap-nd20b-eptable .btn { white-space: nowrap; }
+}

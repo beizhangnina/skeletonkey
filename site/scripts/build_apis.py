@@ -117,6 +117,15 @@ AGG = {a['slug']: a for a in AGGS}
 SRC_MAP = {'glasser': 'glasser', 'monid': 'monid', 'flatkey': 'flatkey', 'apify': 'apify-store', 'rapidapi': 'rapidapi'}
 KEY_UNKNOWN = {'apify-store', 'rapidapi'}   # third-party listings: we did not confirm whether a vendor key is needed
 
+# ND-20b: site/data/aggregator-preview.json -- a human-maintained overlay
+# (Glasser's purpose/use_when/preview[]), validated by
+# data/apis/scripts/validate.py's check_aggregator_preview(), never written
+# into apis.json. Read here only, for the one aggregator page that uses it;
+# missing file or missing entry means that page falls back to the unchanged
+# agg_body().
+_agg_preview_path = os.path.join(SITE_DATA, 'aggregator-preview.json')
+AGG_PREVIEW = ((json.load(open(_agg_preview_path)) or {}).get('aggregators') or {}) if os.path.isfile(_agg_preview_path) else {}
+
 def status(r):
     if r.get('no_public_api'): return 'no-public-api'
     if r.get('sales_only'): return 'sales-only'
@@ -149,6 +158,10 @@ def slug(r): return re.sub(r'[^a-z0-9-]', '-', r['id'].lower())
 # (-> its vendor page) or an aggregator slug such as treg/glasser (-> its
 # aggregator page). ID_INFO resolves the first case; AGG (built above) the second.
 ID_INFO = {r['id']: (slug(r), r.get('name') or r['id']) for r in ENTRIES}
+# ND-20b: raw merged shard row by slug, so the two mock vendor/aggregator
+# pages below can read fields (purpose, use_when) that are not part of the
+# apis.json contract and so are never put on the `public()` dict.
+ENTRY_BY_SLUG = {slug(r): r for r in ENTRIES}
 
 def alt_link(vendor_id):
     if vendor_id in ID_INFO:
@@ -710,7 +723,137 @@ def register_section(x):
                  'assistant, and never sent to this site.')
     return f'<section class="ap-card ap-register" id="register"><h2>Register locally with SkeletonKey</h2><p>{body}</p></section>'
 
+# ---------- ND-20b: TinyFish vendor page mock (slug == 'tinyfish' only) ----------
+# Everything below is only ever called from vendor_body()'s tinyfish branch; no
+# other vendor page is touched. Reads x['endpoints'] (already on the public()
+# dict via the ND-8 passthrough -- product/base_url/price_usd/price_unit/
+# rate_limit/kind already ride along with it) and the raw shard row's
+# purpose/use_when (ENTRY_BY_SLUG, never added to the public() dict).
+def purpose_section(purpose):
+    if not purpose: return ''
+    return f'<p class="ap-lede ap-nd20b-purpose"><strong>Purpose</strong> {E(purpose)}</p>'
+
+def use_when_section(items):
+    if not items: return ''
+    return ('<section class="ap-card ap-nd20b-usewhen"><h2>Use when</h2>'
+            f'<ul class="ap-pick">{"".join(f"<li>{E(b)}</li>" for b in items)}</ul></section>')
+
+def sources_section(x):
+    if not x['sources']: return ''
+    return ('<section class="ap-card"><h2>Sources</h2><ul class="ap-src">'
+            + ''.join(f'<li><a href="{E(u)}" rel="noopener nofollow">{E(u)}</a></li>' for u in x['sources'])
+            + '</ul></section>')
+
+TINYFISH_PRODUCT_ORDER = ['Search', 'Fetch', 'Agent', 'Browser', 'Monitor']
+
+def ep_call_cell(e):
+    return f'<code>{E(e.get("method"))} {E((e.get("base_url") or "") + (e.get("path") or ""))}</code>'
+
+def ep_price_cell(e):
+    if e.get('price_usd') is not None and e.get('price_unit'):
+        return E(f'{money(e["price_usd"])} {e["price_unit"]}')
+    return '—'
+
+def ep_docs_cell(e):
+    return f'<a class="btn btn-secondary" href="{E(e["docs_url"])}" rel="noopener">Docs</a>' if e.get('docs_url') else '—'
+
+def ep_row(e):
+    return (f'<tr><td data-label="Product">{E(e.get("product") or "—")}</td>'
+            f'<td data-label="Does">{E(e.get("summary") or "—")}</td>'
+            f'<td data-label="Call">{ep_call_cell(e)}</td>'
+            f'<td data-label="Price">{ep_price_cell(e)}</td>'
+            f'<td data-label="Limit">{E(e.get("rate_limit") or "—")}</td>'
+            f'<td data-label="Docs">{ep_docs_cell(e)}</td></tr>')
+
+def ep_table(eps):
+    rows_ = ''.join(ep_row(e) for e in eps)
+    hdr = ''.join(f'<th scope="col">{c}</th>' for c in ('Product', 'Does', 'Call', 'Price', 'Limit', 'Docs'))
+    return (f'<div class="ap-scroll"><table class="ap-table ap-nd20b-eptable"><thead><tr>{hdr}</tr></thead>'
+            f'<tbody>{rows_}</tbody></table></div>')
+
+def tinyfish_calls_section(eps):
+    """ND-20b review: one tidy full-width table, one row per capability (Browser
+    gets two rows, same product repeated), price column right-aligned -- not
+    the 5-card minmax grid this replaced. Account endpoints get their own
+    table below, same columns."""
+    caps = [e for e in (eps or []) if e.get('kind') != 'account']
+    ordered = sorted(caps, key=lambda e: TINYFISH_PRODUCT_ORDER.index(e['product']) if e.get('product') in TINYFISH_PRODUCT_ORDER else len(TINYFISH_PRODUCT_ORDER))
+    out = f'<section class="ap-card ap-nd20b-calls" id="calls"><h2>What you can call</h2>{ep_table(ordered)}</section>'
+    acct = [e for e in (eps or []) if e.get('kind') == 'account']
+    if acct:
+        out += f'<section class="ap-card ap-nd20b-calls ap-nd20b-account"><h2>Account</h2>{ep_table(acct)}</section>'
+    return out
+
+def tinyfish_hosts_dl(eps):
+    """ND-20b review: TinyFish has no single base URL -- each product's host
+    comes straight from its endpoint.base_url (never the vendor-level overlay
+    base_url, which is wrong for every product but Agent/Monitor). Grouped by
+    host, in first-seen order, so Agent and Monitor (same host) collapse to
+    one line."""
+    order, host_products = [], {}
+    for e in eps or []:
+        if e.get('kind') == 'account': continue
+        host, prod = e.get('base_url'), e.get('product')
+        if not host or not prod: continue
+        if host not in host_products: host_products[host] = []; order.append(host)
+        if prod not in host_products[host]: host_products[host].append(prod)
+    if not order: return '<dt>Hosts</dt><dd>—</dd>'
+    lines = [f'{E(" & ".join(host_products[h]))}: <code>{E(h)}</code>' for h in order]
+    return f'<dt>Hosts</dt><dd>{"<br>".join(lines)}</dd>'
+
+def tinyfish_connect_section(x):
+    a = x.get('auth') or {}
+    hdr = a.get('header') or ''
+    if hdr.startswith('query:'): auth = f'Query parameter <code>{E(hdr[6:])}</code>'
+    elif hdr: auth = f'<code>{E(hdr)}: {E(a.get("format") or "{key}")}</code>'
+    else: auth = 'Not confirmed'
+    s = x.get('signup') or {}
+    docs_href = x.get('official_docs_url') or x.get('docs_url')
+    buttons = ''
+    if docs_href: buttons += f'<a class="btn btn-secondary" href="{E(docs_href)}" rel="noopener">Official docs</a>'
+    if s.get('url'): buttons += f'<a class="btn btn-primary" href="{E(s["url"])}" rel="noopener">Sign up</a>'
+    return ('<section class="ap-card" id="connect"><h2>Connect</h2><dl class="ap-dl">'
+            f'{tinyfish_hosts_dl(x.get("endpoints"))}'
+            f'<dt>Auth</dt><dd>{E(a.get("type") or "unknown")} · {auth}</dd>'
+            f'<dt>Card required</dt><dd>{yn(s.get("requires_card"))}</dd>'
+            f'<dt>Phone required</dt><dd>{yn(s.get("requires_phone"))}</dd></dl>'
+            + (f'<div class="ap-nd20b-btnrow">{buttons}</div>' if buttons else '') + '</section>')
+
+AGG_NAME_TO_SLUG = {name: s for s, (name, _) in CATS.items()}
+
+def also_on_line(x):
+    if not x['listed_by']: return ''
+    parts = []
+    for name in x['listed_by']:
+        s = AGG_NAME_TO_SLUG.get(name)
+        parts.append(f'<a href="/apis/aggregators/{E(s)}/">{E(name)}</a>' if s and s in AGG else E(name))
+    return f'<p class="ap-small">Also on: {", ".join(parts)}.</p>'
+
+def tinyfish_register_section():
+    return ('<section class="ap-card ap-register" id="register"><h2>Register locally with SkeletonKey</h2>'
+            '<p>This page never collects your key. Install SkeletonKey on your own machine and let your agent '
+            'register TinyFish for you under your own account; the key it gets back stays in your local vault.</p>'
+            '<a class="btn btn-primary" href="/#install">Set up SkeletonKey</a></section>')
+
+def tinyfish_vendor_body(x):
+    raw = ENTRY_BY_SLUG.get(x['slug']) or {}
+    meta = badge(x['status'])
+    b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> {E(x["category"])}</nav>',
+         f'<h1 class="ap-title">{E(x["name"])}</h1>', f'<p class="ap-meta">{meta} <span>Updated {E(x["checked_date"])}</span></p>']
+    b.append(cost_section(x))
+    b.append(purpose_section(raw.get('purpose')))
+    b.append(use_when_section(raw.get('use_when')))
+    b.append(tinyfish_calls_section(x.get('endpoints')))
+    b.append(tinyfish_connect_section(x))
+    b.append(also_on_line(x))
+    b.append(sources_section(x))
+    b.append(tinyfish_register_section())
+    b.append(routes_section(x))
+    return '\n'.join(c for c in b if c)
+
 def vendor_body(x):
+    if x['slug'] == 'tinyfish':
+        return tinyfish_vendor_body(x)
     meta = badge(x['status']) + (' <span class="ap-badge ap-shelved-badge">Shelved</span>' if x['visibility'] == 'hidden' else '')
     b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> {E(x["category"])}</nav>',
          f'<h1 class="ap-title">{E(x["name"])}</h1>', f'<p class="ap-meta">{meta} <span>Updated {E(x["checked_date"])}</span></p>']
@@ -759,7 +902,120 @@ def vendor_body(x):
     b.append(routes_section(x))
     return '\n'.join(c for c in b if c)
 
+# ---------- ND-20b: Glasser aggregator page mock (slug == 'glasser' only) ----------
+# Reads AGG_PREVIEW['glasser'] (site/data/aggregator-preview.json); falls back
+# to the unchanged agg_body() when the overlay or its preview[] is missing, so
+# no preview is ever invented. example_call is rendered exactly as the
+# overlay string -- never src/aggregators.ts's call_path.
+def glasser_preview_card(item):
+    name, purpose, call = item.get('name'), item.get('purpose'), item.get('example_call')
+    price = item.get('price_on_glasser')
+    links = []
+    listing = item.get('glasser_listing_url')
+    if listing: links.append(f'<a href="{E(listing)}" rel="noopener">Glasser listing</a>')
+    idx = item.get('index_id')
+    if idx and idx in ID_INFO:
+        s, _n = ID_INFO[idx]
+        links.append(f'<a href="/apis/{E(s)}/">Vendor page</a>')
+    elif item.get('vendor_page'):
+        links.append(f'<a href="{E(item["vendor_page"])}" rel="noopener">Vendor docs</a>')
+    return ('<div class="ap-nd20b-preview-card">'
+            f'<h3>{E(name)}</h3><p>{E(purpose)}</p>'
+            f'<pre class="ap-nd20b-call"><code>{E(call) if call else "—"}</code></pre>'
+            f'<p class="ap-nd20b-price">{E(price) if price else "—"}</p>'
+            + (f'<p class="ap-nd20b-links">{" · ".join(links)}</p>' if links else '')
+            + '</div>')
+
+def glasser_preview_section(items):
+    return (f'<section class="ap-card ap-nd20b-preview" id="preview"><h2>Preview</h2>'
+            f'<div class="ap-nd20b-preview-grid">{"".join(glasser_preview_card(it) for it in items)}</div></section>')
+
+def glasser_vendor_list_section(a):
+    visible_v = [v for v in a['vendors'] if v['slug'] not in HIDDEN_SLUGS]
+    hidden_n = len(a['vendors']) - len(visible_v)
+    if not visible_v: return ''
+    hidden_note = (f' {hidden_n} more hidden LLM vendor{"" if hidden_n == 1 else "s"} routed here '
+                   f'{"is" if hidden_n == 1 else "are"} not shown by default.') if hidden_n else ''
+    items = ''.join(f'<li class="ap-item" data-q="{E((v["name"] + " " + v["category"]).lower())}">'
+                    f'<a href="/apis/{E(v["slug"])}/"><span class="ap-name">{E(v["name"])}</span>'
+                    f'<span class="ap-cat">{E(v["category"])}</span>'
+                    f'<span class="ap-sum">{E(v["price_text"] or "No price confirmed")}'
+                    f'{" · e.g. " + E(v["example_endpoint"]) if v.get("example_endpoint") else ""}</span></a></li>'
+                    for v in visible_v)
+    return (f'<section class="ap-nd20b-fulllist" id="all-vendors"><h2 class="ap-h2">All vendors routed through {E(a["name"])} ({len(visible_v)})</h2>'
+            f'<p class="ap-note">Prices are the cheapest listing we read on this gateway for that vendor on {E(a["checked_date"])}. '
+            f'Open a vendor page for the side-by-side route table.{hidden_note}</p>'
+            '<form class="ap-filters" role="search" onsubmit="return false">'
+            '<label>Search <input id="ap-nd20b-q" type="search" placeholder="e.g. search, email, weather" autocomplete="off"></label></form>'
+            f'<p class="ap-count" id="ap-nd20b-count" aria-live="polite">{len(visible_v)} shown</p>'
+            f'<ul class="ap-list" id="ap-nd20b-list">{items}</ul>'
+            '<script>(function(){var q=document.getElementById(\'ap-nd20b-q\'),n=document.getElementById(\'ap-nd20b-count\'),'
+            'li=[].slice.call(document.querySelectorAll(\'#ap-nd20b-list .ap-item\'));'
+            'function f(){var t=q.value.trim().toLowerCase(),k=0;li.forEach(function(e){var ok=!t||e.dataset.q.indexOf(t)>-1;e.hidden=!ok;if(ok)k++});n.textContent=k+\' shown\'}'
+            'q.addEventListener(\'input\',f);f();})();</script></section>')
+
+def glasser_agg_body(a, ov):
+    meta = ('<span class="ap-badge ap-shelved-badge">Shelved</span>' if a['visibility'] == 'hidden' else '')
+    b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> <a href="/apis/aggregators/">Aggregators</a></nav>',
+         f'<h1 class="ap-title">{E(a["name"])}</h1>',
+         f'<p class="ap-meta">{meta} <span>Updated {E(a["checked_date"])}</span></p>']
+    if a['visibility'] == 'hidden': b.append(shelved_notice(a.get('collection_scope'), a.get('visibility_note')))
+    purpose = ov.get('purpose')
+    if purpose: b.append(purpose_section(purpose))
+    elif a['what_it_is']: b.append(f'<p class="ap-lede">{E(a["what_it_is"])}</p>')
+    b.append('<section class="ap-card ap-caution"><h2>Before you route through this</h2>'
+             '<p>SkeletonKey lists aggregator gateways as directory entries, not as a recommended access layer. '
+             'A gateway holds one key that stands in for many vendors; keeping your own account and key with each '
+             'vendor keeps you in control of your own data, limits and billing. '
+             '<a href="/#install">Register locally with SkeletonKey</a> instead where you can &mdash; the details '
+             'below are what we read on this gateway\'s own pages, for reference.</p></section>')
+    if not a['verified']: b.append('<section class="ap-card"><h2>Not confirmed</h2><p>We could not read this gateway\'s own pages as of the last updated date, so nothing below is confirmed. Treat it as a lead.</p></section>')
+    b.append(use_when_section(ov.get('use_when')))
+    b.append(glasser_preview_section(ov['preview']))
+    au = a['auth']
+    hdr = au.get('header') or ''
+    if hdr.startswith('query:'): auth = f'Query parameter <code>{E(hdr[6:])}</code>'
+    elif hdr: auth = f'<code>{E(hdr)}: {E(au.get("format") or "{key}")}</code>'
+    else: auth = 'No key (open endpoint)' if a['slug'] == 'agentic-market' else 'Not confirmed'
+    s = a['signup']
+    buttons = ''
+    if a.get('docs_url'): buttons += f'<a class="btn btn-secondary" href="{E(a["docs_url"])}" rel="noopener">Official docs</a>'
+    if s.get('url'): buttons += f'<a class="btn btn-primary" href="{E(s["url"])}" rel="noopener">Sign up</a>'
+    b.append('<section class="ap-card"><h2>Connect</h2><dl class="ap-dl">'
+             f'<dt>Site</dt><dd>{"<a href=\""+E(a["url"])+"\" rel=\"noopener\">"+E(a["url"])+"</a>" if a.get("url") else "—"}</dd>'
+             f'<dt>API base URL</dt><dd>{"<code>"+E(a["api_base_url"])+"</code>" if a.get("api_base_url") else "Not confirmed"}</dd>'
+             f'<dt>Auth</dt><dd>{auth}</dd>'
+             f'<dt>Catalog size claimed</dt><dd>{E(a["provider_count_claimed"] or "—")}</dd></dl>'
+             + (f'<div class="ap-nd20b-btnrow">{buttons}</div>' if buttons else '') + '</section>')
+    b.append('<section class="ap-card"><h2>Sign up</h2><dl class="ap-dl">'
+             f'<dt>Methods</dt><dd>{E(", ".join(s["methods"])) if s["methods"] else "No account needed"}</dd>'
+             f'<dt>Signup page</dt><dd>{"<a href=\""+E(s["url"])+"\" rel=\"noopener\">"+E(s["url"])+"</a>" if s.get("url") else "—"}</dd>'
+             f'<dt>Card required</dt><dd>{yn(s["requires_card"])}</dd>'
+             f'<dt>Free credit or trial</dt><dd>{E(a["free_credit"] or "None stated")}</dd></dl></section>')
+    b.append('<section class="ap-card"><h2>Billing</h2><dl class="ap-dl">'
+             f'<dt>Payment model</dt><dd>{E(", ".join(a["payment_model"]) or "—")}</dd>'
+             f'<dt>How it bills</dt><dd>{E(a["billing_model"] or "Not confirmed")}</dd>'
+             f'<dt>Payment methods</dt><dd>{E(", ".join(a["payment_methods"]) or "—")}</dd>'
+             f'<dt>Fees stated</dt><dd>{E(a["fee_or_markup_policy"] or "None stated")}</dd>'
+             f'<dt>Rate limits</dt><dd>{E(a["rate_limits"] or "None published")}</dd>'
+             f'<dt>Pricing page</dt><dd>{"<a href=\""+E(a["pricing_url"])+"\" rel=\"noopener\">"+E(a["pricing_url"])+"</a>" if a.get("pricing_url") else "—"}</dd></dl></section>')
+    if a['vendors']:
+        sec = glasser_vendor_list_section(a)
+        if sec:
+            b.append(sec)
+        else:
+            hidden_n = len(a['vendors'])
+            b.append(f'<section class="ap-card"><h2>Vendors routed through it</h2><p>{hidden_n} vendor{"" if hidden_n == 1 else "s"} routed here are hidden LLM entries, not shown by default.</p></section>')
+    else:
+        b.append(f'<section class="ap-card"><h2>Vendors routed through it</h2><p>None of the {len(rows)} vendors in our index are listed for this gateway yet.</p></section>')
+    if a['sources']: b.append('<section class="ap-card"><h2>Sources</h2><ul class="ap-src">' + ''.join(f'<li><a href="{E(u)}" rel="noopener nofollow">{E(u)}</a></li>' for u in a['sources']) + '</ul></section>')
+    return '\n'.join(c for c in b if c)
+
 def agg_body(a):
+    if a['slug'] == 'glasser':
+        ov = AGG_PREVIEW.get('glasser') or {}
+        if ov.get('preview'):
+            return glasser_agg_body(a, ov)
     meta = ('<span class="ap-badge ap-shelved-badge">Shelved</span>' if a['visibility'] == 'hidden' else '')
     b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> <a href="/apis/aggregators/">Aggregators</a></nav>',
          f'<h1 class="ap-title">{E(a["name"])}</h1>',
