@@ -652,7 +652,7 @@ def routes_section(x):
             f'<p class="ap-note">For comparison: besides registering your own account (see <a href="#register">Register locally</a> above), '
             f'this data has also shown up through <a href="/apis/aggregators/">aggregator gateways</a>, each billed through that gateway\'s own key, not yours. '
             f'SkeletonKey does not recommend routing your calls through a gateway key instead of your own account. '
-            f'Every figure here is ours, read on the checked date; routes with no price readable there show none confirmed.</p>'
+            f'Every figure here is ours, as of the last updated date; routes with no price readable there show none.</p>'
             f'<div class="ap-scroll"><table class="ap-table ap-routes"><thead><tr>{hdr}</tr></thead><tbody>{body}</tbody></table></div>'
             + (f'<h3>What differs between them</h3><ul class="ap-pick">{pick}</ul>' if pick else '')
             + (f'<h3>Route notes</h3><dl class="ap-dl ap-rnotes">{"".join(notes)}</dl>' if notes else '')
@@ -775,7 +775,7 @@ def agg_body(a):
              'vendor keeps you in control of your own data, limits and billing. '
              '<a href="/#install">Register locally with SkeletonKey</a> instead where you can &mdash; the details '
              'below are what we read on this gateway\'s own pages, for reference.</p></section>')
-    if not a['verified']: b.append('<section class="ap-card"><h2>Not confirmed</h2><p>We could not read this gateway\'s own pages on the checked date, so nothing below is confirmed. Treat it as a lead.</p></section>')
+    if not a['verified']: b.append('<section class="ap-card"><h2>Not confirmed</h2><p>We could not read this gateway\'s own pages as of the last updated date, so nothing below is confirmed. Treat it as a lead.</p></section>')
     au = a['auth']
     hdr = au.get('header') or ''
     if hdr.startswith('query:'): auth = f'Query parameter <code>{E(hdr[6:])}</code>'
