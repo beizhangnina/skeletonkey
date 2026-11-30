@@ -31,7 +31,7 @@ src/apis.ts enforces for apis.yaml, field for field, so one schema covers both f
 
 Exit code 0 = pass, 1 = fail.  Usage: python3 validate.py [dir]
 """
-import sys, os, re, glob, datetime
+import sys, os, re, glob, datetime, json
 
 try:
     import yaml
@@ -50,7 +50,7 @@ REQUIRED = ['id', 'name', 'capability', 'category', 'provider_url', 'docs_url',
 OPTIONAL = ['offering', 'access_modes', 'official_docs_url', 'auth', 'pricing',
             'endpoints', 'endpoints_note', 'alternatives', 'alternatives_note',
             'cost_badge', 'collection_scope', 'visibility', 'visibility_note',
-            'usage_api']
+            'usage_api', 'purpose', 'use_when']
 
 # ---- catalog scope (Bei, 2026-11-24) ----------------------------------------
 # Kept byte-identical in meaning to src/apis.ts (COLLECTION_SCOPES, VISIBILITIES,
@@ -157,7 +157,34 @@ PRICING_KEYS = ['model', 'free_tier', 'starting_price_usd', 'unit',
                 'pricing_url', 'notes', 'api_access_gate', 'min_monthly_usd',
                 'min_prepay_usd', 'gate_source_url', 'free_usage_source_url',
                 'cost_label']
-ENDPOINT_ROW_KEYS = ['method', 'path', 'summary', 'returns', 'docs_url']
+ENDPOINT_ROW_KEYS = ['method', 'path', 'summary', 'returns', 'docs_url',
+                     'product', 'base_url', 'price_usd', 'price_unit',
+                     'rate_limit', 'kind']
+
+# ---- the endpoint product/price/base_url fields (ND-20a) --------------------
+# Kept byte-identical in meaning to src/apis.ts (ENDPOINT_KINDS,
+# ENDPOINT_PRODUCT_MAX, ENDPOINT_PRICE_UNIT_MAX, ENDPOINT_RATE_LIMIT_MAX).
+# test/nd20a-layout-data.test.ts asserts the lists have not drifted apart.
+# None of these six are ever written as an explicit `null` -- "unknown" means
+# the key is omitted, never present-with-null (unlike every ND-8/ND-12 field
+# above, which uses null-when-unknown).
+ENDPOINT_NEW_KEYS = ['product', 'base_url', 'price_usd', 'price_unit',
+                     'rate_limit', 'kind']
+ENDPOINT_KINDS = ['product', 'account']
+ENDPOINT_PRODUCT_MAX = 40
+ENDPOINT_PRICE_UNIT_MAX = 60
+ENDPOINT_RATE_LIMIT_MAX = 160
+# Absolute https URL, scheme+host[+base path], no trailing slash, no query.
+BASE_URL_RE = re.compile(r'^https://[^\s?]+$')
+
+# ---- vendor top-level purpose / use_when (ND-20a) ----------------------------
+# Kept byte-identical in meaning to src/apis.ts (PURPOSE_MAX, USE_WHEN_MIN,
+# USE_WHEN_MAX, USE_WHEN_ITEM_MAX). Also null-when-unknown-means-omit, like
+# the endpoint fields above.
+PURPOSE_MAX = 200
+USE_WHEN_MIN = 2
+USE_WHEN_MAX = 4
+USE_WHEN_ITEM_MAX = 140
 
 # ---- the pricing gate (ND-12) ------------------------------------------------
 # Kept byte-identical in meaning to src/apis.ts (API_ACCESS_GATES,
@@ -187,6 +214,115 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # whatever shard directory a caller passes to main(). A vendor_id may point at
 # a root apis.yaml entry regardless of which shard directory is being checked.
 REPO_APIS_YAML = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'apis.yaml'))
+REPO_ROOT = os.path.dirname(REPO_APIS_YAML)
+# The hand-maintained aggregator preview overlay (ND-20a) -- NOT a shard, so
+# it is checked unconditionally here rather than via the `root` shard
+# directory main() was given. See ../../site/data/README.md.
+AGGREGATOR_PREVIEW_JSON = os.path.join(REPO_ROOT, 'site', 'data', 'aggregator-preview.json')
+PREVIEW_MIN = 6
+PREVIEW_MAX = 8
+PREVIEW_ENTRY_KEYS = ['name', 'purpose', 'purpose_source', 'purpose_source_url',
+                      'example_call', 'price_on_glasser', 'glasser_listing_url',
+                      'vendor_page', 'index_id']
+PREVIEW_REQUIRED_KEYS = ['name', 'purpose', 'purpose_source', 'purpose_source_url',
+                         'glasser_listing_url', 'vendor_page']
+PREVIEW_SOURCES = {'glasser_listing', 'index_summary'}
+PREVIEW_PURPOSE_MAX = 200
+GLASSER_LISTING_RE = re.compile(r'^https://glasser\.ai/data-sources/[a-z0-9-]+$')
+
+
+def check_aggregator_preview(errs, path=AGGREGATOR_PREVIEW_JSON):
+    """Validates the hand-maintained `site/data/aggregator-preview.json`
+    overlay (ND-20a), when present. Not a shard -- see "Layout" in
+    ../../site/data/README.md for why the hand-maintained preview lives here
+    rather than in `site/data/routes/aggregators.json` (which
+    `export_site_data.py` regenerates and would wipe hand-added keys)."""
+    if not os.path.exists(path):
+        return
+    try:
+        with open(path) as fh:
+            doc = json.load(fh)
+    except ValueError as exc:
+        errs.append('aggregator-preview.json: failed to parse (%s)' % exc)
+        return
+    if not isinstance(doc, dict):
+        errs.append('aggregator-preview.json: expected a top-level mapping')
+        return
+    for k in doc:
+        if k not in ('aggregators', 'checked'):
+            errs.append('aggregator-preview.json.%s: unknown top-level key' % k)
+    if not iso_date(doc.get('checked')):
+        errs.append('aggregator-preview.json.checked: expected an ISO date (YYYY-MM-DD)')
+
+    aggs = doc.get('aggregators')
+    if not isinstance(aggs, dict) or not aggs:
+        errs.append('aggregator-preview.json.aggregators: expected a non-empty mapping')
+        return
+    for slug, agg in aggs.items():
+        at = 'aggregator-preview.json.aggregators.%s' % slug
+        if not isinstance(agg, dict):
+            errs.append('%s: expected a mapping' % at)
+            continue
+        for k in agg:
+            if k not in ('purpose', 'use_when', 'preview'):
+                errs.append('%s.%s: unknown field' % (at, k))
+        check_purpose_use_when(errs, at, agg)
+
+        preview = agg.get('preview')
+        if not isinstance(preview, list):
+            errs.append('%s.preview: expected a list' % at)
+            continue
+        if not (PREVIEW_MIN <= len(preview) <= PREVIEW_MAX):
+            errs.append('%s.preview: expected %d-%d entries, got %d'
+                        % (at, PREVIEW_MIN, PREVIEW_MAX, len(preview)))
+        names, purposes = set(), set()
+        for n, row in enumerate(preview):
+            rat = '%s.preview[%d]' % (at, n)
+            if not isinstance(row, dict):
+                errs.append('%s: expected a mapping' % rat)
+                continue
+            for k in row:
+                if k not in PREVIEW_ENTRY_KEYS:
+                    errs.append('%s.%s: unknown field' % (rat, k))
+            for req in PREVIEW_REQUIRED_KEYS:
+                v = row.get(req)
+                if not isinstance(v, str) or not v.strip():
+                    errs.append('%s.%s: required non-empty string' % (rat, req))
+
+            name = row.get('name')
+            if isinstance(name, str):
+                if name in names:
+                    errs.append('%s.name: duplicate %r' % (rat, name))
+                names.add(name)
+
+            purpose = row.get('purpose')
+            if isinstance(purpose, str):
+                if len(purpose) > PREVIEW_PURPOSE_MAX:
+                    errs.append('%s.purpose: expected at most %d characters, got %d'
+                                % (rat, PREVIEW_PURPOSE_MAX, len(purpose)))
+                if purpose in purposes:
+                    errs.append('%s.purpose: duplicate purpose text' % rat)
+                purposes.add(purpose)
+
+            src = row.get('purpose_source')
+            if src is not None and src not in PREVIEW_SOURCES:
+                errs.append('%s.purpose_source: expected one of %s'
+                            % (rat, ' | '.join(sorted(PREVIEW_SOURCES))))
+
+            for urlkey in ('purpose_source_url', 'vendor_page'):
+                v = row.get(urlkey)
+                if v is not None and not is_url(v):
+                    errs.append('%s.%s: expected an http(s) URL' % (rat, urlkey))
+
+            listing = row.get('glasser_listing_url')
+            if listing is not None and not GLASSER_LISTING_RE.match(listing):
+                errs.append('%s.glasser_listing_url: expected'
+                            ' https://glasser.ai/data-sources/<slug>' % rat)
+
+            for optkey in ('example_call', 'price_on_glasser', 'index_id'):
+                v = row.get(optkey)
+                if v is not None and not isinstance(v, str):
+                    errs.append('%s.%s: expected a string or omitted' % (rat, optkey))
 
 
 def derive_cost_badge(pricing):
@@ -765,6 +901,46 @@ def check_collection(errs, where, e):
                         % (where, VISIBILITY_NOTE_MAX, len(note)))
 
 
+def check_purpose_use_when(errs, where, e):
+    """`purpose` + `use_when` (ND-20a): a one-line statement of what this
+    vendor's API is for, plus 2-4 one-line usage scenarios. Both optional;
+    unlike every ND-8/ND-12 field, an explicit `null` is rejected rather than
+    treated as "unknown" -- omit the key instead."""
+    if 'purpose' in e:
+        purpose = e.get('purpose')
+        if purpose is None:
+            errs.append('%s.purpose: explicit null not allowed -- omit the key'
+                        ' when unknown' % where)
+        elif not isinstance(purpose, str) or not purpose.strip():
+            errs.append('%s.purpose: expected a non-empty string or omitted' % where)
+        elif '\n' in purpose or '\r' in purpose:
+            errs.append('%s.purpose: expected a single line (no line breaks)' % where)
+        elif len(purpose) > PURPOSE_MAX:
+            errs.append('%s.purpose: expected at most %d characters, got %d'
+                        % (where, PURPOSE_MAX, len(purpose)))
+
+    if 'use_when' in e:
+        use_when = e.get('use_when')
+        if use_when is None:
+            errs.append('%s.use_when: explicit null not allowed -- omit the key'
+                        ' when unknown' % where)
+        elif not isinstance(use_when, list):
+            errs.append('%s.use_when: expected a list or omitted' % where)
+        else:
+            if not (USE_WHEN_MIN <= len(use_when) <= USE_WHEN_MAX):
+                errs.append('%s.use_when: expected %d-%d entries, got %d'
+                            % (where, USE_WHEN_MIN, USE_WHEN_MAX, len(use_when)))
+            for i, s in enumerate(use_when):
+                item = '%s.use_when[%d]' % (where, i)
+                if not isinstance(s, str) or not s.strip():
+                    errs.append('%s: expected a non-empty string' % item)
+                elif '\n' in s or '\r' in s:
+                    errs.append('%s: expected a single line (no line breaks)' % item)
+                elif len(s) > USE_WHEN_ITEM_MAX:
+                    errs.append('%s: expected at most %d characters, got %d'
+                                % (item, USE_WHEN_ITEM_MAX, len(s)))
+
+
 def check_structured_fields(errs, where, e, known_vendor_ids):
     """The five structured core fields (ND-8): `official_docs_url`, `auth`,
     `pricing`, `endpoints`, `endpoints_note`, plus the ND-12 pricing-gate
@@ -1054,9 +1230,13 @@ def check_endpoints(errs, where, e):
         else:
             path_key = p
         if isinstance(method, str) and path_key:
-            key = '%s %s' % (method, path_key)
+            # ND-20a: a row's own base_url joins the key -- two endpoints that
+            # share a method+path on DIFFERENT hosts (api.search.tinyfish.ai's
+            # `POST /` vs api.fetch.tinyfish.ai's `POST /`) are not duplicates.
+            # A row with no base_url keys the same way it always did.
+            key = '%s %s %s' % (method, row.get('base_url') or '', path_key)
             if key in seen:
-                errs.append('%s: duplicate method+path %r' % (rat, key))
+                errs.append('%s: duplicate method+path %r' % (rat, '%s %s' % (method, path_key)))
             else:
                 seen.add(key)
         summary = row.get('summary')
@@ -1079,6 +1259,75 @@ def check_endpoints(errs, where, e):
                             % (rat, ENDPOINT_RETURNS_MAX, len(returns)))
         if row.get('docs_url') is not None and not is_url(row.get('docs_url')):
             errs.append('%s.docs_url: expected an http(s) URL or null' % rat)
+
+        # ---- product/price/base_url (ND-20a) ---------------------------------
+        # Unlike every field above, an explicit null on one of these six is
+        # rejected outright -- "unknown" means the key is omitted.
+        for k in ENDPOINT_NEW_KEYS:
+            if k in row and row.get(k) is None:
+                errs.append('%s.%s: explicit null not allowed -- omit the key'
+                            ' when unknown' % (rat, k))
+
+        product = row.get('product')
+        if product is not None:
+            if not isinstance(product, str) or not product.strip():
+                errs.append('%s.product: expected a non-empty string or omitted' % rat)
+            elif '\n' in product or '\r' in product:
+                errs.append('%s.product: expected a single line (no line breaks)' % rat)
+            elif len(product) > ENDPOINT_PRODUCT_MAX:
+                errs.append('%s.product: expected at most %d characters, got %d'
+                            % (rat, ENDPOINT_PRODUCT_MAX, len(product)))
+
+        base_url = row.get('base_url')
+        if base_url is not None:
+            if not isinstance(base_url, str) or not BASE_URL_RE.match(base_url):
+                errs.append('%s.base_url: expected an absolute https URL'
+                            ' (scheme+host[+path], no trailing slash, no query)'
+                            ' or omitted' % rat)
+            elif base_url.endswith('/'):
+                errs.append('%s.base_url: must not have a trailing slash' % rat)
+            elif '?' in base_url:
+                errs.append('%s.base_url: must not include a query string' % rat)
+        if base_url is not None and isinstance(p, str) and p.startswith('http'):
+            errs.append('%s.path: must be relative (not starting with http) when'
+                        ' base_url is set' % rat)
+
+        price_usd = row.get('price_usd')
+        if price_usd is not None:
+            if isinstance(price_usd, bool) or not isinstance(price_usd, (int, float)) or price_usd < 0:
+                errs.append('%s.price_usd: expected a non-negative number or omitted' % rat)
+
+        price_unit = row.get('price_unit')
+        if price_unit is not None:
+            if not isinstance(price_unit, str) or not price_unit.strip():
+                errs.append('%s.price_unit: expected a non-empty string or omitted' % rat)
+            elif '\n' in price_unit or '\r' in price_unit:
+                errs.append('%s.price_unit: expected a single line (no line breaks)' % rat)
+            elif len(price_unit) > ENDPOINT_PRICE_UNIT_MAX:
+                errs.append('%s.price_unit: expected at most %d characters, got %d'
+                            % (rat, ENDPOINT_PRICE_UNIT_MAX, len(price_unit)))
+
+        has_price_usd = 'price_usd' in row and row.get('price_usd') is not None
+        has_price_unit = 'price_unit' in row and row.get('price_unit') is not None
+        if has_price_usd and not has_price_unit:
+            errs.append('%s.price_unit: required when price_usd is present' % rat)
+        if has_price_unit and not has_price_usd:
+            errs.append('%s.price_usd: required when price_unit is present' % rat)
+
+        rate_limit = row.get('rate_limit')
+        if rate_limit is not None:
+            if not isinstance(rate_limit, str) or not rate_limit.strip():
+                errs.append('%s.rate_limit: expected a non-empty string or omitted' % rat)
+            elif '\n' in rate_limit or '\r' in rate_limit:
+                errs.append('%s.rate_limit: expected a single line (no line breaks)' % rat)
+            elif len(rate_limit) > ENDPOINT_RATE_LIMIT_MAX:
+                errs.append('%s.rate_limit: expected at most %d characters, got %d'
+                            % (rat, ENDPOINT_RATE_LIMIT_MAX, len(rate_limit)))
+
+        kind = row.get('kind')
+        if kind is not None and kind not in ENDPOINT_KINDS:
+            errs.append('%s.kind: expected one of %s or omitted'
+                        % (rat, ' | '.join(ENDPOINT_KINDS)))
 
 
 def main(root):
@@ -1171,6 +1420,7 @@ def main(root):
             if 'offering' in e:
                 check_offering(errs, where, e['offering'])
             check_structured_fields(errs, where, e, known_ids)
+            check_purpose_use_when(errs, where, e)
 
             check_collection(errs, where, e)
 
@@ -1183,6 +1433,8 @@ def main(root):
                 datetime.date.fromisoformat(str(d))
             except (ValueError, TypeError):
                 errs.append('%s: checked_date=%r is not an ISO date' % (where, d))
+
+    check_aggregator_preview(errs)
 
     print('shards: %d   entries: %d   unique ids: %d'
           % (len(files), total, len(seen_ids)))

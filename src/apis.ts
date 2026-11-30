@@ -565,6 +565,29 @@ export const ALTERNATIVES_WHY_MAX = 200;
 export const ALTERNATIVES_NOTE_MAX = 300;
 
 /**
+ * `kind` an `endpoints[]` row may carry (ND-20a): `product` (a billed
+ * capability) or `account` (wallet/usage plumbing). Absent = `product`.
+ */
+export const ENDPOINT_KINDS = ["product", "account"] as const;
+export type EndpointKind = (typeof ENDPOINT_KINDS)[number];
+
+/**
+ * Length caps for the endpoint product/price/base_url fields (ND-20a).
+ * Unlike every ND-8/ND-12 field, none of these six is ever written as an
+ * explicit `null` -- "unknown" means the key is omitted.
+ */
+export const ENDPOINT_PRODUCT_MAX = 40;
+export const ENDPOINT_PRICE_UNIT_MAX = 60;
+export const ENDPOINT_RATE_LIMIT_MAX = 160;
+
+/** A vendor's one-line `purpose` (ND-20a). Also null-is-rejected, omit-when-unknown. */
+export const PURPOSE_MAX = 200;
+/** `use_when[]` (ND-20a): 2-4 one-line usage scenarios. */
+export const USE_WHEN_MIN = 2;
+export const USE_WHEN_MAX = 4;
+export const USE_WHEN_ITEM_MAX = 140;
+
+/**
  * How a vendor's endpoint is credentialed. `type` is required whenever this
  * block exists; `header`/`format` are null-when-unknown, and both must be null
  * when `type` is `none` -- a vendor with no credential has nothing to name.
@@ -617,13 +640,33 @@ export interface ApiPricing {
   cost_label: CostLabel | null;
 }
 
-/** One documented endpoint: a method, a path, and what it is for. */
+/**
+ * One documented endpoint: a method, a path, and what it is for.
+ *
+ * The six ND-20a fields below are all optional and, unlike the rest of this
+ * interface, never null-when-unknown -- "unknown" means the key is absent.
+ * `base_url`, when present, makes `path` relative to it (an absolute `path`
+ * starting with `http` is rejected); `price_unit` is required exactly when
+ * `price_usd` is, and vice versa; `kind` absent means `"product"`.
+ */
 export interface ApiEndpoint {
   method: HttpMethod;
   path: string;
   summary: string | null;
   returns: string | null;
   docs_url: string | null;
+  /** Short capability name shown beside this row, e.g. "Search". <=40 chars. */
+  product?: string;
+  /** Absolute https URL: scheme+host[+base path], no trailing slash, no query. */
+  base_url?: string;
+  /** USD price per `price_unit`. >= 0. */
+  price_usd?: number;
+  /** e.g. "per request", "per minute". Required iff `price_usd` is present. */
+  price_unit?: string;
+  /** Short single-line limit string, e.g. "30 req/min". <=160 chars. */
+  rate_limit?: string;
+  /** `"product"` | `"account"`. Absent means `"product"`. */
+  kind?: EndpointKind;
 }
 
 /**
@@ -804,6 +847,15 @@ export interface ApiEntry {
   visibility?: Visibility | null;
   /** Why visibility is hidden, one line, <= VISIBILITY_NOTE_MAX chars. */
   visibility_note?: string | null;
+
+  // --- vendor top-level purpose / use_when (ND-20a) -------------------------
+  // Optional, and -- unlike every field above -- never null-when-unknown:
+  // "unknown" means the key is omitted, not present with an explicit null.
+
+  /** One-line statement of what this vendor's API is for. <=PURPOSE_MAX chars. */
+  purpose?: string;
+  /** 2-4 one-line usage scenarios, each <=USE_WHEN_ITEM_MAX chars. */
+  use_when?: string[];
 }
 
 export interface ApisDocument {
@@ -866,6 +918,8 @@ const OPTIONAL_FIELDS = [
   "collection_scope",
   "visibility",
   "visibility_note",
+  "purpose",
+  "use_when",
 ] as const;
 
 /** Optional auth URLs, all validated the same way: an http(s) URL or null. */
@@ -1159,6 +1213,15 @@ function isHttpUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * An `endpoints[].base_url` (ND-20a): absolute https URL, scheme+host[+base
+ * path], no trailing slash, no query string.
+ */
+function isHttpsBaseUrl(value: string): boolean {
+  if (!/^https:\/\/[^\s?]+$/.test(value)) return false;
+  return !value.endsWith("/") && !value.includes("?");
 }
 
 /**
@@ -1688,6 +1751,52 @@ function validateStructuredFields(
   validateEndpoints(errors, at, entry);
   validateAlternatives(errors, at, entry, knownVendorIds, selfId);
   validateCostBadge(errors, at, entry);
+  validatePurposeUseWhen(errors, at, entry);
+}
+
+/**
+ * Validates `purpose` + `use_when` (ND-20a): a one-line statement of what
+ * this vendor's API is for, plus 2-4 one-line usage scenarios. Both
+ * optional, and -- unlike every other field this function's siblings check
+ * -- an explicit `null` is rejected rather than treated as "unknown"; omit
+ * the key instead.
+ */
+export function validatePurposeUseWhen(errors: string[], at: string, entry: Record<string, unknown>): void {
+  if ("purpose" in entry) {
+    const purpose = entry["purpose"];
+    if (purpose === null) {
+      errors.push(`${at}.purpose: explicit null not allowed -- omit the key when unknown`);
+    } else if (typeof purpose !== "string" || purpose.trim() === "") {
+      errors.push(`${at}.purpose: expected a non-empty string or omitted`);
+    } else if (/[\r\n]/.test(purpose)) {
+      errors.push(`${at}.purpose: expected a single line (no line breaks)`);
+    } else if (purpose.length > PURPOSE_MAX) {
+      errors.push(`${at}.purpose: expected at most ${PURPOSE_MAX} characters, got ${purpose.length}`);
+    }
+  }
+
+  if ("use_when" in entry) {
+    const useWhen = entry["use_when"];
+    if (useWhen === null) {
+      errors.push(`${at}.use_when: explicit null not allowed -- omit the key when unknown`);
+    } else if (!Array.isArray(useWhen)) {
+      errors.push(`${at}.use_when: expected a list or omitted`);
+    } else {
+      if (useWhen.length < USE_WHEN_MIN || useWhen.length > USE_WHEN_MAX) {
+        errors.push(`${at}.use_when: expected ${USE_WHEN_MIN}-${USE_WHEN_MAX} entries, got ${useWhen.length}`);
+      }
+      useWhen.forEach((item, index) => {
+        const row = `${at}.use_when[${index}]`;
+        if (typeof item !== "string" || item.trim() === "") {
+          errors.push(`${row}: expected a non-empty string`);
+        } else if (/[\r\n]/.test(item)) {
+          errors.push(`${row}: expected a single line (no line breaks)`);
+        } else if (item.length > USE_WHEN_ITEM_MAX) {
+          errors.push(`${row}: expected at most ${USE_WHEN_ITEM_MAX} characters, got ${item.length}`);
+        }
+      });
+    }
+  }
 }
 
 /**
@@ -1931,9 +2040,29 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
       return;
     }
     const item = raw as Record<string, unknown>;
-    const known = new Set(["method", "path", "summary", "returns", "docs_url"]);
+    const known = new Set([
+      "method",
+      "path",
+      "summary",
+      "returns",
+      "docs_url",
+      "product",
+      "base_url",
+      "price_usd",
+      "price_unit",
+      "rate_limit",
+      "kind",
+    ]);
     for (const key of Object.keys(item)) {
       if (!known.has(key)) errors.push(`${row}.${key}: unknown field`);
+    }
+    // ---- product/price/base_url (ND-20a) -------------------------------------
+    // Unlike every field below, an explicit null on one of these six is
+    // rejected outright -- "unknown" means the key is omitted.
+    for (const key of ["product", "base_url", "price_usd", "price_unit", "rate_limit", "kind"] as const) {
+      if (key in item && item[key] === null) {
+        errors.push(`${row}.${key}: explicit null not allowed -- omit the key when unknown`);
+      }
     }
     const method = item["method"];
     if (typeof method !== "string" || !(HTTP_METHODS as readonly string[]).includes(method)) {
@@ -1951,9 +2080,14 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
       pathKey = p;
     }
     if (typeof method === "string" && pathKey !== "") {
-      const key = `${method} ${pathKey}`;
+      // ND-20a: a row's own base_url joins the key -- two endpoints that
+      // share a method+path on DIFFERENT hosts (api.search.tinyfish.ai's
+      // `POST /` vs api.fetch.tinyfish.ai's `POST /`) are not duplicates. A
+      // row with no base_url keys the same way it always did.
+      const itemBaseUrl = typeof item["base_url"] === "string" ? item["base_url"] : "";
+      const key = `${method} ${itemBaseUrl} ${pathKey}`;
       if (seen.has(key)) {
-        errors.push(`${row}: duplicate method+path ${JSON.stringify(key)}`);
+        errors.push(`${row}: duplicate method+path ${JSON.stringify(`${method} ${pathKey}`)}`);
       } else {
         seen.add(key);
       }
@@ -1981,6 +2115,74 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
     const docsUrl = item["docs_url"];
     if (docsUrl !== null && docsUrl !== undefined && !(typeof docsUrl === "string" && isHttpUrl(docsUrl))) {
       errors.push(`${row}.docs_url: expected an http(s) URL or null`);
+    }
+
+    const product = item["product"];
+    if (product !== undefined && product !== null) {
+      if (typeof product !== "string" || product.trim() === "") {
+        errors.push(`${row}.product: expected a non-empty string or omitted`);
+      } else if (/[\r\n]/.test(product)) {
+        errors.push(`${row}.product: expected a single line (no line breaks)`);
+      } else if (product.length > ENDPOINT_PRODUCT_MAX) {
+        errors.push(`${row}.product: expected at most ${ENDPOINT_PRODUCT_MAX} characters, got ${product.length}`);
+      }
+    }
+
+    const baseUrl = item["base_url"];
+    if (baseUrl !== undefined && baseUrl !== null) {
+      if (typeof baseUrl !== "string" || !isHttpsBaseUrl(baseUrl)) {
+        errors.push(
+          `${row}.base_url: expected an absolute https URL (scheme+host[+path], no trailing slash, no query) or omitted`,
+        );
+      }
+    }
+    if (baseUrl !== undefined && baseUrl !== null && typeof p === "string" && p.startsWith("http")) {
+      errors.push(`${row}.path: must be relative (not starting with http) when base_url is set`);
+    }
+
+    const priceUsd = item["price_usd"];
+    if (priceUsd !== undefined && priceUsd !== null) {
+      if (typeof priceUsd !== "number" || !Number.isFinite(priceUsd) || priceUsd < 0) {
+        errors.push(`${row}.price_usd: expected a non-negative number or omitted`);
+      }
+    }
+
+    const priceUnit = item["price_unit"];
+    if (priceUnit !== undefined && priceUnit !== null) {
+      if (typeof priceUnit !== "string" || priceUnit.trim() === "") {
+        errors.push(`${row}.price_unit: expected a non-empty string or omitted`);
+      } else if (/[\r\n]/.test(priceUnit)) {
+        errors.push(`${row}.price_unit: expected a single line (no line breaks)`);
+      } else if (priceUnit.length > ENDPOINT_PRICE_UNIT_MAX) {
+        errors.push(`${row}.price_unit: expected at most ${ENDPOINT_PRICE_UNIT_MAX} characters, got ${priceUnit.length}`);
+      }
+    }
+
+    const hasPriceUsd = "price_usd" in item && item["price_usd"] !== null && item["price_usd"] !== undefined;
+    const hasPriceUnit = "price_unit" in item && item["price_unit"] !== null && item["price_unit"] !== undefined;
+    if (hasPriceUsd && !hasPriceUnit) {
+      errors.push(`${row}.price_unit: required when price_usd is present`);
+    }
+    if (hasPriceUnit && !hasPriceUsd) {
+      errors.push(`${row}.price_usd: required when price_unit is present`);
+    }
+
+    const rateLimit = item["rate_limit"];
+    if (rateLimit !== undefined && rateLimit !== null) {
+      if (typeof rateLimit !== "string" || rateLimit.trim() === "") {
+        errors.push(`${row}.rate_limit: expected a non-empty string or omitted`);
+      } else if (/[\r\n]/.test(rateLimit)) {
+        errors.push(`${row}.rate_limit: expected a single line (no line breaks)`);
+      } else if (rateLimit.length > ENDPOINT_RATE_LIMIT_MAX) {
+        errors.push(`${row}.rate_limit: expected at most ${ENDPOINT_RATE_LIMIT_MAX} characters, got ${rateLimit.length}`);
+      }
+    }
+
+    const kind = item["kind"];
+    if (kind !== undefined && kind !== null) {
+      if (typeof kind !== "string" || !(ENDPOINT_KINDS as readonly string[]).includes(kind)) {
+        errors.push(`${row}.kind: expected one of ${ENDPOINT_KINDS.join(" | ")} or omitted`);
+      }
     }
   });
 }
@@ -2517,6 +2719,14 @@ function optionalStructuredFields(entry: Record<string, unknown>): Partial<ApiEn
     out["cost_badge"] =
       typeof raw === "string" && (COST_BADGES as readonly string[]).includes(raw) ? (raw as CostBadge) : null;
   }
+  // ND-20a: optional, never null-when-unknown -- only copied when the
+  // validator already accepted a non-null value (see validatePurposeUseWhen).
+  if ("purpose" in entry && typeof entry["purpose"] === "string") {
+    out["purpose"] = entry["purpose"];
+  }
+  if ("use_when" in entry && Array.isArray(entry["use_when"])) {
+    out["use_when"] = entry["use_when"] as string[];
+  }
   return out as Partial<ApiEntry>;
 }
 
@@ -2551,13 +2761,24 @@ function apiPricing(raw: Record<string, unknown>): ApiPricing {
 }
 
 function apiEndpoint(raw: Record<string, unknown>): ApiEndpoint {
-  return {
+  const endpoint: ApiEndpoint = {
     method: raw["method"] as HttpMethod,
     path: String(raw["path"]),
     summary: typeof raw["summary"] === "string" ? (raw["summary"] as string) : null,
     returns: typeof raw["returns"] === "string" ? (raw["returns"] as string) : null,
     docs_url: typeof raw["docs_url"] === "string" ? (raw["docs_url"] as string) : null,
   };
+  // ND-20a: all six optional, never null-when-unknown -- only copied when the
+  // validator already accepted a non-null value (see validateEndpoints).
+  if (typeof raw["product"] === "string") endpoint.product = raw["product"];
+  if (typeof raw["base_url"] === "string") endpoint.base_url = raw["base_url"];
+  if (typeof raw["price_usd"] === "number") endpoint.price_usd = raw["price_usd"];
+  if (typeof raw["price_unit"] === "string") endpoint.price_unit = raw["price_unit"];
+  if (typeof raw["rate_limit"] === "string") endpoint.rate_limit = raw["rate_limit"];
+  if (typeof raw["kind"] === "string" && (ENDPOINT_KINDS as readonly string[]).includes(raw["kind"])) {
+    endpoint.kind = raw["kind"] as EndpointKind;
+  }
+  return endpoint;
 }
 
 function apiAlternative(raw: Record<string, unknown>): ApiAlternative {
