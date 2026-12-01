@@ -130,6 +130,12 @@ PRICING_GATE_KEYS = ['api_access_gate', 'min_monthly_usd', 'min_prepay_usd',
 # -- same "no explicit nulls" rule as the gate keys above.
 PRICING_LABEL_KEYS = ['free_usage_source_url', 'cost_label']
 ENDPOINT_KEYS = ['method', 'path', 'summary', 'returns', 'docs_url']
+# ND-20a: product/price/base_url. Emitted after ENDPOINT_KEYS and ONLY when
+# present on the row -- an endpoint row nobody filled these on rebuilds
+# byte-identical to before ND-20a, same "no explicit nulls" rule the ND-12/
+# ND-18b nested pricing keys follow.
+ENDPOINT_EXTRA_KEYS = ['product', 'base_url', 'price_usd', 'price_unit',
+                      'rate_limit', 'kind']
 
 # The two ND-12 hand-filled top-level fields (../README.md "ND-12 pricing
 # gate"), emitted right after the five ND-8 fields above, in this order.
@@ -311,6 +317,9 @@ def emit_row(e):
                     pad = '      - ' if first_ep else '        '
                     first_ep = False
                     lines.append('%s%s: %s' % (pad, k, yval(row.get(k))))
+                for k in ENDPOINT_EXTRA_KEYS:
+                    if k in row:
+                        lines.append('        %s: %s' % (k, yval(row[k])))
 
     if 'endpoints_note' in e:
         lines.append('    endpoints_note: %s' % yval(e['endpoints_note']))

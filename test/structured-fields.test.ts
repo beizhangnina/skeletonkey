@@ -315,8 +315,8 @@ describe("endpoints", () => {
   });
 
   it("rejects an unknown field on an endpoint row", () => {
-    expect(withEndpoints([{ method: "GET", path: "/v1/x", rate_limit: "10/s" }]).join(" ")).toMatch(
-      /endpoints\[0\]\.rate_limit: unknown field/,
+    expect(withEndpoints([{ method: "GET", path: "/v1/x", throttle: "10/s" }]).join(" ")).toMatch(
+      /endpoints\[0\]\.throttle: unknown field/,
     );
   });
 
@@ -583,14 +583,14 @@ ${extra}`;
     endpoints:
       - method: "GET"
         path: "/v1/x"
-        rate_limit: "10/s"
+        throttle: "10/s"
 `),
     );
     const result = run(target);
     expect(result.code).toBe(1);
     expect(result.out).toMatch(/auth\.scheme: unknown field/);
     expect(result.out).toMatch(/pricing\.tier: unknown field/);
-    expect(result.out).toMatch(/endpoints\[0\]\.rate_limit: unknown field/);
+    expect(result.out).toMatch(/endpoints\[0\]\.throttle: unknown field/);
   });
 });
 

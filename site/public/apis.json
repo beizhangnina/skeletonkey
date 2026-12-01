@@ -30615,39 +30615,102 @@
    },
    "endpoints": [
     {
-     "method": "POST",
-     "path": "/v1/automation/run-sse",
-     "summary": "Run a goal-based browser automation on a URL and stream progress back over SSE until the final result arrives.",
-     "returns": "Server-Sent Events stream: STARTED, STREAMING_URL, PROGRESS, and COMPLETE events with run_id, status, and result.",
-     "docs_url": "https://docs.tinyfish.ai/api-reference/automation/run-browser-automation-with-sse-streaming"
+     "method": "GET",
+     "path": "/",
+     "summary": "Searches the web and returns ranked, structured results (title, snippet, URL), with optional location, language, domain, date-range, and page-type filters.",
+     "returns": "JSON with query, results[] (position, site_name, title, snippet, url), total_results, and page.",
+     "docs_url": "https://docs.tinyfish.ai/tinysearch/reference",
+     "product": "Search",
+     "base_url": "https://api.search.tinyfish.ai",
+     "price_usd": 0.0,
+     "price_unit": "per request",
+     "rate_limit": "30 req/min default, 500 req/hour; 12,000 free requests/day (resets 00:00 UTC); HTTP 429 once exceeded."
     },
     {
      "method": "POST",
      "path": "/",
-     "summary": "Create a remote TinyBrowser session on api.browser.tinyfish.ai, optionally with target url, timeout_seconds, and proxy_config.",
+     "summary": "Fetches up to 10 URLs per request and returns clean content as Markdown, HTML, or structured JSON, rendering JavaScript-heavy pages when needed.",
+     "returns": "JSON with results[] (url, final_url, title, text, links) per URL fetched, plus an errors[] entry for any URL that failed.",
+     "docs_url": "https://docs.tinyfish.ai/tinyfetch/reference",
+     "product": "Fetch",
+     "base_url": "https://api.fetch.tinyfish.ai",
+     "price_usd": 0.0,
+     "price_unit": "per url",
+     "rate_limit": "150 URLs/min default; 1,000 free URLs/day (resets 00:00 UTC); HTTP 429 once exceeded."
+    },
+    {
+     "method": "POST",
+     "path": "/v1/automation/run-sse",
+     "summary": "Run a goal-based browser automation on a URL and stream progress back over SSE until the final result arrives.",
+     "returns": "Server-Sent Events stream: STARTED, STREAMING_URL, PROGRESS, and COMPLETE events with run_id, status, and result.",
+     "docs_url": "https://docs.tinyfish.ai/api-reference/automation/run-browser-automation-with-sse-streaming",
+     "product": "Agent",
+     "base_url": "https://agent.tinyfish.ai",
+     "price_usd": 0.016,
+     "price_unit": "per step",
+     "rate_limit": "2 concurrent runs by default, raised by contract; SDK auto-retries 429/5xx with backoff."
+    },
+    {
+     "method": "POST",
+     "path": "/",
+     "summary": "Creates a remote TinyBrowser session, optionally with target url, timeout_seconds, and proxy_config.",
      "returns": "201 Created with session_id, cdp_url (WebSocket CDP endpoint), and base_url.",
-     "docs_url": "https://docs.tinyfish.ai/tinybrowser/reference"
+     "docs_url": "https://docs.tinyfish.ai/tinybrowser/reference",
+     "product": "Browser",
+     "base_url": "https://api.browser.tinyfish.ai",
+     "price_usd": 0.002,
+     "price_unit": "per minute",
+     "rate_limit": "5 concurrent sessions by default, raised by contract."
     },
     {
      "method": "DELETE",
      "path": "/{session_id}",
      "summary": "Terminate a TinyBrowser session immediately by its session_id; idempotent if the session already ended.",
      "returns": "204 No Content with an empty body on success.",
-     "docs_url": "https://docs.tinyfish.ai/tinybrowser/reference"
+     "docs_url": "https://docs.tinyfish.ai/tinybrowser/reference",
+     "product": "Browser",
+     "base_url": "https://api.browser.tinyfish.ai"
     },
     {
-     "method": "GET",
-     "path": "/",
-     "summary": "TinySearch query endpoint on api.search.tinyfish.ai taking query plus optional location, language, domain filters, dates, and page.",
-     "returns": "JSON with query, results[] (position, site_name, title, snippet, url), total_results, and page.",
-     "docs_url": "https://docs.tinyfish.ai/tinysearch/reference"
+     "method": "POST",
+     "path": "/v1/monitors",
+     "summary": "Creates a scheduled Page or Topic Monitor that re-checks on a cron schedule, diffs against the baseline, and alerts by webhook when something relevant changes.",
+     "returns": "201 Created with the new Monitor under monitor and its first baseline run under run.",
+     "docs_url": "https://docs.tinyfish.ai/tinymonitor/api-reference",
+     "product": "Monitor",
+     "base_url": "https://agent.tinyfish.ai",
+     "price_usd": 0.005,
+     "price_unit": "per check"
     },
     {
      "method": "POST",
      "path": "/v1/wallet/top-up",
-     "summary": "Ask TinyFish to top up the account wallet by an amount; returns a 402 payment challenge to pay, then retry with the payment credential.",
+     "summary": "Asks TinyFish to top up the account wallet with an amount from $10.00 to $500.00; returns a 402 payment challenge, then retry with the payment credential.",
      "returns": "402 payment challenge in WWW-Authenticate first; after payment, 200 settled with amount, payment_reference, available_balance (or 202).",
-     "docs_url": "https://docs.tinyfish.ai/llms-full.txt"
+     "docs_url": "https://docs.tinyfish.ai/api-reference/wallet/top-up-wallet-agent-paid",
+     "product": "Account",
+     "base_url": "https://agent.tinyfish.ai",
+     "kind": "account"
+    },
+    {
+     "method": "GET",
+     "path": "/v1/wallet",
+     "summary": "Reads the caller's wallet: current balance, auto-reload configuration, per-product contract rates, and any in-flight top-up.",
+     "returns": "JSON with available_balance, currency, as_of, auto_reload status, and any in-flight top-up.",
+     "docs_url": "https://docs.tinyfish.ai/api-reference/wallet/get-wallet",
+     "product": "Account",
+     "base_url": "https://agent.tinyfish.ai",
+     "kind": "account"
+    },
+    {
+     "method": "GET",
+     "path": "/usage",
+     "summary": "Lists a paginated history of the caller's fetch operations (URL, format, status, metadata), filterable by date range and status.",
+     "returns": "Paginated items[] of fetch records (url, status, format, latency_ms) with total, limit, page, and has_more.",
+     "docs_url": "https://docs.tinyfish.ai/api-reference/list-fetch-usage",
+     "product": "Account",
+     "base_url": "https://api.fetch.tinyfish.ai",
+     "kind": "account"
     }
    ],
    "endpoints_note": null,

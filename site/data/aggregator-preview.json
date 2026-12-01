@@ -1,0 +1,104 @@
+{
+  "aggregators": {
+    "glasser": {
+      "purpose": "A single-key gateway that resells paid data endpoints from specialist providers to AI agents: search a catalog, inspect price and schema, then run it as a billed call against one workspace balance.",
+      "use_when": [
+        "Reach many specialist data providers (search, people/company, web, maps, finance) through one key instead of a separate account each.",
+        "Check an endpoint's exact price and input schema before paying for a call.",
+        "Retry a timed-out or dropped call with the same idempotency key instead of paying for it twice.",
+        "Pay from one workspace balance per call instead of managing a subscription with every provider."
+      ],
+      "preview": [
+        {
+          "name": "Exa",
+          "purpose": "Meaning-ranked neural web search with page retrieval, highlights and structured extraction.",
+          "purpose_source": "index_summary",
+          "purpose_source_url": "https://exa.ai/docs",
+          "index_id": "exa",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"exa\", \"endpoint\": \"/answer\", \"input\": {...}}",
+          "price_on_glasser": "$0.005 per call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/exa",
+          "vendor_page": "https://exa.ai/docs"
+        },
+        {
+          "name": "SerpApi",
+          "purpose": "Parsed result pages from 100+ search engines and marketplaces, returned as structured JSON.",
+          "purpose_source": "index_summary",
+          "purpose_source_url": "https://serpapi.com/search-api",
+          "index_id": "serpapi",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"serpapi\", \"endpoint\": \"/search?engine=amazon_product\", \"input\": {...}}",
+          "price_on_glasser": "$0.015 per call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/serpapi",
+          "vendor_page": "https://serpapi.com/search-api"
+        },
+        {
+          "name": "Apollo.io",
+          "purpose": "B2B sales intelligence: people and company search, bulk enrichment, job postings and company news.",
+          "purpose_source": "index_summary",
+          "purpose_source_url": "https://docs.apollo.io/reference/authentication",
+          "index_id": "apollo",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"apollo\", \"endpoint\": \"/api/v1/organizations/bulk_enrich\", \"input\": {...}}",
+          "price_on_glasser": "$0.027225 per result Up to $0.27225 / call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/apollo",
+          "vendor_page": "https://docs.apollo.io/reference/authentication"
+        },
+        {
+          "name": "Firecrawl",
+          "purpose": "Page and whole-site capture into Markdown, HTML or schema-shaped JSON, with crawl jobs and caching.",
+          "purpose_source": "index_summary",
+          "purpose_source_url": "https://docs.firecrawl.dev",
+          "index_id": "firecrawl",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"firecrawl\", \"endpoint\": \"/v2/scrape\", \"input\": {...}}",
+          "price_on_glasser": "$0.001071 per call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/firecrawl",
+          "vendor_page": "https://docs.firecrawl.dev"
+        },
+        {
+          "name": "Apify",
+          "purpose": "Actors that turn public websites into structured JSON on request.",
+          "purpose_source": "glasser_listing",
+          "purpose_source_url": "https://glasser.ai/data-sources/apify",
+          "index_id": "apify",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"apify\", \"endpoint\": \"/damilo/google-maps-scraper\", \"input\": {...}}",
+          "price_on_glasser": "$0.06 catalog rate / call Up to $3 / call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/apify",
+          "vendor_page": "https://docs.apify.com/api/v2"
+        },
+        {
+          "name": "Ahrefs",
+          "purpose": "Backlink index, domain authority metrics and organic/paid keyword data from a large independent web crawl.",
+          "purpose_source": "index_summary",
+          "purpose_source_url": "https://docs.ahrefs.com/en/api/docs/introduction",
+          "index_id": "ahrefs",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"ahrefs\", \"endpoint\": \"/v3/site-explorer/all-backlinks\", \"input\": {...}}",
+          "price_on_glasser": "$0.119832 catalog rate / call Up to $10.27125 / call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/ahrefs",
+          "vendor_page": "https://docs.ahrefs.com/en/api/docs/introduction"
+        },
+        {
+          "name": "Google Maps Platform",
+          "purpose": "Place data and contributor reviews from Google's mapping platform.",
+          "purpose_source": "index_summary",
+          "purpose_source_url": "https://developers.google.com/maps/documentation",
+          "index_id": "google-maps",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"google-maps\", \"endpoint\": \"/contributor-reviews\", \"input\": {...}}",
+          "price_on_glasser": "$0.00015 per call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/google-maps",
+          "vendor_page": "https://developers.google.com/maps/documentation"
+        },
+        {
+          "name": "Financial Datasets",
+          "purpose": "US public-company fundamentals: statements, metrics, prices, earnings, filings and news.",
+          "purpose_source": "index_summary",
+          "purpose_source_url": "https://docs.financialdatasets.ai/",
+          "index_id": "financialdatasets",
+          "example_call": "POST https://api.glasser.ai/v1/runs {\"provider\": \"financialdatasets\", \"endpoint\": \"/financials\", \"input\": {...}}",
+          "price_on_glasser": "$0.02 per call",
+          "glasser_listing_url": "https://glasser.ai/data-sources/financialdatasets",
+          "vendor_page": "https://docs.financialdatasets.ai/"
+        }
+      ]
+    }
+  },
+  "checked": "2026-11-29"
+}

@@ -412,6 +412,75 @@ when present), never touches `free_usage_source_url` itself (that one is
 hand-filled, read from the shard, never written by this script), and is
 idempotent -- a second run changes nothing.
 
+## ND-20a: endpoint product/price/base_url, vendor purpose/use_when, aggregator preview
+
+Three additions for the API-page layout rework, all optional and validated
+identically by `validate.py` and `src/apis.ts` (checked for drift by
+`test/nd20a-layout-data.test.ts`). Unlike every ND-8/ND-12/ND-18b field above,
+**none of these is null-when-unknown**: "unknown" means the key is **omitted**,
+never present with an explicit `null` -- a `null` on any of them is rejected.
+
+### `endpoints[]` row fields
+
+| field | type | meaning |
+|---|---|---|
+| `product` | string, <=40 chars | short capability name shown beside this row, e.g. "Search" |
+| `base_url` | absolute https URL | scheme+host[+base path], no trailing slash, no query string |
+| `price_usd` | number >= 0 | USD price per `price_unit` |
+| `price_unit` | string, <=60 chars | e.g. "per request", "per minute" -- required iff `price_usd` is present, and vice versa |
+| `rate_limit` | string, <=160 chars, one line | a short limit statement |
+| `kind` | `"product"` \| `"account"` | absent means `"product"` -- `"account"` marks wallet/usage-check plumbing, not a billed capability |
+
+If `base_url` is present and `path` is **absolute** (starts with `http`), that
+is an error: `path` is always relative to `base_url` when one is given.
+`endpoints[]`'s existing duplicate-`(method, path)` check now also folds in
+`base_url`, so two endpoints that share a method+path on **different** hosts
+(TinyFish's `POST /` on `api.fetch.tinyfish.ai` vs. its `POST /` on
+`api.browser.tinyfish.ai`) are not flagged as duplicates; a row with no
+`base_url` keys exactly as it always did.
+
+### Vendor-level `purpose` / `use_when`
+
+Two new optional top-level shard/`apis.yaml` keys:
+
+- **`purpose`** -- one line, non-empty, at most 200 characters: what this
+  vendor's API is for.
+- **`use_when`** -- a list of 2-4 one-line, non-empty strings, each at most
+  140 characters: usage scenarios (not "direct vs. aggregator" comparisons).
+
+Filled so far only on `tinyfish` (web-scraping.yaml). Every other row is
+unaffected: a row without either key is exactly as valid as it was before
+ND-20a.
+
+### `data/apis/scripts/build.py`
+
+`ENDPOINT_EXTRA_KEYS` (`product`, `base_url`, `price_usd`, `price_unit`,
+`rate_limit`, `kind`) are emitted on an `endpoints[]` row **after** the
+existing `ENDPOINT_KEYS` (`method`, `path`, `summary`, `returns`,
+`docs_url`), and only when present on the row -- an endpoint row nobody
+filled these on rebuilds byte-identical to before ND-20a. `purpose` and
+`use_when` need no `build.py` change at all: they round-trip through the
+existing generic hand-filled-extra-field serialiser (see "Preserving
+hand-filled fields" below), the same way `offering` and `usage_api` already
+do.
+
+### Aggregator preview (`site/data/aggregator-preview.json`)
+
+A hand-maintained overlay, documented in full in `../../site/data/README.md`:
+6-8 representative vendors per aggregator (so far only `glasser`), each with
+a one-line `purpose` sourced **only** from that aggregator's own pages
+(`purpose_source`: `glasser_listing` or `index_summary`), an optional
+`example_call` and `price_on_glasser`, and both a `glasser_listing_url`
+(`https://glasser.ai/data-sources/<slug>`) and a `vendor_page`. It lives
+outside `data/apis/*.yaml` because the aggregator's full catalog
+(`site/data/routes/aggregators.json`) is **regenerated** by
+`export_site_data.py` from the research index, which would wipe any
+hand-added keys -- the same reason `site/data/collection.json` exists
+separately from that regeneration. `validate.py` validates it unconditionally
+whenever it is present, via `check_aggregator_preview()`, called from
+`main()` regardless of which shard directory `main()` was pointed at (the
+overlay's path is fixed, not relative to `root`).
+
 ## Preserving hand-filled fields
 
 `build.py` only ever computes a fixed set of base fields for a row -- `id`,
