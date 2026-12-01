@@ -163,10 +163,10 @@
 
 @media (min-width: 768px) {
   .ap-nd20c-eptable { width: 100%; table-layout: fixed; }
-  .ap-nd20c-eptable col:nth-child(1) { width: 40%; }
-  .ap-nd20c-eptable col:nth-child(2) { width: 38%; }
-  .ap-nd20c-eptable col:nth-child(3) { width: 13%; }
-  .ap-nd20c-eptable col:nth-child(4) { width: 9%; }
+  .ap-nd20c-eptable col:nth-child(1) { width: 38%; }
+  .ap-nd20c-eptable col:nth-child(2) { width: 36%; }
+  .ap-nd20c-eptable col:nth-child(3) { width: 16%; }
+  .ap-nd20c-eptable col:nth-child(4) { width: 10%; }
   .ap-nd20c-eptable th:nth-child(3), .ap-nd20c-eptable td:nth-child(3) { text-align: right; }
   .ap-nd20c-eptable td:nth-child(3) { font-weight: 600; white-space: nowrap; }
   .ap-nd20c-eptable td:nth-child(4) { white-space: nowrap; }
