@@ -755,20 +755,28 @@ def ep_price_cell(e):
     return '—'
 
 def ep_docs_cell(e):
-    return f'<a class="btn btn-secondary" href="{E(e["docs_url"])}" rel="noopener">Docs</a>' if e.get('docs_url') else '—'
+    return (f'<a class="ap-nd20c-docs" href="{E(e["docs_url"])}" rel="noopener">Docs <span aria-hidden="true">&#8599;</span></a>'
+            if e.get('docs_url') else '—')
 
 def ep_row(e):
-    return (f'<tr><td data-label="Product">{E(e.get("product") or "—")}</td>'
-            f'<td data-label="Does">{E(e.get("summary") or "—")}</td>'
-            f'<td data-label="Call">{ep_call_cell(e)}</td>'
+    """ND-20c: 4 columns (Capability/Call/Price/Docs) -- Does moves under the
+    product name, Limit moves under the call chip, both as plain <td> (not
+    <th scope="row">: that would force font-weight 700 on the whole cell via
+    apis.css's global <=639 mobile rule, bolding the Does text too)."""
+    limit = e.get('rate_limit')
+    limit_html = f'<div class="ap-nd20c-limit">Limit: {E(limit)}</div>' if limit else ''
+    return (f'<tr><td data-label="Capability"><strong>{E(e.get("product") or "—")}</strong>'
+            f'<div class="ap-nd20c-does">{E(e.get("summary") or "—")}</div></td>'
+            f'<td data-label="Call">{ep_call_cell(e)}{limit_html}</td>'
             f'<td data-label="Price">{ep_price_cell(e)}</td>'
-            f'<td data-label="Limit">{E(e.get("rate_limit") or "—")}</td>'
             f'<td data-label="Docs">{ep_docs_cell(e)}</td></tr>')
 
 def ep_table(eps):
     rows_ = ''.join(ep_row(e) for e in eps)
-    hdr = ''.join(f'<th scope="col">{c}</th>' for c in ('Product', 'Does', 'Call', 'Price', 'Limit', 'Docs'))
-    return (f'<div class="ap-scroll"><table class="ap-table ap-nd20b-eptable"><thead><tr>{hdr}</tr></thead>'
+    hdr = ''.join(f'<th scope="col">{c}</th>' for c in ('Capability', 'Call', 'Price', 'Docs'))
+    cols = ''.join('<col>' for _ in range(4))
+    return (f'<div class="ap-scroll"><table class="ap-table ap-nd20c-eptable">'
+            f'<colgroup>{cols}</colgroup><thead><tr>{hdr}</tr></thead>'
             f'<tbody>{rows_}</tbody></table></div>')
 
 def tinyfish_calls_section(eps):
