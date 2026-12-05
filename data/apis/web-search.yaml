@@ -215,7 +215,7 @@ apis:
       checked_date: 2026-11-24
   - id: "octen"
     name: "Octen"
-    capability: "Minute-fresh web search with query decomposition, page extraction and text/multimodal embeddings."
+    capability: "Minute-fresh web search with query decomposition and page extraction."
     category: "web-search"
     provider_url: null
     docs_url: null

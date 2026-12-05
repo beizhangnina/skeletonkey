@@ -221,32 +221,6 @@
     "checked_date": "2026-10-25"
   },
   {
-    "slug": "openrouter",
-    "name": "OpenRouter",
-    "url": "https://openrouter.ai",
-    "what_it_is": "An LLM router that fronts hundreds of models from many inference providers behind one OpenAI-compatible endpoint and key, adding fallbacks, routing and cost tracking. Models only, no third-party data APIs.",
-    "api_base_url": "https://openrouter.ai/api/v1",
-    "auth_header": "Authorization",
-    "auth_format": "Bearer {key}",
-    "signup_methods": ["email"],
-    "signup_url": "https://openrouter.ai/sign-up",
-    "requires_card": false,
-    "billing_model": "Pay-as-you-go per token from prepaid credits. Models with the :free variant cost nothing but are rate limited per day, and buying credits raises the limit. Bring-your-own-key usage above the free allowance is charged a percentage of the equivalent OpenRouter cost.",
-    "payment_methods": ["card", "AliPay", "crypto (USDC)"],
-    "fee_or_markup_policy": "We pass through the pricing of the underlying providers without any markup",
-    "provider_count_claimed": "\"hundreds of AI models through a single API endpoint\" — no numeric count given on the pages read",
-    "docs_url": "https://openrouter.ai/docs/quickstart",
-    "pricing_url": "https://openrouter.ai/models",
-    "verified": true,
-    "source_urls": [
-      "https://openrouter.ai/",
-      "https://openrouter.ai/docs/quickstart",
-      "https://openrouter.ai/docs/faq",
-      "https://openrouter.ai/sign-up"
-    ],
-    "checked_date": "2026-10-25"
-  },
-  {
     "slug": "api-market",
     "name": "API.market",
     "url": "https://api.market",

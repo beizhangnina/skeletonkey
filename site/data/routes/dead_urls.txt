@@ -2,16 +2,12 @@
 # path whose row notes record only a 404 body, a bare SPA shell or an access denial.
 # build_apis.py never emits these, so a stale field or source_url cannot republish one. Updated 2026-10-26.
 https://api.homesconnect.com/
-https://api.macaron.im/
 https://aviato.co/pricing
 https://brightdata.com/register
 https://builtin.com/api
 https://builtin.com/developers
 https://builtin.com/pricing
 https://cloro.dev/developers
-https://cloud.baidu.com/api
-https://cloud.baidu.com/developers
-https://cloud.baidu.com/pricing
 https://context.dev/api
 https://data.nasdaq.com/login
 https://data.nasdaq.com/sign-up
@@ -23,7 +19,6 @@ https://finance.yahoo.com/developers
 https://itsgloria.ai/developers
 https://litescrape.com/api
 https://litescrape.com/developers
-https://macaron.im/pricing
 https://mrscraper.com/api
 https://mrscraper.com/developers
 https://play.google.com/api

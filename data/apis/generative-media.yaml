@@ -264,7 +264,7 @@ apis:
       checked_date: 2026-11-24
   - id: "minimax"
     name: "MiniMax"
-    capability: "Music, image, video and speech generation plus MiniMax text models."
+    capability: "Music, image, video and speech generation."
     category: "generative-media"
     provider_url: "https://www.minimax.io"
     docs_url: "https://platform.minimax.io/docs/api-reference/text-chat-openai"
@@ -292,12 +292,8 @@ apis:
       min_prepay_usd: null
       gate_source_url: "https://platform.minimax.io/docs/pricing/overview"
       cost_label: "PAYG"
-    endpoints:
-      - method: "POST"
-        path: "/v1/chat/completions"
-        summary: "OpenAI-compatible chat completion endpoint that generates model replies, with streaming or non-streaming output."
-        returns: "Chat completion object with id, choices, created, model, object, usage, sensitivity flags and base_resp error status."
-        docs_url: "https://platform.minimax.io/docs/api-reference/text-chat-openai"
+    endpoints: []
+    endpoints_note: "Only the OpenAI-compatible chat/completions endpoint was documented for this row; it was removed 2026-12-05 (ND-21, LLM endpoints dropped from the catalog). Music/image/video/speech generation endpoints were not catalogued."
     cost_badge: "green"
     usage_api:
       available: null

@@ -1,12 +1,7 @@
 {
-  "_comment": "Overlay for the catalog-scope decision (Bei, 2026-11-24): tool/data APIs and aggregators are collected, LLM APIs are set aside (hidden by default, not deleted). Read by scripts/build_apis.py. vendor_overrides/aggregator_overrides keys are the external index's own slug/id; unknown fields are null.",
+  "_comment": "Overlay for the catalog-scope decision (Bei, 2026-11-24): tool/data APIs and aggregators are collected, LLM APIs are set aside (hidden by default, not deleted). Read by scripts/build_apis.py. vendor_overrides/aggregator_overrides keys are the external index's own slug/id; unknown fields are null. OpenRouter (an LLM router aggregator) was removed outright 2026-12-05 (ND-21, LLM endpoints dropped from the catalog) rather than hidden -- it no longer has an entry in routes/aggregators.json, so there is no override to carry here.",
   "vendor_overrides": {},
-  "aggregator_overrides": {
-    "openrouter": {
-      "visibility": "hidden",
-      "visibility_note": "LLM router aggregator; set aside with LLM APIs 2026-11-24, restorable."
-    }
-  },
+  "aggregator_overrides": {},
   "extra_aggregators": [
     {
       "slug": "treg",

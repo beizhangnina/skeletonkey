@@ -995,29 +995,29 @@ fetches `catalog_url` live. The cap is what enforces that, in both validators.
 
 ```yaml
 offering:
-  summary: "NVIDIA NIM: hosted, OpenAI-compatible model APIs for inference, vision, speech, retrieval and more."
-  categories: [llm, vision, speech, embeddings, rerank, image, video, science]
-  model_count: 108                       # approximate, and only ever the vendor's own number
-  count_note: 'build.nvidia.com/models.md said "100 of 108 shown" on 2026-10-28'
+  summary: "Third-party intermediary catalog/gateway: one token resells metered, per-call access to 4,000+ third-party tool endpoints it does not own."
+  categories: [search, web-scraping, seo, social, data-enrichment, ecommerce, advertising, analytics, image, video, audio, finance]
+  endpoint_count: 4064                   # approximate, and only ever the vendor's own number
+  count_note: 'treg.to/catalog stated "4,064 endpoints across 113 platforms and 119 providers" on 2026-10-28'
   free_tier:
     available: true
-    what: 'Every model, LLMs included: "All models offer a free trial tier with no credit card required."'
-    limits: "NVIDIA states NO number -- only that the allowance serves `evaluation and prototyping needs only`."
+    what: 'treg.to/skill.md: "A new verified account gets $1.00 of credit once, on its first eligible team."'
+    limits: "$1.00 once per verified account, not per team; treg states no rate limit on these pages, so any throughput limit is unknown."
     requires_key: true
     requires_account: true
   connect:
-    base_url: https://integrate.api.nvidia.com/v1
-    auth: bearer                         # api_key | bearer | basic | oauth | query_param | none | unknown
-    auth_header: Authorization
-    auth_format: Bearer {key}
-  catalog_url: https://build.nvidia.com/models
-  verified_url: https://build.nvidia.com/llms.txt
+    base_url: https://treg.to
+    auth: api_key                        # api_key | bearer | basic | oauth | query_param | none | unknown
+    auth_header: X-Treg-Token
+    auth_format: "{key}"
+  catalog_url: https://treg.to/catalog
+  verified_url: https://treg.to/llms.txt
   verified_date: "2026-10-28"
   highlights:                            # at most 15; a sample, not the catalog
-    - id: nvidia/llama-3.1-70b-instruct
-      kind: model
-      free: true
-      note: "The model string in NVIDIA's own curl example."
+    - id: treg.web.search
+      kind: endpoint
+      free: null
+      note: "Called as GET https://treg.to/call/<id>?key=value. Priced per call."
 ```
 
 The rules the validators enforce are the same ones `billing` lives by: a free
@@ -1309,7 +1309,7 @@ the proof belongs to the home that made the call.
 ### The generated shards
 
 `find_api` and `request_access` search `apis.yaml` **merged with** the generated
-provider index in [`data/apis/*.yaml`](data/apis/README.md) (163 providers across
+provider index in [`data/apis/*.yaml`](data/apis/README.md) (150 providers across
 26 category shards, machine-built from three aggregator catalogs). `apis.yaml`
 wins: a shard row is dropped when a row in `apis.yaml` has the same name or the
 same registrable domain, so the hand-written row — the one that knows the auth
@@ -1335,7 +1335,7 @@ shape of the file and to give `find_api` something to match. **They are not real
 offers and contain no verified prices.**
 
 The other fourteen are **vendor-direct** rows, read off each vendor's own pages
-with no sign-up and no API call: `nvidia-nim` and `treg`, plus the twelve
+with no sign-up and no API call: `treg` and `glasser`, plus the twelve
 vendors the treg `rea-growth` skill calls (`tinyfish`, `predictleads`,
 `dataforseo`, `akta`, `cloro`, `scrapecreators`, `serpapi`, `adyntel`,
 `anyapi`, `tikhub`, `crawl4ai`, `harvestapi`). Each names its `source` and the

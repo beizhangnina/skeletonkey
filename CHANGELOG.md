@@ -28,6 +28,22 @@ All notable changes to `@dormy/skeletonkey`. Dates are America/New_York.
   scope / visibility (ND-7).
 - README: five-step quick start.
 
+### Removed
+- **LLM inference endpoints dropped from the catalog** (ND-21, Bei 2026-12-05:
+  "关于 LLM 的 endpoint 都先去掉，没什么意义，focus 在工具和 data 上"). Twelve
+  vendors that only sold model inference (`alibaba-cloud`, `amazon-bedrock`,
+  `anthropic`, `baidu-qianfan`, `deepseek`, `google-gemini`, `macaron`,
+  `microsoft-azure-ai`, `moonshot-ai`, `openai`, `xai`, `zhipu-ai`) plus
+  `nvidia-nim`, `mistral-responses-api` and `longcat-api-platform` are removed
+  outright, not just hidden; the OpenRouter model-router aggregator is removed
+  the same way. On mixed vendors, only the model-inference part was dropped:
+  MiniMax's `POST /v1/chat/completions` endpoint and its "plus MiniMax text
+  models" capability text, Octen's embeddings capability text, and Sunra's
+  `llm chat completion` capability tag. `typesafe` (a calibrated decision
+  model, not chat/completions) and all crypto/x402 entries are unchanged.
+  `data/apis/llm-models.yaml` goes from 13 rows to 1; the shard total goes
+  from 162 to 150.
+
 ### Security
 - Monitor: keys are sent over https only, to the one hardcoded official host;
   a cross-host redirect is a hard `error` (the other host is never contacted);

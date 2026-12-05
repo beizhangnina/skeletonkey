@@ -492,7 +492,7 @@ curated.P['vd-probe'] = ('llm-models', 'A row read off the vendor own pages.',
     expect(result.code).toBe(0);
     const validated = execFileSync("python3", [VALIDATE_PY, result.dir], { encoding: "utf8" });
     expect(validated).toContain("OK: all entries valid");
-    expect(validated).toContain("entries: 163");
+    expect(validated).toContain("entries: 151");
   });
 
   it("documents in curated.py where vendor-direct rows live, and ships the table empty", () => {

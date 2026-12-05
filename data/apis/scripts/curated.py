@@ -30,10 +30,7 @@ P = {
 "agoda": ("travel-hospitality", "Guest review data for individual hotels, including score, room type and traveller segment.", "https://www.agoda.com", None, INT, UNK, UNK),
 "ahrefs": ("seo-marketing", "Backlink index, domain authority metrics and organic/paid keyword data from a large independent web crawl.", "https://ahrefs.com", "https://docs.ahrefs.com/en/api/docs/introduction", OWN, "self-serve", "api_key"),
 "akta": ("people-company-data", "Private-company intelligence: profiles, headcount, funding, business-event signals, news and reviews.", "https://akta.pro", None, OWN, UNK, "api_key"),
-"alibaba-cloud": ("llm-models", "Alibaba Cloud Model Studio: Qwen text models plus WAN text/image-to-video and image generation.", "https://www.alibabacloud.com", None, OWN, "self-serve", "api_key"),
 "alibaba-com": ("ecommerce-retail", "Product and supplier search on the Alibaba.com B2B marketplace.", "https://www.alibaba.com", None, INT, UNK, UNK),
-"amazon-bedrock": ("llm-models", "AWS-hosted inference for third-party foundation models under an AWS account.", "https://aws.amazon.com/bedrock/", "https://docs.aws.amazon.com/bedrock/", OWN, "self-serve", "api_key"),
-"anthropic": ("llm-models", "First-party API for the Claude model family (text, vision, tool use, long context).", "https://www.anthropic.com", "https://platform.claude.com/docs/en/api/overview", OWN, "self-serve", "api_key"),
 "anyapi": ("web-scraping", "One catalog of social, search, commerce, jobs, real-estate and enrichment scrapers behind a single REST surface.", "https://getanyapi.com", "https://getanyapi.com/docs", OWN, UNK, "api_key"),
 "apify": ("web-scraping", "Marketplace of hosted scraper programs ('actors') that turn public sites into structured JSON on demand.", "https://apify.com", "https://docs.apify.com/api/v2", OWN, "self-serve", "api_key"),
 "apollo": ("people-company-data", "B2B sales intelligence: people and company search, bulk enrichment, job postings and company news.", "https://www.apollo.io", "https://docs.apollo.io/reference/authentication", OWN, "self-serve", "api_key"),
@@ -41,7 +38,6 @@ P = {
 "artificial-analysis": ("ai-benchmarks", "Independent benchmarks of model and inference-provider quality, speed, latency and cost per task.", "https://artificialanalysis.ai", None, UNK, UNK, UNK),
 "autozone": ("ecommerce-retail", "Auto-parts category and product listings from a US retailer.", "https://www.autozone.com", None, INT, UNK, UNK),
 "aviato": ("people-company-data", "Private-company and founder database used for startup research.", None, None, UNK, UNK, UNK),
-"baidu-qianfan": ("llm-models", "Baidu's cloud model-hosting platform, used as an upstream inference route for Chinese models.", "https://cloud.baidu.com", None, OWN, "self-serve", "api_key"),
 "bid-cars": ("automotive", "Salvage and insurance vehicle auction lots: VIN lookup, photos and historical sale prices.", "https://bid.cars", None, INT, UNK, UNK),
 "blockrun": ("crypto-web3", "On-chain data and analytics endpoints.", "https://blockrun.ai", None, UNK, UNK, UNK),
 "booking": ("travel-hospitality", "Guest review data for individual hotels, including score, stay length and stated positives/negatives.", "https://www.booking.com", "https://developers.booking.com/demand/docs", INT, "sales", UNK),
@@ -64,7 +60,6 @@ P = {
 "crustdata": ("people-company-data", "Live company and people data with hiring, headcount and growth time series.", "https://crustdata.com", None, OWN, UNK, "api_key"),
 "dataforseo": ("seo-marketing", "SERP, keyword, backlink, app-store and local-pack data across search engines, billed per task.", "https://dataforseo.com", "https://docs.dataforseo.com/v3/auth/", OWN, "self-serve", "api_key"),
 "datalegion": ("people-company-data", "Person and company enrichment from an identifier such as an email or domain.", "https://datalegion.ai", None, OWN, UNK, "api_key"),
-"deepseek": ("llm-models", "First-party API for the DeepSeek text and reasoning model family.", "https://www.deepseek.com", "https://api-docs.deepseek.com/", OWN, "self-serve", "api_key"),
 "defillama": ("crypto-web3", "DeFi analytics: TVL by protocol and chain, token prices, stablecoins, yields, fees, volumes and unlocks.", "https://defillama.com", "https://api-docs.defillama.com/", OWN, "self-serve", "api_key"),
 "douban": ("entertainment-media", "Chinese film and TV catalogue pages with user comments, long reviews and trending lists.", "https://www.douban.com", None, INT, UNK, UNK),
 "douyin-shop": ("ecommerce-retail", "Product pages, SKUs, buyer comments and search for Douyin's e-commerce marketplace.", "https://www.douyin.com", None, INT, UNK, UNK),
@@ -84,7 +79,6 @@ P = {
 "getapp": ("reviews-ratings", "Business-software research: reviews, pricing, features, integrations and alternatives.", "https://www.getapp.com", None, INT, UNK, UNK),
 "github": ("developer-infra", "Issue and pull-request search plus issue comments over public repositories.", "https://github.com", "https://docs.github.com/en/rest", OWN, "self-serve", "oauth"),
 "gloria": ("news-media", "Real-time market and news monitoring with noise filtering.", "https://itsgloria.ai", None, OWN, UNK, "api_key"),
-"google-gemini": ("llm-models", "Google's Gemini model family for text, image and video generation via AI Studio / Gemini API.", "https://ai.google.dev", "https://ai.google.dev/gemini-api/docs", OWN, "self-serve", "api_key"),
 "google-maps": ("maps-local", "Place data and contributor reviews from Google's mapping platform.", "https://maps.google.com", "https://developers.google.com/maps/documentation", OWN, "self-serve", "api_key"),
 "google-play": ("reviews-ratings", "Android app, book and film store listings and search.", "https://play.google.com", None, INT, UNK, UNK),
 "hackernews": ("news-media", "Keyword search and trending items from the Hacker News community site.", "https://news.ycombinator.com", "https://github.com/HackerNews/API", OWN, "self-serve", "none"),
@@ -111,19 +105,15 @@ P = {
 "lmarena": ("ai-benchmarks", "Crowd-voted head-to-head model leaderboards across text, code, vision, image and video.", "https://lmarena.ai", None, INT, UNK, UNK),
 "loopnet": ("real-estate", "Commercial real-estate listings, listing detail and broker profiles.", "https://www.loopnet.com", None, INT, UNK, UNK),
 "lusha": ("people-company-data", "B2B contact and company enrichment including direct dials and firmographics.", "https://www.lusha.com", None, OWN, "self-serve", "api_key"),
-"macaron": ("llm-models", "Macaron's hosted text model family, exposed through gateway routing.", None, None, UNK, UNK, UNK),
 "magichour": ("generative-media", "Prompt-to-animation generation returning short looping GIF, MP4 or WebM clips.", "https://magichour.ai", None, OWN, "self-serve", "api_key"),
 "marketbeat": ("finance-markets", "Analyst ratings, price targets, earnings, insider trades and institutional ownership.", "https://www.marketbeat.com", None, INT, UNK, UNK),
 "marketstack": ("finance-markets", "Stock market reference and historical price data, including corporate actions.", "https://marketstack.com", None, OWN, "self-serve", "api_key"),
 "meijer": ("ecommerce-retail", "Grocery and general-merchandise product pages with UPC, category and delivery flags.", "https://www.meijer.com", None, INT, UNK, UNK),
 "metixai": ("people-company-data", "People, job and company search over a large profile index with email and phone unlock.", None, None, OWN, UNK, "api_key"),
-"microsoft-azure-ai": ("llm-models", "Azure-hosted inference for third-party foundation models under an Azure subscription.", "https://azure.microsoft.com", None, OWN, "self-serve", "api_key"),
-"minimax": ("generative-media", "Music, image, video and speech generation plus MiniMax text models.", "https://www.minimax.io", "https://platform.minimax.io/docs/api-reference/text-chat-openai", OWN, "self-serve", "api_key"),
-"moonshot-ai": ("llm-models", "First-party API for the Kimi long-context model family.", "https://www.moonshot.ai", None, OWN, "self-serve", "api_key"),
+"minimax": ("generative-media", "Music, image, video and speech generation.", "https://www.minimax.io", "https://platform.minimax.io/docs/api-reference/text-chat-openai", OWN, "self-serve", "api_key"),
 "mrscraper": ("web-scraping", "Fetches any URL as HTML, Markdown, screenshot or AI-extracted JSON, including paginated listings.", "https://mrscraper.com", None, OWN, "self-serve", "api_key"),
 "nasdaq": ("finance-markets", "Market data: quotes, financials, earnings calendars, dividends, option chains and screeners.", "https://www.nasdaq.com", None, OWN, "self-serve", "api_key"),
-"octen": ("web-search", "Minute-fresh web search with query decomposition, page extraction and text/multimodal embeddings.", None, None, OWN, UNK, "api_key"),
-"openai": ("llm-models", "First-party API for GPT text models and GPT Image generation and editing.", "https://openai.com", "https://developers.openai.com/api/reference/overview", OWN, "self-serve", "api_key"),
+"octen": ("web-search", "Minute-fresh web search with query decomposition and page extraction.", None, None, OWN, UNK, "api_key"),
 "openalex": ("research-academic", "Open scholarly index of papers, authors, institutions and citation links.", "https://openalex.org", "https://help.openalex.org/api/", OWN, "self-serve", "none"),
 "opoint": ("news-media", "Global news monitoring with expression syntax and language, country and site filters.", "https://www.opoint.com", None, OWN, UNK, "api_key"),
 "orbit": ("people-company-data", "Builds a source-backed person profile from a name, email, phone, address or social handle.", None, None, OWN, UNK, "api_key"),
@@ -176,13 +166,11 @@ P = {
 "wechat": ("social-media", "WeChat search index trends, Mini Program search and Channels creator marketplace data.", "https://weixin.qq.com", None, INT, UNK, UNK),
 "wellfound": ("jobs-compensation", "Startup job listings, trending roles and startup company profiles.", "https://wellfound.com", None, INT, UNK, UNK),
 "x": ("social-media", "Posts, threads, verified followers and community moderation data from X.", "https://x.com", "https://docs.x.com/x-api/introduction", OWN, "self-serve", "oauth"),
-"xai": ("llm-models", "First-party API for the Grok text and image/video generation models.", "https://x.ai", "https://docs.x.ai/docs/overview", OWN, "self-serve", "api_key"),
 "xianyu": ("ecommerce-retail", "Second-hand marketplace item pages and keyword search.", "https://www.goofish.com", None, INT, UNK, UNK),
 "yahoo-finance": ("finance-markets", "Quotes, OHLCV history, company profiles and market news.", "https://finance.yahoo.com", None, INT, UNK, UNK),
 "ycombinator": ("people-company-data", "Public accelerator directory: companies by batch, founders, partners and startup jobs.", "https://www.ycombinator.com", None, INT, UNK, UNK),
 "youku": ("entertainment-media", "Video and uploader pages from a Chinese streaming platform.", "https://www.youku.com", None, INT, UNK, UNK),
 "zepto": ("ecommerce-retail", "Indian quick-commerce grocery product pricing and availability.", "https://www.zeptonow.com", None, INT, UNK, UNK),
-"zhipu-ai": ("llm-models", "First-party API for the GLM text model family.", "https://z.ai", "https://docs.z.ai", OWN, "self-serve", "api_key"),
 "zillow": ("real-estate", "US residential listings, valuation estimates, agent profiles and mortgage rates.", "https://www.zillow.com", None, INT, UNK, UNK),
 "zoominfo": ("people-company-data", "B2B contact and company intelligence over a large professional directory.", "https://www.zoominfo.com", None, OWN, "sales", "api_key"),
 }
@@ -243,31 +231,28 @@ TOS_EXTRA = {
 #
 # `name` entries below (2026-11-24, Bei): a newer research pass
 # (skeletonkey-index-research/index.yaml, checked 2026-10-25/26) found
-# cleaner display names for these 43 ids than the ones build.py would
+# cleaner display names for these ids (35, after ND-21 dropped the 8 LLM
+# vendors that had a name override here) than the ones build.py would
 # otherwise compute from the raw aggregator catalogs; PM decision was to
 # write that newer pass's names back into the shards rather than change
 # merge precedence.
 #
-# `checked_date` entries below: that same newer pass checked these 24 ids
-# one day later (2026-10-26) than the other 138 (2026-10-25, now build.py's
-# CHECKED constant). Listed individually here instead of folding into
-# CHECKED since they are not the majority date.
+# `checked_date` entries below: that same newer pass checked these ids
+# (22, after ND-21 dropped the 2 LLM vendors that had a checked_date
+# override here) one day later (2026-10-26) than the other 138 (2026-10-25,
+# now build.py's CHECKED constant). Listed individually here instead of
+# folding into CHECKED since they are not the majority date.
 STRUCTURED = {
  "aaa-gas-prices": {"name": "AAA Fuel Prices"},
  "agoda": {"checked_date": "2026-10-26"},
  "akta": {"name": "akta.pro"},
- "alibaba-cloud": {"name": "Alibaba Cloud (Model Studio)"},
- "amazon-bedrock": {"checked_date": "2026-10-26"},
- "anthropic": {"name": "Anthropic Claude API"},
  "apollo": {"name": "Apollo.io"},
  "autozone": {"checked_date": "2026-10-26"},
- "baidu-qianfan": {"name": "百度千帆", "checked_date": "2026-10-26"},
  "bid-cars": {"name": "BidCars"},
  "bytedance": {"name": "BytePlus (ModelArk)", "checked_date": "2026-10-26"},
  "censusdata-xyz": {"name": "US Census AI Agent"},
  "contactout": {"checked_date": "2026-10-26"},
  "crunchbase": {"checked_date": "2026-10-26"},
- "deepseek": {"name": "DeepSeek API"},
  "douban": {"name": "豆瓣"},
  "douyin-shop": {"name": "抖店开放平台 (Douyin Shop Open Platform)"},
  "edinet": {"checked_date": "2026-10-26"},
@@ -275,7 +260,6 @@ STRUCTURED = {
  "g2": {"checked_date": "2026-10-26"},
  "getapp": {"checked_date": "2026-10-26"},
  "gloria": {"name": "Gloria Terminal", "checked_date": "2026-10-26"},
- "google-gemini": {"name": "Gemini API"},
  "google-maps": {"name": "Google Maps Platform", "checked_date": "2026-10-26"},
  "google-play": {"checked_date": "2026-10-26"},
  "idealist": {"checked_date": "2026-10-26"},
@@ -286,7 +270,6 @@ STRUCTURED = {
  "litescrape": {"checked_date": "2026-10-26"},
  "lmarena": {"name": "Arena (formerly LMArena)"},
  "nasdaq": {"name": "Nasdaq Data Link"},
- "openai": {"name": "OpenAI API"},
  "producthunt": {"checked_date": "2026-10-26"},
  "rentcast": {"name": "RentCast API"},
  "saperly": {"checked_date": "2026-10-26"},
@@ -307,10 +290,8 @@ STRUCTURED = {
  "web3-career": {"name": "Web3 Jobs"},
  "wechat": {"checked_date": "2026-10-26"},
  "x": {"name": "X API", "checked_date": "2026-10-26"},
- "xai": {"name": "SpaceXSI API (xAI / Grok)"},
  "xianyu": {"name": "闲鱼 (Xianyu / Goofish)"},
  "ycombinator": {"checked_date": "2026-10-26"},
  "youku": {"name": "优酷 (Youku)"},
- "zhipu-ai": {"name": "Z.AI"},
  "zoominfo": {"checked_date": "2026-10-26"},
 }

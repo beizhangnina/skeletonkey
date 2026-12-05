@@ -5,8 +5,10 @@
  *   - the new `collection_scope` / `visibility` / `visibility_note` schema in
  *     both validators (TS src/apis.ts, python data/apis/scripts/validate.py)
  *   - the derivation table (effectiveCollectionScope / effectiveVisibility)
- *   - the real data this task touched: nvidia-nim, mistral-responses-api, the
- *     13 llm-models shard rows, treg
+ *   - the real data this task touched: treg, and (after ND-21, 2026-12-05,
+ *     removed the 12 LLM-only vendors from llm-models, plus nvidia-nim and
+ *     mistral-responses-api outright) the one row that is still hidden,
+ *     typesafe
  *   - that listing surfaces (CLI `apis show`, MCP `find_api`) exclude hidden
  *     rows by default and expose an opt-in, while matching/routing (which use
  *     a key the agent already has) are unaffected
@@ -176,12 +178,8 @@ describe("real data: apis.yaml", () => {
   it("validates clean", () => expect(doc.errors).toEqual([]));
   const byName = new Map((doc.document?.entries ?? []).map((row) => [row.name, row]));
 
-  it("hides nvidia-nim (LLM API set aside) with a visibility_note", () => {
-    const row = byName.get("nvidia-nim");
-    expect(row?.collection_scope).toBe("llm");
-    expect(effectiveVisibility(row as object)).toBe("hidden");
-    expect(row?.visibility_note).toBeTruthy();
-    expect((row?.visibility_note ?? "").length).toBeLessThanOrEqual(VISIBILITY_NOTE_MAX);
+  it("no longer carries nvidia-nim (ND-21: LLM-only vendor removed outright, not hidden)", () => {
+    expect(byName.has("nvidia-nim")).toBe(false);
   });
 
   it("lists treg as an aggregator, not hidden", () => {
@@ -210,12 +208,9 @@ describe("real data: data/discovered-x.yaml", () => {
   };
   const byName = new Map(raw.entries.map((row) => [row["name"], row]));
 
-  it("hides mistral-responses-api (LLM API set aside) with a visibility_note", () => {
-    const row = byName.get("mistral-responses-api") as Record<string, unknown>;
-    expect(row).toBeDefined();
-    expect(row["collection_scope"]).toBe("llm");
-    expect(effectiveVisibility(row)).toBe("hidden");
-    expect(row["visibility_note"]).toBeTruthy();
+  it("no longer carries mistral-responses-api or longcat-api-platform (ND-21: LLM-only vendors removed outright, not hidden)", () => {
+    expect(byName.has("mistral-responses-api")).toBe(false);
+    expect(byName.has("longcat-api-platform")).toBe(false);
   });
 
   it("lists sunra-api as a generative-media tool, with a visibility_note on its LLM surface", () => {
@@ -232,14 +227,25 @@ describe("real data: data/discovered-x.yaml", () => {
 describe("real data: data/apis/llm-models.yaml shard", () => {
   const { entries, errors } = readShardFile(path.join(SHARD_DIR, "llm-models.yaml"));
   it("reads clean", () => expect(errors).toEqual([]));
-  it("has all 13 rows, every one effectively hidden", () => {
-    expect(entries.length).toBe(13);
+  it("has exactly one row (typesafe), effectively hidden -- the other 12 were removed outright by ND-21", () => {
+    expect(entries.length).toBe(1);
+    expect(entries[0]?.name).toBe("typesafe");
     for (const row of entries) {
       expect(effectiveCollectionScope(row), row.name).toBe("llm");
       expect(effectiveVisibility(row), row.name).toBe("hidden");
       expect(row.collection_scope, row.name).toBe("llm");
       expect(row.visibility, row.name).toBe("hidden");
       expect(row.visibility_note, row.name).toBeTruthy();
+    }
+  });
+  it("no longer has the 12 LLM-only vendor rows ND-21 removed outright", () => {
+    const names = new Set(entries.map((row) => row.name));
+    for (const id of [
+      "alibaba-cloud", "amazon-bedrock", "anthropic", "baidu-qianfan", "deepseek",
+      "google-gemini", "macaron", "microsoft-azure-ai", "moonshot-ai", "openai",
+      "xai", "zhipu-ai",
+    ]) {
+      expect(names.has(id), id).toBe(false);
     }
   });
 });
@@ -278,40 +284,40 @@ describe("CLI: skeletonkey apis show", () => {
     const bare = await runCli(home, ["apis", "show", "--json", "--limit", "500"]);
     expect(bare.code).toBe(0);
     const bareNames = (JSON.parse(bare.stdout).entries as { name: string }[]).map((e) => e.name);
-    expect(bareNames).not.toContain("nvidia-nim");
+    expect(bareNames).not.toContain("typesafe");
 
     const all = await runCli(home, ["apis", "show", "--json", "--limit", "500", "--all"]);
     expect(all.code).toBe(0);
     const allNames = (JSON.parse(all.stdout).entries as { name: string }[]).map((e) => e.name);
-    expect(allNames).toContain("nvidia-nim");
+    expect(allNames).toContain("typesafe");
   });
 
   it("excludes a hidden row from a capability search by default, includes it with --all", async () => {
     home = makeHome();
-    const bare = await runCli(home, ["apis", "show", "chat completions", "--json", "--limit", "500"]);
+    const bare = await runCli(home, ["apis", "show", "typed questions", "--json", "--limit", "500"]);
     expect(bare.code).toBe(0);
     const bareNames = (JSON.parse(bare.stdout).entries as { name: string }[]).map((e) => e.name);
-    expect(bareNames).not.toContain("nvidia-nim");
+    expect(bareNames).not.toContain("typesafe");
 
     const all = await runCli(home, [
       "apis",
       "show",
-      "chat completions",
+      "typed questions",
       "--json",
       "--limit",
       "500",
       "--all",
     ]);
     const allNames = (JSON.parse(all.stdout).entries as { name: string }[]).map((e) => e.name);
-    expect(allNames).toContain("nvidia-nim");
+    expect(allNames).toContain("typesafe");
   });
 
   it("an EXACT name lookup finds a hidden row even without --all (that's a lookup, not browsing)", async () => {
     home = makeHome();
-    const result = await runCli(home, ["apis", "show", "nvidia-nim", "--json"]);
+    const result = await runCli(home, ["apis", "show", "typesafe", "--json"]);
     expect(result.code).toBe(0);
     const names = (JSON.parse(result.stdout).entries as { name: string; visibility: string }[]);
-    const row = names.find((e) => e.name === "nvidia-nim");
+    const row = names.find((e) => e.name === "typesafe");
     expect(row).toBeDefined();
     expect(row?.visibility).toBe("hidden");
   });
@@ -337,10 +343,10 @@ describe("MCP: find_api", () => {
 
   it("leaves out a hidden row by default", async () => {
     await setup();
-    const result = await callSkeletonKeyTool("find_api", { capability: "chat completions" }, ctx);
+    const result = await callSkeletonKeyTool("find_api", { capability: "typed questions" }, ctx);
     const body = JSON.parse(result.content.map((p) => p.text).join(""));
     const names = (body.matches as { name: string }[]).map((m) => m.name);
-    expect(names).not.toContain("nvidia-nim");
+    expect(names).not.toContain("typesafe");
     expect(body.include_hidden).toBe(false);
   });
 
@@ -348,14 +354,14 @@ describe("MCP: find_api", () => {
     await setup();
     const result = await callSkeletonKeyTool(
       "find_api",
-      { capability: "chat completions", include_hidden: true },
+      { capability: "typed questions", include_hidden: true },
       ctx,
     );
     const body = JSON.parse(result.content.map((p) => p.text).join(""));
     const names = (body.matches as { name: string }[]).map((m) => m.name);
-    expect(names).toContain("nvidia-nim");
+    expect(names).toContain("typesafe");
     const row = (body.matches as { name: string; visibility: string }[]).find(
-      (m) => m.name === "nvidia-nim",
+      (m) => m.name === "typesafe",
     );
     expect(row?.visibility).toBe("hidden");
   });
@@ -393,14 +399,13 @@ describe("matching and routing ignore visibility", () => {
     const home = makeHome();
     try {
       await initWithKey(home, {
-        alias: "nim-personal",
-        domain: "integrate.api.nvidia.com",
+        alias: "typesafe",
       });
       const ctx: McpContext = { home, apisFile: APIS_YAML, apiShardDirs: [SHARD_DIR], allowTtyPrompt: false };
-      const result = await callSkeletonKeyTool("request_access", { platform: "nvidia-nim" }, ctx);
+      const result = await callSkeletonKeyTool("request_access", { platform: "typesafe" }, ctx);
       const body = JSON.parse(result.content.map((p) => p.text).join(""));
       expect(body.has_key).toBe(true);
-      expect(body.alias).toBe("nim-personal");
+      expect(body.alias).toBe("typesafe");
     } finally {
       removeHome(home);
     }
