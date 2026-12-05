@@ -487,7 +487,8 @@ aggs = [agg_public(a) for a in sorted(AGGS, key=lambda a: (-len(VEND.get(a['slug
 VISIBLE_AGGS = [a for a in aggs if a['visibility'] != 'hidden']
 
 # ---------- html ----------
-def page(title, desc, path, body, extra_head=''):
+def page(title, desc, path, body, extra_head='', body_class=''):
+    cls = 'apis-page' + (f' {body_class}' if body_class else '')
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -516,7 +517,7 @@ def page(title, desc, path, body, extra_head=''):
 <link rel="stylesheet" href="/apis/apis.css?v=3">
 <link rel="alternate" type="application/json" href="/apis.json">
 {extra_head}</head>
-<body class="apis-page">
+<body class="{cls}">
 <a class="skip" href="#main">Skip to content</a>
 
 {HEAD}
@@ -744,8 +745,6 @@ def sources_section(x):
             + ''.join(f'<li><a href="{E(u)}" rel="noopener nofollow">{E(u)}</a></li>' for u in x['sources'])
             + '</ul></section>')
 
-TINYFISH_PRODUCT_ORDER = ['Search', 'Fetch', 'Agent', 'Browser', 'Monitor']
-
 def ep_call_cell(e):
     return f'<code>{E(e.get("method"))} {E((e.get("base_url") or "") + (e.get("path") or ""))}</code>'
 
@@ -758,38 +757,76 @@ def ep_docs_cell(e):
     return (f'<a class="ap-nd20c-docs" href="{E(e["docs_url"])}" rel="noopener">Docs <span aria-hidden="true">&#8599;</span></a>'
             if e.get('docs_url') else '—')
 
-def ep_row(e):
-    """ND-20c: 4 columns (Capability/Call/Price/Docs) -- Does moves under the
-    product name, Limit moves under the call chip, both as plain <td> (not
-    <th scope="row">: that would force font-weight 700 on the whole cell via
-    apis.css's global <=639 mobile rule, bolding the Does text too)."""
+# ---------- ND-22: TinyFish-only redesign of "What you can call" (o11 recs
+# 1/3/4/5) -- scoped entirely to the slug == 'tinyfish' branch above; no other
+# vendor page calls any function below. One-liners are a small override map
+# keyed by the endpoint's own (product, method, path) identity (unique even
+# where two Browser rows share a product, or Search/Fetch/Browser-create
+# share a path), falling back to the data's own `summary` so nothing here can
+# silently go blank if a row is ever added or reordered upstream. Prices,
+# calls, hosts and docs URLs are read from the same endpoint dict as before --
+# never invented.
+def _ep_key(e): return (e.get('product'), e.get('method'), e.get('path'))
+
+TINYFISH_ONELINERS = {
+    ('Search', 'GET', '/'): 'Search the web and get ranked results with title, snippet, URL, plus location and date filters.',
+    ('Fetch', 'POST', '/'): 'Fetch up to 10 URLs per request and get clean Markdown, HTML, or JSON, rendering JavaScript pages too.',
+    ('Agent', 'POST', '/v1/automation/run-sse'): 'Run a goal-based browser automation on a URL and stream live progress until the final result.',
+    ('Browser', 'POST', '/'): 'Create a remote browser session, optionally setting a target URL, timeout, and proxy configuration.',
+    ('Browser', 'DELETE', '/{session_id}'): 'Terminate a browser session immediately by its session ID; safe to repeat if it already ended.',
+    ('Monitor', 'POST', '/v1/monitors'): 'Create a scheduled page or topic monitor that alerts by webhook when something changes.',
+    ('Account', 'POST', '/v1/wallet/top-up'): 'Top up the account wallet with an amount from $10.00 to $500.00 via a payment challenge.',
+    ('Account', 'GET', '/v1/wallet'): "Read the wallet's balance, auto-reload setting, per-product rates, and any top-up in progress.",
+    ('Account', 'GET', '/usage'): 'List a paginated history of past fetch calls, filterable by date range and status.',
+}
+TINYFISH_ROW_LABELS = {
+    ('Browser', 'POST', '/'): 'Browser — create session',
+    ('Browser', 'DELETE', '/{session_id}'): 'Browser — end session',
+    ('Account', 'POST', '/v1/wallet/top-up'): 'Account — top up',
+    ('Account', 'GET', '/v1/wallet'): 'Account — read wallet',
+    ('Account', 'GET', '/usage'): 'Account — usage history',
+}
+# Job groups the data supports (recommendation 3); Account stays its own
+# secondary section below, not a job group (built separately in
+# tinyfish_calls_section_nd22).
+TINYFISH_GROUPS = [
+    ('Search the web', 'Return ranked results for a query.', [('Search', 'GET', '/')]),
+    ('Fetch pages', 'Turn URLs into clean page content.', [('Fetch', 'POST', '/')]),
+    ('Browse & automate', 'Run or manage a live browser session.',
+     [('Agent', 'POST', '/v1/automation/run-sse'), ('Browser', 'POST', '/'), ('Browser', 'DELETE', '/{session_id}')]),
+    ('Monitor for changes', 'Watch a page or topic on a schedule.', [('Monitor', 'POST', '/v1/monitors')]),
+]
+
+def nd22_row(e):
+    """First view: name, one-liner, price. Call/Limit/Docs sit behind a native
+    <details> disclosure -- no JS, works with the page's existing a11y."""
+    label = TINYFISH_ROW_LABELS.get(_ep_key(e)) or e.get('product') or '—'
+    line = TINYFISH_ONELINERS.get(_ep_key(e)) or e.get('summary') or '—'
     limit = e.get('rate_limit')
-    limit_html = f'<div class="ap-nd20c-limit">Limit: {E(limit)}</div>' if limit else ''
-    return (f'<tr><td data-label="Capability"><strong>{E(e.get("product") or "—")}</strong>'
-            f'<div class="ap-nd20c-does">{E(e.get("summary") or "—")}</div></td>'
-            f'<td data-label="Call">{ep_call_cell(e)}{limit_html}</td>'
-            f'<td data-label="Price">{ep_price_cell(e)}</td>'
-            f'<td data-label="Docs">{ep_docs_cell(e)}</td></tr>')
+    detail = f'<dt>Call</dt><dd>{ep_call_cell(e)}</dd>'
+    if limit: detail += f'<dt>Limit</dt><dd>{E(limit)}</dd>'
+    detail += f'<dt>Docs</dt><dd>{ep_docs_cell(e)}</dd>'
+    return (f'<li class="ap-nd22-row">'
+            f'<div class="ap-nd22-rowtop"><span class="ap-nd22-name">{E(label)}</span>'
+            f'<span class="ap-nd22-price">{ep_price_cell(e)}</span></div>'
+            f'<p class="ap-nd22-line">{E(line)}</p>'
+            f'<details class="ap-nd22-detail"><summary>Call, limit &amp; docs</summary>'
+            f'<dl class="ap-dl">{detail}</dl></details></li>')
 
-def ep_table(eps):
-    rows_ = ''.join(ep_row(e) for e in eps)
-    hdr = ''.join(f'<th scope="col">{c}</th>' for c in ('Capability', 'Call', 'Price', 'Docs'))
-    cols = ''.join('<col>' for _ in range(4))
-    return (f'<div class="ap-scroll"><table class="ap-table ap-nd20c-eptable">'
-            f'<colgroup>{cols}</colgroup><thead><tr>{hdr}</tr></thead>'
-            f'<tbody>{rows_}</tbody></table></div>')
+def nd22_group(title, line, eps):
+    return (f'<div class="ap-nd22-group"><h3 class="ap-nd22-grouptitle">{E(title)}</h3>'
+            f'<p class="ap-nd22-groupline">{E(line)}</p>'
+            f'<ul class="ap-nd22-list">{"".join(nd22_row(e) for e in eps)}</ul></div>')
 
-def tinyfish_calls_section(eps):
-    """ND-20b review: one tidy full-width table, one row per capability (Browser
-    gets two rows, same product repeated), price column right-aligned -- not
-    the 5-card minmax grid this replaced. Account endpoints get their own
-    table below, same columns."""
-    caps = [e for e in (eps or []) if e.get('kind') != 'account']
-    ordered = sorted(caps, key=lambda e: TINYFISH_PRODUCT_ORDER.index(e['product']) if e.get('product') in TINYFISH_PRODUCT_ORDER else len(TINYFISH_PRODUCT_ORDER))
-    out = f'<section class="ap-card ap-nd20b-calls" id="calls"><h2>What you can call</h2>{ep_table(ordered)}</section>'
+def tinyfish_calls_section_nd22(eps):
+    by_key = {_ep_key(e): e for e in (eps or [])}
+    groups = ''.join(nd22_group(title, line, [by_key[k] for k in keys if k in by_key])
+                      for title, line, keys in TINYFISH_GROUPS if any(k in by_key for k in keys))
+    out = f'<section class="ap-card ap-nd22-calls" id="calls"><h2>What you can call</h2>{groups}</section>'
     acct = [e for e in (eps or []) if e.get('kind') == 'account']
     if acct:
-        out += f'<section class="ap-card ap-nd20b-calls ap-nd20b-account"><h2>Account</h2>{ep_table(acct)}</section>'
+        out += (f'<section class="ap-card ap-nd22-calls ap-nd20b-account" id="account"><h2>Account</h2>'
+                f'<ul class="ap-nd22-list">{"".join(nd22_row(e) for e in acct)}</ul></section>')
     return out
 
 def tinyfish_hosts_dl(eps):
@@ -843,6 +880,31 @@ def tinyfish_register_section():
             'register TinyFish for you under your own account; the key it gets back stays in your local vault.</p>'
             '<a class="btn btn-primary" href="/#install">Set up SkeletonKey</a></section>')
 
+# ND-22: complete (non-truncated) meta description -- the generic `page()`
+# call below slices every other vendor's summary to 155 chars mid-sentence;
+# TinyFish gets its own hand-trimmed sentence boundary instead, built from
+# the same overlay `what_it_does` field (site/data/vendor-research.json),
+# never a new fact. Plus WebPage + BreadcrumbList JSON-LD (Home > APIs >
+# TinyFish) using the site's own real canonical URLs.
+TINYFISH_META_DESC = ('Web-access infrastructure for AI agents, all behind one API key: structured web search, '
+                      'URL-to-clean-content fetch, multi-step browser automation agents, and cloud browser sessions.')
+
+def tinyfish_jsonld(desc):
+    page_url = f'{SITE}/apis/tinyfish/'
+    data = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {'@type': 'WebPage', '@id': page_url, 'url': page_url,
+             'name': 'TinyFish API — SkeletonKey API index', 'description': desc},
+            {'@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': f'{SITE}/'},
+                {'@type': 'ListItem', 'position': 2, 'name': 'APIs', 'item': f'{SITE}/apis/'},
+                {'@type': 'ListItem', 'position': 3, 'name': 'TinyFish', 'item': page_url},
+            ]},
+        ],
+    }
+    return f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":")).replace("</", "<\\/")}</script>\n'
+
 def tinyfish_vendor_body(x):
     raw = ENTRY_BY_SLUG.get(x['slug']) or {}
     meta = badge(x['status'])
@@ -851,7 +913,7 @@ def tinyfish_vendor_body(x):
     b.append(cost_section(x))
     b.append(purpose_section(raw.get('purpose')))
     b.append(use_when_section(raw.get('use_when')))
-    b.append(tinyfish_calls_section(x.get('endpoints')))
+    b.append(tinyfish_calls_section_nd22(x.get('endpoints')))
     b.append(tinyfish_connect_section(x))
     b.append(also_on_line(x))
     b.append(sources_section(x))
@@ -1115,7 +1177,13 @@ shutil.copy(os.path.join(ROOT, 'scripts', 'apis.css'), os.path.join(out, 'apis.c
 NOINDEX = '<meta name="robots" content="noindex">\n'
 for x in ALL_ROWS:
     os.makedirs(os.path.join(out, x['slug']))
-    open(os.path.join(out, x['slug'], 'index.html'), 'w').write(page(f'{x["name"]} API — SkeletonKey API index', (x.get('summary') or x['name'])[:155], f'/apis/{x["slug"]}/', vendor_body(x), extra_head=NOINDEX if x['visibility'] == 'hidden' else ''))
+    title = f'{x["name"]} API — SkeletonKey API index'
+    if x['slug'] == 'tinyfish':
+        desc, extra_head, body_class = TINYFISH_META_DESC, tinyfish_jsonld(TINYFISH_META_DESC), 'ap-nd22'
+    else:
+        desc, extra_head, body_class = (x.get('summary') or x['name'])[:155], (NOINDEX if x['visibility'] == 'hidden' else ''), ''
+    open(os.path.join(out, x['slug'], 'index.html'), 'w').write(
+        page(title, desc, f'/apis/{x["slug"]}/', vendor_body(x), extra_head=extra_head, body_class=body_class))
 os.makedirs(os.path.join(out, 'aggregators'))
 open(os.path.join(out, 'aggregators', 'index.html'), 'w').write(page('Aggregator gateways — SkeletonKey API index', f'{len(VISIBLE_AGGS)} API aggregator gateways compared on signup, payment, vendor key and coverage.', '/apis/aggregators/', agg_index_body(VISIBLE_AGGS)))
 for a in aggs:
