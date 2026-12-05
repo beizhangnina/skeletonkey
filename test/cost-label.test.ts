@@ -361,9 +361,9 @@ describe("shipped shards: ND-18b/d cost_label", () => {
     expect(row?.freeUrl).toBeNull();
   });
 
-  it("totals 162 rows: 40 FREE, 9 PAYG, 5 SUBS, 108 with no cost_label", () => {
+  it("totals 150 rows: 40 FREE, 9 PAYG, 5 SUBS, 96 with no cost_label", () => {
     const byId = readAll();
-    expect(byId.size).toBe(162);
+    expect(byId.size).toBe(150);
     const counts = { FREE: 0, PAYG: 0, SUBS: 0, absent: 0 };
     for (const { label } of byId.values()) {
       if (label === "FREE") counts.FREE++;
@@ -371,7 +371,7 @@ describe("shipped shards: ND-18b/d cost_label", () => {
       else if (label === "SUBS") counts.SUBS++;
       else counts.absent++;
     }
-    expect(counts).toEqual({ FREE: 40, PAYG: 9, SUBS: 5, absent: 108 });
+    expect(counts).toEqual({ FREE: 40, PAYG: 9, SUBS: 5, absent: 96 });
   });
 
   it("every FREE row's cost_label and free_usage_source_url agree with deriveCostLabel", () => {

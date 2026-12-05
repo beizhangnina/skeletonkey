@@ -749,38 +749,9 @@ describe("the vendor rows added with the offering fields (T2)", () => {
   const entries = validateApisFile(APIS_YAML).document?.entries ?? [];
   const byName = new Map(entries.map((row) => [row.name, row]));
 
-  it("has exactly one NVIDIA row and one treg row", () => {
-    expect(entries.filter((row) => row.name.includes("nvidia")).length).toBe(1);
+  it("no longer has an NVIDIA row (ND-21, 2026-12-05: LLM-only vendor removed outright), but still has treg", () => {
+    expect(entries.filter((row) => row.name.includes("nvidia")).length).toBe(0);
     expect(entries.filter((row) => row.name === "treg").length).toBe(1);
-  });
-
-  it("states clearly which NVIDIA LLMs are free, in NVIDIA's own words", () => {
-    const row = byName.get("nvidia-nim");
-    const free = row?.offering?.free_tier;
-    expect(free?.available).toBe(true);
-    expect(free?.what).toMatch(/All\s+models offer a free trial tier with no credit card required/);
-    expect(free?.requires_key).toBe(true);
-    expect(free?.requires_account).toBe(true);
-    // NVIDIA publishes no number, so the row must say that rather than invent one.
-    expect(free?.limits).toMatch(/NVIDIA states NO number/);
-    expect(free?.limits).toMatch(/unknown, not unlimited/);
-    // Every highlighted model is one NVIDIA's own FAQ covers with that free tier.
-    const highlights = row?.offering?.highlights ?? [];
-    expect(highlights.length).toBeGreaterThan(4);
-    expect(highlights.length).toBeLessThanOrEqual(HIGHLIGHTS_MAX);
-    for (const item of highlights) expect(item.free, item.id).toBe(true);
-  });
-
-  it("records how to connect to NVIDIA, off NVIDIA's own pages", () => {
-    const row = byName.get("nvidia-nim");
-    expect(row?.offering?.connect?.base_url).toBe("https://integrate.api.nvidia.com/v1");
-    expect(row?.offering?.connect?.auth).toBe("bearer");
-    expect(row?.offering?.connect?.auth_header).toBe("Authorization");
-    expect(row?.offering?.connect?.auth_format).toBe("Bearer {key}");
-    expect(row?.base_url).toBe(row?.offering?.connect?.base_url);
-    expect(row?.auth_required).toBe(true);
-    expect(row?.offering?.catalog_url).toBe("https://build.nvidia.com/models");
-    expect(row?.offering?.model_count).toBe(108);
   });
 
   it("records treg as an intermediary with its $1 one-off credit", () => {
@@ -795,11 +766,8 @@ describe("the vendor rows added with the offering fields (T2)", () => {
     expect(row?.billing?.model).toBe("free_tier+payg");
   });
 
-  it("sources both rows on the vendor's own domain, never an aggregator's", () => {
-    for (const [name, host] of [
-      ["nvidia-nim", /(^|\.)nvidia\.com$/],
-      ["treg", /(^|\.)treg\.to$/],
-    ] as const) {
+  it("sources treg on the vendor's own domain, never an aggregator's", () => {
+    for (const [name, host] of [["treg", /(^|\.)treg\.to$/]] as const) {
       const row = byName.get(name);
       const urls = [
         row?.offering?.verified_url,
@@ -815,8 +783,8 @@ describe("the vendor rows added with the offering fields (T2)", () => {
     }
   });
 
-  it("gives both rows a one-line summary and categories from the closed list", () => {
-    for (const name of ["nvidia-nim", "treg"] as const) {
+  it("gives treg's offering a one-line summary and categories from the closed list", () => {
+    for (const name of ["treg"] as const) {
       const offeringBlock = byName.get(name)?.offering;
       expect(offeringBlock?.summary, name).toMatch(/\S/);
       expect(offeringBlock?.summary?.includes("\n"), name).toBe(false);

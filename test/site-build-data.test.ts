@@ -6,7 +6,7 @@
  *     tracked files (no access to any path outside that copy), and neither
  *     build_apis.py nor its imports (build_sitemap.py, export_site_data.py)
  *     reference the old external research-tree path
- *   - apis.json has all 162 vendor rows (count + hidden_count), every vendor
+ *   - apis.json has all 150 vendor rows (count + hidden_count), every vendor
  *     object carries the ND-7/ND-8 keys, and a shard-sourced endpoint shows up
  *     verbatim in that vendor's apis.json object AND its page HTML
  *   - hidden rows keep noindex and stay out of the listing/sitemap/llms.txt
@@ -75,10 +75,10 @@ describe("build_apis.py reads nothing outside the repo", () => {
   });
 });
 
-describe("apis.json: all 162 rows, ND-7/ND-8 keys on every vendor", () => {
-  it("count + hidden_count = 162", () => {
-    expect(apisJson.count + apisJson.hidden_count).toBe(162);
-    expect(apisJson.apis.length).toBe(162);
+describe("apis.json: all 150 rows, ND-7/ND-8 keys on every vendor", () => {
+  it("count + hidden_count = 150", () => {
+    expect(apisJson.count + apisJson.hidden_count).toBe(150);
+    expect(apisJson.apis.length).toBe(150);
   });
 
   const ND78_KEYS = [
@@ -115,23 +115,45 @@ describe("apis.json: all 162 rows, ND-7/ND-8 keys on every vendor", () => {
 });
 
 describe("hidden rows: noindex, excluded from listing/sitemap/llms.txt", () => {
-  it("deepseek (collection_scope llm) is hidden in apis.json", () => {
-    const row = apisJson.apis.find((r) => r.slug === "deepseek") as
+  it("typesafe (collection_scope llm) is hidden in apis.json", () => {
+    const row = apisJson.apis.find((r) => r.slug === "typesafe") as
       | { collection_scope: string; visibility: string }
       | undefined;
     expect(row?.collection_scope).toBe("llm");
     expect(row?.visibility).toBe("hidden");
   });
 
-  it("deepseek's own page still renders, with a noindex meta tag", () => {
-    const html = fs.readFileSync(path.join(outDir, "apis", "deepseek", "index.html"), "utf8");
+  it("typesafe's own page still renders, with a noindex meta tag", () => {
+    const html = fs.readFileSync(path.join(outDir, "apis", "typesafe", "index.html"), "utf8");
     expect(html).toContain('<meta name="robots" content="noindex">');
-    expect(html).toContain("DeepSeek");
+    expect(html).toContain("TypeSafe");
   });
 
-  it("deepseek is not in sitemap.xml or llms.txt", () => {
-    expect(sitemapXml).not.toContain("/apis/deepseek/");
-    expect(llmsTxt).not.toMatch(/\]\(https:\/\/skeletonkey\.run\/apis\/deepseek\/\)/);
+  it("typesafe is not in sitemap.xml or llms.txt", () => {
+    expect(sitemapXml).not.toContain("/apis/typesafe/");
+    expect(llmsTxt).not.toMatch(/\]\(https:\/\/skeletonkey\.run\/apis\/typesafe\/\)/);
+  });
+
+  it("the 12 LLM-only vendors ND-21 removed outright are absent from apis.json, sitemap.xml and llms.txt", () => {
+    const removed = [
+      "alibaba-cloud", "amazon-bedrock", "anthropic", "baidu-qianfan", "deepseek",
+      "google-gemini", "macaron", "microsoft-azure-ai", "moonshot-ai", "openai",
+      "xai", "zhipu-ai", "nvidia-nim", "mistral-responses-api", "longcat-api-platform",
+    ];
+    const slugs = new Set(apisJson.apis.map((r) => r.slug));
+    for (const slug of removed) {
+      expect(slugs.has(slug), slug).toBe(false);
+      expect(sitemapXml, slug).not.toContain(`/apis/${slug}/`);
+      expect(llmsTxt, slug).not.toMatch(new RegExp(`\\]\\(https://skeletonkey\\.run/apis/${slug}/\\)`));
+      expect(fs.existsSync(path.join(outDir, "apis", slug)), slug).toBe(false);
+    }
+  });
+
+  it("the openrouter model-router aggregator is gone, not just hidden", () => {
+    const aggregators = (apisJson as unknown as { aggregators?: { slug: string }[] }).aggregators ?? [];
+    expect(aggregators.find((a) => a.slug === "openrouter")).toBeUndefined();
+    expect(sitemapXml).not.toContain("/apis/aggregators/openrouter/");
+    expect(fs.existsSync(path.join(outDir, "apis", "aggregators", "openrouter"))).toBe(false);
   });
 
   it("every hidden row in apis.json is absent from sitemap.xml and llms.txt; no listed row is missing", () => {

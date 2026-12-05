@@ -17,9 +17,9 @@ fields* below).
 ## Layout
 
 Vendor-direct rows belong in root `apis.yaml`, whether or not a catalog also
-lists the vendor. NVIDIA API Catalog / NIM (`nvidia-nim`) and treg (`treg`) are
-recorded there with vendor-documented auth and offerings/free-access notes
-checked on 2026-10-28, and the twelve vendors the treg `rea-growth` skill calls
+lists the vendor. treg (`treg`) is recorded there with vendor-documented auth
+and offerings/free-access notes checked on 2026-10-28, and the twelve vendors
+the treg `rea-growth` skill calls
 (`tinyfish`, `predictleads`, `dataforseo`, `akta`, `cloro`, `scrapecreators`,
 `serpapi`, `adyntel`, `anyapi`, `tikhub`, `crawl4ai`, `harvestapi`) were added
 there on 2026-10-30 with `status: docs-verified` and the endpoints that skill
@@ -61,7 +61,7 @@ Validate with:
 
 ```
 python3 data/apis/scripts/validate.py
-# shards: 26   entries: 162   unique ids: 162
+# shards: 26   entries: 150   unique ids: 150
 # OK: all entries valid
 ```
 
@@ -550,7 +550,7 @@ VENDOR_DIRECT = {"some-vendor": "https://some-vendor.example/docs/api"}
 `build.py` then emits that row with `seen_in: ["vendor-direct"]` and that URL as
 its `source_url`, and exempts it from the "every curated id needs a raw catalog
 record" check — no catalog lists it, which is the point. Nothing else changes:
-with the table empty, `build.py` reproduces all 162 committed shards byte for
+with the table empty, `build.py` reproduces all 150 committed shards byte for
 byte (asserted by `test/schema-gaps.test.ts`).
 
 A vendor-direct row gets `aggregators: null` on the merged index rather than
@@ -565,15 +565,16 @@ written so far need fields the shard shape does not have and live in root
 
 ### Deduped total
 
-**162 providers** across 26 category shards.
+**150 providers** across 26 category shards. (162 until ND-21, 2026-12-05,
+removed 12 LLM-only vendors from `llm-models` — see that category's row below.)
 
 ### Per source (`seen_in`)
 
 | catalog | providers indexed | underlying listings behind them |
 |---|---|---|
 | glasser | 105 | 2,170 endpoints (catalog self-reports 105 providers) |
-| monid   | 92  | 2,900 endpoints + 9 rentable resources (catalog self-reports 2,853–2,900) |
-| flatkey | 16  | 85 model rows on the public models directory |
+| monid   | 89  | 2,900 endpoints + 9 rentable resources (catalog self-reports 2,853–2,900) |
+| flatkey | 4   | 85 model rows on the public models directory |
 
 Overlap between catalogs:
 
@@ -581,17 +582,19 @@ Overlap between catalogs:
 |---|---|
 | glasser only | 60 |
 | monid only | 42 |
-| flatkey only | 10 |
+| flatkey only | 1 |
 | glasser + monid | 44 |
-| flatkey + monid | 5 |
+| flatkey + monid | 2 |
 | all three | 1 (`typesafe`) |
 
 Monid markets "1,700+ tools" and Flatkey "1,000+ metered tools". Monid's public
-API confirms the endpoint-level number (2,900 endpoints, 93 providers, 92 of
+API confirms the endpoint-level number (2,900 endpoints, 93 providers, 89 of
 them indexed here) — the
 inflation is endpoints-per-provider, not missing providers. Flatkey's tool count
 could **not** be confirmed: its tool catalog is login-only (see *Blocked* below),
-so Flatkey contributes only model-layer vendors here.
+so Flatkey contributes only model-layer vendors here. (ND-21 removed 12 of the
+16 flatkey-indexed and 3 of the 92 monid-indexed providers along with them —
+see *Per category* below.)
 
 ### Per category
 
@@ -599,44 +602,51 @@ so Flatkey contributes only model-layer vendors here.
 |---|---|---|---|---|
 | people-company-data | 22 | | news-media | 4 |
 | ecommerce-retail | 14 | | real-estate | 4 |
-| llm-models | 13 | | government-reference | 3 |
-| finance-markets | 10 | | weather-environment | 3 |
-| generative-media | 9 | | contact-verification | 3 |
-| jobs-compensation | 8 | | ai-benchmarks | 2 |
-| web-search | 8 | | legal-compliance | 2 |
-| crypto-web3 | 7 | | maps-local | 2 |
-| seo-marketing | 7 | | research-academic | 2 |
-| web-scraping | 7 | | travel-hospitality | 2 |
-| automotive | 6 | | | |
-| reviews-ratings | 6 | | | |
+| finance-markets | 10 | | government-reference | 3 |
+| generative-media | 9 | | weather-environment | 3 |
+| jobs-compensation | 8 | | contact-verification | 3 |
+| web-search | 8 | | ai-benchmarks | 2 |
+| seo-marketing | 7 | | legal-compliance | 2 |
+| web-scraping | 7 | | maps-local | 2 |
+| automotive | 6 | | research-academic | 2 |
+| crypto-web3 | 6 | | travel-hospitality | 2 |
+| reviews-ratings | 6 | | llm-models | 1 |
 | social-media | 6 | | | |
 | developer-infra | 5 | | | |
 | communications | 4 | | | |
 | entertainment-media | 4 | | | |
 
+`llm-models` dropped from 13 to 1 on 2026-12-05 (ND-21, Bei: "关于 LLM 的
+endpoint 都先去掉，没什么意义，focus 在工具和 data 上"): the 12 vendors that
+only sold model inference (`alibaba-cloud`, `amazon-bedrock`, `anthropic`,
+`baidu-qianfan`, `deepseek`, `google-gemini`, `macaron`, `microsoft-azure-ai`,
+`moonshot-ai`, `openai`, `xai`, `zhipu-ai`) were removed outright. `typesafe`
+(a calibrated decision model, not a chat/completions API) stays, hidden as
+before (`collection_scope: llm`, `visibility: hidden`).
+
 ### Per access_mode
 
 | access_mode | n | meaning as used here |
 |---|---|---|
-| own-account | 105 | the vendor documents direct API access you can hold your own key for |
+| own-account | 94 | the vendor documents direct API access you can hold your own key for |
 | intermediary | 46 | no first-party public data API identified — the catalogs appear to reach it by scraping |
-| unknown | 11 | not determined from public material |
+| unknown | 10 | not determined from public material |
 
 `byok` is a legal value in the schema but no entry warranted it: none of the
 three catalogs documents bring-your-own-key passthrough for a named provider.
 
 ### Other field coverage
 
-- **provider_url resolved: 145 / 162 = 89.5 %.** The 17 nulls are vendors whose
+- **provider_url resolved: 134 / 150 = 89.3 %.** The 16 nulls are vendors whose
   homepage was neither stated by a catalog nor well-known enough to assert:
-  `aviato`, `edinet`, `justoneapi`, `kadec0`, `macaron`, `metixai`, `octen`,
+  `aviato`, `edinet`, `justoneapi`, `kadec0`, `metixai`, `octen`,
   `orbit`, `ploid`, `saperly`, `sfs`, `sonilo`, `surf`, `suzanne`, `tiktok-shop`,
   `typesafe`, `valyu`.
-- **docs_url resolved: 46 / 162 = 28.4 %** — 36 came straight from Monid's
+- **docs_url resolved: 39 / 150 = 26.0 %** — most came straight from Monid's
   provider records, the rest are well-known developer-docs domains.
-- `signup`: self-serve 69, sales 8, unknown 85.
-- `auth_type`: api_key 92, unknown 61, oauth 7, none 2.
-- `min_topup`, `billing_unit`, `free_tier`: **null on all 162 entries.** The brief
+- `signup`: self-serve 58, sales 8, unknown 84.
+- `auth_type`: api_key 81, unknown 60, oauth 7, none 2.
+- `min_topup`, `billing_unit`, `free_tier`: **null on all 150 entries.** The brief
   requires these to be verified on the provider's own pricing page, and that
   verification was not performed. The aggregators do publish their own resale
   prices, but copying those would describe the aggregator, not the provider.
@@ -729,8 +739,11 @@ glasser-only providers come from `curated.py`, not from Glasser.
 
 ## Caveats
 
-- **The unit is the provider, not the endpoint.** 162 providers sit on top of
-  ~5,100 listed endpoints. Endpoint-level detail was deliberately not copied.
+- **The unit is the provider, not the endpoint.** 150 providers sit on top of
+  ~5,100 listed endpoints (the underlying catalog scrapes still list every
+  model endpoint; only the provider-level rows for LLM-only vendors were
+  removed, see *Per category* above). Endpoint-level detail was deliberately
+  not copied.
 - **`access_mode` describes the direct path to the vendor**, not how the
   aggregator bills you. A vendor marked `own-account` may still be resold by all
   three catalogs; a vendor marked `intermediary` is one we could not find a

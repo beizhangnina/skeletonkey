@@ -38,18 +38,6 @@
     { "id": "zoominfo", "category": "people-company-data" }
   ],
   "llm_models_ids": [
-    "alibaba-cloud",
-    "amazon-bedrock",
-    "anthropic",
-    "baidu-qianfan",
-    "deepseek",
-    "google-gemini",
-    "macaron",
-    "microsoft-azure-ai",
-    "moonshot-ai",
-    "openai",
-    "typesafe",
-    "xai",
-    "zhipu-ai"
+    "typesafe"
   ]
 }
