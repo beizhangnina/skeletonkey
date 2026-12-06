@@ -44,6 +44,12 @@ beforeAll(() => {
     .filter(Boolean);
   for (const rel of tracked) {
     const src = path.join(REPO_ROOT, rel);
+    // `git ls-files` reads the index, not the working tree -- a path staged
+    // for deletion (or deleted but not yet staged, as ND-25's dropped
+    // flatkey detail page is mid-review) can be listed here while absent on
+    // disk. Skip it rather than fail the copy; the next commit removes it
+    // from the index too and this branch stops firing.
+    if (!fs.existsSync(src)) continue;
     const dst = path.join(tmpRepo, rel);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.copyFileSync(src, dst);

@@ -38239,7 +38239,7 @@
     "https://docs.flatkey.ai/api-reference/authentication",
     "https://console.flatkey.ai/sign-up"
    ],
-   "page": "https://skeletonkey.run/apis/aggregators/flatkey/",
+   "page": null,
    "vendor_count": 0,
    "vendors": [],
    "collection_scope": "aggregator",
