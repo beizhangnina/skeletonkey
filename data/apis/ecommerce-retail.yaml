@@ -82,7 +82,7 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "gray"
     usage_api:
       available: null
@@ -120,6 +120,7 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "gray"
     usage_api:
       available: null
@@ -217,6 +218,11 @@ apis:
     source_url: "https://glasser.ai/data-sources/kroger"
     checked_date: 2026-10-25
     official_docs_url: "https://developer.kroger.com/documentation/public/getting-started/quick-start"
+    auth:
+      type: "bearer"
+      header: "Authorization"
+      format: "Bearer <API_KEY>"
+      docs_url: "https://developer.kroger.com/documentation/public/getting-started/apis"
     pricing:
       model: null
       free_tier: null
@@ -224,12 +230,26 @@ apis:
       unit: null
       pricing_url: null
       notes: null
-      api_access_gate: "unknown"
+      api_access_gate: "none"
       min_monthly_usd: null
       min_prepay_usd: null
-      gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
-    cost_badge: "gray"
+      gate_source_url: "https://developer.kroger.com"
+      free_usage_source_url: "https://developer.kroger.com"
+      cost_label: "FREE"
+    endpoints:
+      - method: "POST"
+        path: "/v1/connect/oauth2/token"
+        base_url: "https://api.kroger.com"
+        summary: "Exchange client credentials for an OAuth2 access token, using a Base64-encoded client ID and secret in a Basic auth header."
+        returns: "A JSON response containing an access token that lets the application make API requests."
+        docs_url: "https://developer.kroger.com/documentation/public/getting-started/quick-start"
+      - method: "GET"
+        path: "/v1/products"
+        base_url: "https://api.kroger.com"
+        summary: "Search the product catalog by term, with optional filter.limit to cap how many products are returned."
+        returns: "JSON object with a data array of products (productId, upc, brand, description, images, items) and pagination metadata."
+        docs_url: "https://developer.kroger.com/documentation/public/getting-started/apis"
+    cost_badge: "green"
     usage_api:
       available: null
       method: null
@@ -346,7 +366,7 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "gray"
     usage_api:
       available: null

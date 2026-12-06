@@ -18,6 +18,12 @@ apis:
     tos_notes: "Direct vendor account is the documented path; review the vendor's own API terms, rate limits and redistribution rules."
     source_url: "https://monid.ai/tools/gloria"
     checked_date: 2026-10-26
+    official_docs_url: "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+    auth:
+      type: "bearer"
+      header: "Authorization"
+      format: "Bearer <API_KEY>"
+      docs_url: "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
     pricing:
       model: null
       free_tier: null
@@ -29,6 +35,37 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
+    endpoints:
+      - method: "GET"
+        path: "/news"
+        base_url: "https://ai-hub.cryptobriefing.com"
+        summary: "Retrieve news items with filtering (feed categories, date range, keyword) and pagination; returns an array of feed items in JSON."
+        returns: "JSON array of feed items with fields such as id, signal, sentiment, timestamp, feed_categories, context, sources, tokens."
+        docs_url: "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+      - method: "GET"
+        path: "/recaps"
+        base_url: "https://ai-hub.cryptobriefing.com"
+        summary: "Retrieve an AI-generated summary of the most significant news from a given time window for a feed category."
+        returns: "Object with feed_category, timeframe, recap, and created_at."
+        docs_url: "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+      - method: "GET"
+        path: "/narratives"
+        base_url: "https://ai-hub.cryptobriefing.com"
+        summary: "Retrieve all active narratives, which group related news items into story arcs."
+        returns: "Array of narratives with narrative_id, updated_at, tag, summary, and content array of news items."
+        docs_url: "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+      - method: "GET"
+        path: "/news-ticker-summary"
+        base_url: "https://ai-hub.cryptobriefing.com"
+        summary: "Generate an AI-powered 24-hour summary for a specific token or project, given a ticker symbol or name."
+        returns: "Object containing a summary string for the requested ticker."
+        docs_url: "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+      - method: "GET"
+        path: "/articles"
+        base_url: "https://ai-hub.cryptobriefing.com"
+        summary: "Retrieve AI-generated long-form articles with optional filtering by category, search text, and type, plus pagination."
+        returns: "Array of articles with id, data, and created_at."
+        docs_url: "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
     cost_badge: "gray"
     usage_api:
       available: null
@@ -67,7 +104,7 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "gray"
     usage_api:
       available: null

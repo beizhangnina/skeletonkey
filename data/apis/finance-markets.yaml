@@ -30,7 +30,7 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "gray"
     usage_api:
       available: null
@@ -259,6 +259,11 @@ apis:
     source_url: "https://glasser.ai/data-sources/secapi"
     checked_date: 2026-10-25
     official_docs_url: "https://sec-api.io/docs"
+    auth:
+      type: "api_key"
+      header: "Authorization"
+      format: "<API_KEY>"
+      docs_url: "https://sec-api.io/docs/strategic-transactions-data-api"
     pricing:
       model: "freemium"
       free_tier: null
@@ -270,7 +275,25 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints:
+      - method: "POST"
+        path: "/strategic-transactions"
+        base_url: "https://api.sec-api.io"
+        summary: "Search M&A and strategic transaction data extracted from merger and SPAC proxy statements (DEFM14A / DEF 14A) using a JSON search payload."
+        returns: "Matching transaction records in JSON format, covering deal parties, price per share, premium, advisors, termination fees, vote standard and SPAC terms."
+        docs_url: "https://sec-api.io/docs/strategic-transactions-data-api"
+      - method: "POST"
+        path: "/esg-oversight"
+        base_url: "https://api.sec-api.io"
+        summary: "Searches ESG and risk-oversight data extracted from proxy statements."
+        returns: "JSON matching ESG/risk-oversight records."
+        docs_url: "https://sec-api.io/docs/esg-oversight-data-api"
+      - method: "POST"
+        path: "/sec-administrative-proceedings"
+        base_url: "https://api.sec-api.io"
+        summary: "Searches SEC administrative proceedings data."
+        returns: "JSON matching administrative-proceeding records."
+        docs_url: "https://sec-api.io/docs/sec-administrative-proceedings-database-api"
     cost_badge: "gray"
     usage_api:
       available: null
