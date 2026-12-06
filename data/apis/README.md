@@ -773,6 +773,95 @@ glasser-only providers come from `curated.py`, not from Glasser.
   `capminal`, `emc2ai`. The ten Flatkey-only vendors all point at
   `https://flatkey.ai/models`.
 
+## ND-23a: aggregator profiles (`site/data/aggregator-profiles.json`)
+
+The single source of truth for the `/apis/aggregators/` section: every
+aggregator shown there -- including one with no detail page yet -- has
+exactly one row in this file. It is a hand-maintained overlay (written and
+checked by hand, `claude -p` doing the drafting), not a shard and not
+generated or read by `build.py` or `export_site_data.py`: regenerating
+`site/data/routes/aggregators.json` from the research index would wipe any
+hand-added keys, the same reason `aggregator-preview.json` (ND-20a, above)
+and `collection.json` live apart from that regeneration. ND-23b's frontend
+adds its own loader for this file, the same way it already does for
+`aggregator-preview.json`; nothing under `src/` reads it. Validated by
+`check_aggregator_profiles()` in `scripts/validate.py`, called unconditionally
+from `main()` regardless of which shard directory `main()` was pointed at.
+
+Shape: `{"checked": "YYYY-MM-DD", "aggregators": [ {...}, ... ]}` -- an array,
+not a mapping, because array order is the hub's default display order. Every
+aggregator already listed in `site/data/routes/aggregators.json` or in
+`site/data/collection.json`'s `extra_aggregators` (e.g. `treg`) must have a
+row here with the same `slug`; `check_aggregator_profiles` cross-checks this
+and fails if one is missing. Unlike every field in the rest of this file,
+**nothing in this schema is ever an explicit `null`** -- an unknown value is
+omitted, and a field name can be listed in the per-aggregator `unknown[]`
+array to say so explicitly. Every URL must be `https`; every date is
+`YYYY-MM-DD`; every number treated as a vendor's own claim is marked
+`basis: "vendor-stated"` -- SkeletonKey does not independently verify a
+vendor's scale or pricing claims.
+
+### Field reference
+
+| field | required | type / enum | notes |
+|---|---|---|---|
+| `slug` | yes | lowercase slug, unique | must match the slug already used in `routes/aggregators.json` / `collection.json` for an existing aggregator |
+| `name` | yes | non-empty string | |
+| `url` | yes | https URL | |
+| `one_liner` | yes | string, ≤200 chars, one line | your own words, no vendor marketing copy |
+| `kind` | yes | `reseller` \| `first-party` \| `llm-router` | |
+| `featured` | yes | bool | `false` forced for `kind: "llm-router"` |
+| `hidden` | yes | bool | LLM routers default `true` (PM rule: hide LLM endpoints) |
+| `size_claim` | no | `{providers?, tools?, basis, source, checked, note?}` | `providers`/`tools` are free-text strings (e.g. `"140+"`); at least one required if the object is present; `basis` is always `"vendor-stated"` |
+| `billing` | yes | `{model, summary, free_start?, source, checked}` | `model` ∈ `prepaid-payg` \| `subscription` \| `credit-plans` \| `hybrid` \| `unknown`; `summary` ≤240 chars |
+| `access` | yes | non-empty array, unique, each ∈ `api`\|`mcp`\|`sdk`\|`cli`\|`skill`\|`web-app`\|`connector` | |
+| `auth` | yes | string, ≤160 chars | one line on how you authenticate; a key *prefix* like `trg_live_` is fine, a real key is not |
+| `skills` | yes (can be `[]`) | array, ≤8, each `{name, type, url, blurb, highlight?}` | `type` ∈ `installable`\|`kit`\|`task-page`\|`guide`; `blurb` ≤140 chars, your own words |
+| `skills_total` | no | `{count, basis, source, checked}` | the aggregator's *total* packaged-skill count, vs. the ≤8 representative ones in `skills[]` |
+| `representative_tools` | yes (can be `[]`) | array, ≤6, each `{group, name, action, price, source, checked}` | one per use-case `group` (unique within the aggregator); `action` is an 8-14 word, verb-first line; `price` is `{text, amount_usd?, unit?}` with non-empty `text`; **never include a tool with no public price** |
+| `unknown` | no | array of field names ∈ `size_claim`\|`skills_total`\|`representative_tools`\|`billing.free_start` | names an optional field this row omits because the public pages didn't say; rejected if it names a field that *is* present (contradiction) |
+| `notes` | no | array of strings, each ≤200 chars | free-text caveats (mismatched vendor numbers, mixed positioning, unresolved `kind`, etc.) |
+
+### Six steps to add one aggregator
+
+1. Read only the vendor's public pages (homepage, docs, `llms.txt`,
+   `SKILL.md`) -- never touch an `api.*` host.
+2. Fill the required fields from the table above; an optional field you
+   couldn't verify is omitted and named in `unknown[]`, never written as
+   `null`.
+3. Pick representative tools, one per use-case group, each with a price you
+   actually saw in plain text on a public page -- a tool with no visible
+   price is left out, not guessed.
+4. Decide `kind` (`reseller` / `first-party` / `llm-router`) from how the
+   vendor describes itself, not just "it's a marketplace."
+5. Append one object to the `aggregators` array in
+   `site/data/aggregator-profiles.json` -- no template or build-pipeline
+   change needed.
+6. Run `python3 data/apis/scripts/validate.py` and `npx vitest run
+   test/aggregator-profiles.test.ts`.
+
+### `validate.py` errors (`check_aggregator_profiles`)
+
+Every message is prefixed `aggregator-profiles.json.aggregators[<slug-or-index>]`
+(falling back to the array index when the slug itself is missing or malformed).
+Checked, in order: unknown top-level/per-field keys; `checked` and every nested
+`checked` an ISO date; a non-empty `aggregators` array; every existing
+aggregator slug (from `routes/aggregators.json` + `collection.json`'s
+`extra_aggregators`) present; `slug` shape and uniqueness; `name`/`url`
+required and `url` https; `one_liner` required, single-line, ≤200 chars;
+`kind` enum; `featured`/`hidden` booleans, with `featured` forced `false` on
+`llm-router`; `size_claim.basis == "vendor-stated"`, its `source`/`checked`,
+and at least one of `providers`/`tools`; `billing.model` enum, `summary`
+≤240 chars, `source`/`checked`; `access` non-empty, unique, enum members;
+`auth` required, ≤160 chars; `skills` ≤8 entries, each with a required
+`name`/`type` (enum)/`url` (https)/`blurb` (≤140 chars); `skills_total.count`
+a non-negative integer with `basis == "vendor-stated"`; `representative_tools`
+≤6 entries, unique `group` per aggregator, required `price.text`, https
+`source`, ISO `checked`; `unknown[]` entries limited to the four allowed
+field names and rejected if they contradict a field that is actually present;
+`notes[]` entries ≤200 chars; and, at every depth of the whole document, an
+explicit `null` anywhere is rejected outright (omit the key instead).
+
 ## Regenerating
 
 ```
