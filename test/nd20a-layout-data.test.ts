@@ -123,13 +123,21 @@ describe("endpoints[]: the six new fields round-trip", () => {
     expect(errorsOf({ endpoints: [rest] })).toEqual([]);
   });
 
-  it("rejects an explicit null on any of the six fields -- omit instead", () => {
-    for (const key of ["product", "base_url", "price_usd", "price_unit", "rate_limit", "kind"]) {
+  it("rejects an explicit null on any of the five ND-20a fields -- omit instead", () => {
+    for (const key of ["product", "price_usd", "price_unit", "rate_limit", "kind"]) {
       expect(
         errorsOf({ endpoints: [endpointFixture({ [key]: null })] }).join(" "),
         key,
       ).toMatch(new RegExp(`endpoints\\[0\\]\\.${key}: explicit null not allowed`));
     }
+  });
+
+  // base_url (ND-16) follows its own rule set, unified in the ND-16-merge --
+  // an explicit null is "not a string", same text as any other invalid value.
+  it("rejects an explicit null on base_url with the ND-16 base_url text, not 'explicit null not allowed'", () => {
+    expect(errorsOf({ endpoints: [endpointFixture({ base_url: null })] }).join(" ")).toMatch(
+      /endpoints\[0\]\.base_url: expected a string \(omit the key when unknown\)/,
+    );
   });
 
   it("rejects an unknown kind", () => {
@@ -138,16 +146,17 @@ describe("endpoints[]: the six new fields round-trip", () => {
     );
   });
 
-  it("rejects base_url with a trailing slash, a query string, or a non-https scheme", () => {
+  it("rejects base_url with a trailing slash or a query string, but accepts http(s)", () => {
     expect(errorsOf({ endpoints: [endpointFixture({ base_url: "https://api.vendor.test/" })] }).join(" ")).toMatch(
-      /endpoints\[0\]\.base_url: expected an absolute https URL/,
+      /endpoints\[0\]\.base_url: expected no trailing slash/,
     );
     expect(
       errorsOf({ endpoints: [endpointFixture({ base_url: "https://api.vendor.test?x=1" })] }).join(" "),
-    ).toMatch(/endpoints\[0\]\.base_url: expected an absolute https URL/);
-    expect(errorsOf({ endpoints: [endpointFixture({ base_url: "http://api.vendor.test" })] }).join(" ")).toMatch(
-      /endpoints\[0\]\.base_url: expected an absolute https URL/,
-    );
+    ).toMatch(/endpoints\[0\]\.base_url: expected no query string, fragment, credentials or whitespace/);
+    // ND-16 accepts http:// (for a vendor whose own docs list no https form) --
+    // the merge kept ND-16's texts/rule here (see ../data/apis/README.md
+    // "endpoints[].base_url"), not ND-20a's stricter https-only check.
+    expect(errorsOf({ endpoints: [endpointFixture({ base_url: "http://api.vendor.test" })] }).join(" ")).toBe("");
   });
 
   it("rejects an absolute path when base_url is set", () => {
@@ -438,7 +447,7 @@ ${endpointExtra}`,
   it("rejects base_url with a trailing slash", () => {
     const result = run(write('        base_url: "https://api.vendor.test/"\n'));
     expect(result.code).toBe(1);
-    expect(result.out).toMatch(/base_url: must not have a trailing slash/);
+    expect(result.out).toMatch(/base_url: expected no trailing slash/);
   });
 
   it("rejects price_unit without price_usd", () => {
@@ -613,7 +622,11 @@ print(json.dumps(errs))
 });
 
 describe.skipIf(!python)("data/apis/scripts/build.py: ND-20a endpoint extra keys", () => {
-  it("emits the six new keys after ENDPOINT_KEYS, only when present on the row", () => {
+  // ND-16-merge: base_url moved out of the ND-20a extras and into
+  // ENDPOINT_KEYS, right after path -- see ../data/apis/README.md
+  // "endpoints[].base_url". The other five ND-20a extras still emit after
+  // ENDPOINT_KEYS (now method/path/base_url/summary/returns/docs_url).
+  it("emits base_url right after path, and the five other new keys after ENDPOINT_KEYS, only when present on the row", () => {
     const code = `import sys
 sys.path.insert(0, ${JSON.stringify(SCRIPTS)})
 import build
@@ -625,21 +638,22 @@ row = {
     'checked_date': '2026-11-29',
     'endpoints': [
         {'method': 'GET', 'path': '/plain', 'summary': None, 'returns': None, 'docs_url': None},
-        {'method': 'POST', 'path': '/rich', 'summary': None, 'returns': None, 'docs_url': None,
-         'product': 'Search', 'base_url': 'https://api.example.com', 'price_usd': 0.0,
+        {'method': 'POST', 'path': '/rich', 'base_url': 'https://api.example.com', 'summary': None,
+         'returns': None, 'docs_url': None, 'product': 'Search', 'price_usd': 0.0,
          'price_unit': 'per request', 'rate_limit': 'x', 'kind': 'product'},
     ],
 }
 print(build.emit_row(row))
 `;
     const out = execFileSync("python3", ["-c", code], { encoding: "utf8" });
-    // The plain row carries none of the six extras.
+    // The plain row carries none of the extras, and no base_url.
     const plainBlock = out.slice(out.indexOf('path: "/plain"'), out.indexOf('path: "/rich"'));
     expect(plainBlock).not.toMatch(/product|base_url|price_usd|price_unit|rate_limit|kind/);
-    // The rich row carries all six, in fixed order, right after docs_url.
+    // The rich row carries base_url right after path, then the five other
+    // extras in fixed order, right after docs_url.
     const richBlock = out.slice(out.indexOf('path: "/rich"'));
     expect(richBlock).toMatch(
-      /path: "\/rich"\s*\n\s*summary: null\s*\n\s*returns: null\s*\n\s*docs_url: null\s*\n\s*product: "Search"\s*\n\s*base_url: "https:\/\/api\.example\.com"\s*\n\s*price_usd: 0\.0\s*\n\s*price_unit: "per request"\s*\n\s*rate_limit: "x"\s*\n\s*kind: "product"/,
+      /path: "\/rich"\s*\n\s*base_url: "https:\/\/api\.example\.com"\s*\n\s*summary: null\s*\n\s*returns: null\s*\n\s*docs_url: null\s*\n\s*product: "Search"\s*\n\s*price_usd: 0\.0\s*\n\s*price_unit: "per request"\s*\n\s*rate_limit: "x"\s*\n\s*kind: "product"/,
     );
   });
 

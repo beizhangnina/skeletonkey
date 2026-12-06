@@ -19,6 +19,11 @@ apis:
     source_url: "https://monid.ai/tools/bytedance"
     checked_date: 2026-10-26
     official_docs_url: "https://docs.byteplus.com/en/docs/ModelArk/quick-start"
+    auth:
+      type: "bearer"
+      header: "Authorization"
+      format: "Bearer <API_KEY>"
+      docs_url: "https://docs.byteplus.com/docs/ModelArk/file-api"
     pricing:
       model: null
       free_tier: null
@@ -30,7 +35,13 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints:
+      - method: "POST"
+        path: "/api/v3/files"
+        base_url: "https://ark.ap-southeast.bytepluses.com"
+        summary: "Upload a file (binary, HTTP/HTTPS URL, or TOS URI) into ModelArk managed storage or a user TOS bucket, optionally with video/PDF preprocessing configs; returns a reusable File ID."
+        returns: "File object containing id, purpose, filename, bytes, mime_type, created_at, expire_at, status, and preprocess_configs."
+        docs_url: "https://docs.byteplus.com/docs/ModelArk/file-api"
     cost_badge: "gray"
     usage_api:
       available: null
@@ -79,11 +90,13 @@ apis:
     endpoints:
       - method: "GET"
         path: "/v1/reception/staff"
+        base_url: "https://api.elevenlabs.io"
         summary: "List staff members; referenced as the endpoint for listing staff IDs."
         returns: "Not described in the provided text."
         docs_url: "https://elevenlabs.io/docs/api-reference/reception/staff/get"
       - method: "GET"
         path: "/v1/reception/staff/:staff_id"
+        base_url: "https://api.elevenlabs.io"
         summary: "Get a specific staff member by ID."
         returns: "Staff member object including name, id, groups, contact details, working hours, and timestamps."
         docs_url: "https://elevenlabs.io/docs/api-reference/reception/staff/get"
@@ -130,6 +143,7 @@ apis:
     endpoints:
       - method: "POST"
         path: "/v1/tts"
+        base_url: "https://api.fish.audio"
         summary: "Generate speech audio from text, choosing a voice via reference_id, output format, and the model header."
         returns: "Streamed audio file in the requested format (e.g., mp3)."
         docs_url: "https://docs.fish.audio/developer-guide/getting-started/api-key"
@@ -150,6 +164,7 @@ apis:
         docs_url: "https://docs.fish.audio/api-reference/introduction"
       - method: "POST"
         path: "/v1/agent/background-sounds"
+        base_url: "https://api.fish.audio"
         summary: "Upload a custom background-sound audio clip for a voice agent, sent as multipart/form-data."
         returns: "Clip object with _id, name, duration_seconds, size_bytes, created_at."
         docs_url: "https://docs.fish.audio/llms-full.txt"
@@ -191,7 +206,7 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "gray"
     usage_api:
       available: null
@@ -347,6 +362,7 @@ apis:
         docs_url: "https://platform.sonilo.com/docs"
       - method: "POST"
         path: "/v1/video-to-sfx"
+        base_url: "https://api.sonilo.com"
         summary: "Generate sound effects synchronized to a video, accepting a video file or video_url with optional prompt or segments."
         returns: "202 Accepted JSON with task_id and status processing; poll GET /v1/tasks/:task_id for the audio result."
         docs_url: "https://platform.sonilo.com/docs/api/video-to-sfx"
@@ -357,6 +373,7 @@ apis:
         docs_url: "https://platform.sonilo.com/docs"
       - method: "GET"
         path: "/v1/account/usage"
+        base_url: "https://api.sonilo.com"
         summary: "Retrieve credit usage for the account, with a summary plus daily breakdown over a lookback window."
         returns: "JSON with summary totals (requests, duration, cost, period) and a per-day daily breakdown."
         docs_url: "https://platform.sonilo.com/docs/api/get-usage"
@@ -426,6 +443,7 @@ apis:
     endpoints:
       - method: "POST"
         path: "/video/"
+        base_url: "https://api.topazlabs.com"
         summary: "Create a video enhancement request specifying source video details, output parameters, and the filters/models to apply."
         returns: "A request object containing a requestId used for the subsequent accept, upload, complete, and status calls."
         docs_url: "https://developer.topazlabs.com/getting-started/video-quickstart"

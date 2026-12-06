@@ -652,13 +652,20 @@ export interface ApiPricing {
 export interface ApiEndpoint {
   method: HttpMethod;
   path: string;
+  /**
+   * The vendor's own host (+ optional path prefix) this specific endpoint is
+   * served from, e.g. "https://api.example.com/v2" -- see
+   * ../data/apis/README.md "endpoints[].base_url" (ND-16). Optional: absent
+   * means not verified yet, never null. Distinguishes same-vendor endpoints
+   * served from different hosts (one row's `endpoints[]` all share a
+   * `docs_url`/vendor, but not necessarily a host).
+   */
+  base_url?: string;
   summary: string | null;
   returns: string | null;
   docs_url: string | null;
   /** Short capability name shown beside this row, e.g. "Search". <=40 chars. */
   product?: string;
-  /** Absolute https URL: scheme+host[+base path], no trailing slash, no query. */
-  base_url?: string;
   /** USD price per `price_unit`. >= 0. */
   price_usd?: number;
   /** e.g. "per request", "per minute". Required iff `price_usd` is present. */
@@ -1213,15 +1220,6 @@ function isHttpUrl(value: string): boolean {
   } catch {
     return false;
   }
-}
-
-/**
- * An `endpoints[].base_url` (ND-20a): absolute https URL, scheme+host[+base
- * path], no trailing slash, no query string.
- */
-function isHttpsBaseUrl(value: string): boolean {
-  if (!/^https:\/\/[^\s?]+$/.test(value)) return false;
-  return !value.endsWith("/") && !value.includes("?");
 }
 
 /**
@@ -1996,6 +1994,39 @@ function validatePricing(errors: string[], at: string, value: unknown): void {
 }
 
 /**
+ * Returns an error suffix (the part after `<row>.base_url: `) for an invalid
+ * `endpoints[].base_url`, or null when `value` is valid -- see
+ * ../data/apis/README.md "endpoints[].base_url" (ND-16). Mirrors Python's
+ * `check_endpoint_base_url` in data/apis/scripts/validate.py exactly.
+ */
+function checkEndpointBaseUrl(value: unknown): string | null {
+  if (typeof value !== "string") return "expected a string (omit the key when unknown)";
+  if (/\s/.test(value)) return "expected no query string, fragment, credentials or whitespace";
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return "expected an absolute http(s) URL with a host";
+  }
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || url.hostname === "") {
+    return "expected an absolute http(s) URL with a host";
+  }
+  if (url.username !== "" || url.password !== "") {
+    return "expected no query string, fragment, credentials or whitespace";
+  }
+  if (url.search !== "" || url.hash !== "") {
+    return "expected no query string, fragment, credentials or whitespace";
+  }
+  if (value.endsWith("/")) {
+    return 'expected no trailing slash (path carries the leading "/")';
+  }
+  if (value.includes("{") || value.includes("}")) {
+    return 'expected no "{...}" placeholders';
+  }
+  return null;
+}
+
+/**
  * Validates `endpoints` and `endpoints_note` together: `null` means not
  * verified yet, `[]` means verified that there is no official self-serve API
  * surface to list -- and an empty list REQUIRES `endpoints_note` to say why,
@@ -2043,11 +2074,11 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
     const known = new Set([
       "method",
       "path",
+      "base_url",
       "summary",
       "returns",
       "docs_url",
       "product",
-      "base_url",
       "price_usd",
       "price_unit",
       "rate_limit",
@@ -2056,10 +2087,12 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
     for (const key of Object.keys(item)) {
       if (!known.has(key)) errors.push(`${row}.${key}: unknown field`);
     }
-    // ---- product/price/base_url (ND-20a) -------------------------------------
-    // Unlike every field below, an explicit null on one of these six is
-    // rejected outright -- "unknown" means the key is omitted.
-    for (const key of ["product", "base_url", "price_usd", "price_unit", "rate_limit", "kind"] as const) {
+    // ---- product/price/rate_limit/kind (ND-20a) ------------------------------
+    // Unlike every field below, an explicit null on one of these five is
+    // rejected outright -- "unknown" means the key is omitted. base_url
+    // (ND-16) follows its own rule set -- checkEndpointBaseUrl() below -- and
+    // is not in this list.
+    for (const key of ["product", "price_usd", "price_unit", "rate_limit", "kind"] as const) {
       if (key in item && item[key] === null) {
         errors.push(`${row}.${key}: explicit null not allowed -- omit the key when unknown`);
       }
@@ -2079,13 +2112,22 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
     } else {
       pathKey = p;
     }
+    let baseValid = false;
+    if ("base_url" in item) {
+      const baseErr = checkEndpointBaseUrl(item["base_url"]);
+      if (baseErr) {
+        errors.push(`${row}.base_url: ${baseErr}`);
+      } else {
+        baseValid = true;
+      }
+    }
     if (typeof method === "string" && pathKey !== "") {
-      // ND-20a: a row's own base_url joins the key -- two endpoints that
-      // share a method+path on DIFFERENT hosts (api.search.tinyfish.ai's
-      // `POST /` vs api.fetch.tinyfish.ai's `POST /`) are not duplicates. A
-      // row with no base_url keys the same way it always did.
-      const itemBaseUrl = typeof item["base_url"] === "string" ? item["base_url"] : "";
-      const key = `${method} ${itemBaseUrl} ${pathKey}`;
+      // ND-16/ND-20a merge: a row's own (valid) base_url joins the key -- two
+      // endpoints that share a method+path on DIFFERENT hosts
+      // (api.search.tinyfish.ai's `POST /` vs api.fetch.tinyfish.ai's
+      // `POST /`) are not duplicates. A row with no (valid) base_url keys the
+      // same way it always did (METHOD path).
+      const key = baseValid ? `${method} ${item["base_url"] as string}${pathKey}` : `${method} ${pathKey}`;
       if (seen.has(key)) {
         errors.push(`${row}: duplicate method+path ${JSON.stringify(`${method} ${pathKey}`)}`);
       } else {
@@ -2128,14 +2170,9 @@ function validateEndpoints(errors: string[], at: string, entry: Record<string, u
       }
     }
 
+    // ND-20a stricter rule ND-16 lacked: once base_url is set, path must be
+    // relative (base_url carries the scheme+host, path carries the "/").
     const baseUrl = item["base_url"];
-    if (baseUrl !== undefined && baseUrl !== null) {
-      if (typeof baseUrl !== "string" || !isHttpsBaseUrl(baseUrl)) {
-        errors.push(
-          `${row}.base_url: expected an absolute https URL (scheme+host[+path], no trailing slash, no query) or omitted`,
-        );
-      }
-    }
     if (baseUrl !== undefined && baseUrl !== null && typeof p === "string" && p.startsWith("http")) {
       errors.push(`${row}.path: must be relative (not starting with http) when base_url is set`);
     }
@@ -2768,10 +2805,11 @@ function apiEndpoint(raw: Record<string, unknown>): ApiEndpoint {
     returns: typeof raw["returns"] === "string" ? (raw["returns"] as string) : null,
     docs_url: typeof raw["docs_url"] === "string" ? (raw["docs_url"] as string) : null,
   };
-  // ND-20a: all six optional, never null-when-unknown -- only copied when the
-  // validator already accepted a non-null value (see validateEndpoints).
-  if (typeof raw["product"] === "string") endpoint.product = raw["product"];
+  // ND-16/ND-20a: all six optional, never null-when-unknown -- only copied
+  // when the validator already accepted a non-null value (see
+  // validateEndpoints).
   if (typeof raw["base_url"] === "string") endpoint.base_url = raw["base_url"];
+  if (typeof raw["product"] === "string") endpoint.product = raw["product"];
   if (typeof raw["price_usd"] === "number") endpoint.price_usd = raw["price_usd"];
   if (typeof raw["price_unit"] === "string") endpoint.price_unit = raw["price_unit"];
   if (typeof raw["rate_limit"] === "string") endpoint.rate_limit = raw["rate_limit"];

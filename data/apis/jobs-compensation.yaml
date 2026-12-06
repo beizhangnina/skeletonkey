@@ -146,11 +146,13 @@ apis:
     endpoints:
       - method: "POST"
         path: "/v1/jobs/search"
+        base_url: "https://api.theirstack.com"
         summary: "Search job postings across thousands of websites, filtered by job titles, companies, locations, company attributes and dates."
         returns: "Jobs matching the filters; 1 API credit is consumed for each job returned in the response."
         docs_url: "https://theirstack.com/en/docs/api-reference/jobs/search_jobs_v1"
       - method: "POST"
         path: "/v0/jobs/search"
+        base_url: "https://api.theirstack.com"
         summary: "Job search endpoint called on-demand from a Make HTTP module with search filters sent as JSON."
         returns: "Job postings matching the search filters; each record returned costs 1 API credit, duplicates included."
         docs_url: "https://theirstack.com/en/docs/integrations/make"
@@ -237,6 +239,7 @@ apis:
     endpoints:
       - method: "GET"
         path: "/api/v1"
+        base_url: "https://web3.career"
         summary: "Returns the latest Web3 job listings as JSON, with optional filters for tag, country, remote status, result limit, and whether to include descriptions."
         returns: "A top-level JSON array of mixed types; job objects sit in a nested array found as the first element that is itself an array."
         docs_url: "https://docs.bondex.app/api-reference/openapi-documentation/web3.career-jobs-api"

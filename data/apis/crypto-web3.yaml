@@ -259,6 +259,7 @@ apis:
         docs_url: "https://www.quicknode.com/llms.txt"
       - method: "POST"
         path: "/v0/endpoints"
+        base_url: "https://api.quicknode.com"
         summary: "Admin API call that creates an RPC endpoint on any chain using the QN_* key returned by the agent subscription call."
         returns: "An RPC endpoint (creation result) on any supported chain."
         docs_url: "https://www.quicknode.com/llms.txt"
