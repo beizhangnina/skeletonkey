@@ -2006,10 +2006,10 @@ function checkEndpointBaseUrl(value: unknown): string | null {
   try {
     url = new URL(value);
   } catch {
-    return "expected an absolute http(s) URL with a host";
+    return "expected an absolute https URL with a host";
   }
-  if ((url.protocol !== "http:" && url.protocol !== "https:") || url.hostname === "") {
-    return "expected an absolute http(s) URL with a host";
+  if (url.protocol !== "https:" || url.hostname === "") {
+    return "expected an absolute https URL with a host";
   }
   if (url.username !== "" || url.password !== "") {
     return "expected no query string, fragment, credentials or whitespace";

@@ -1602,8 +1602,8 @@ def check_endpoint_base_url(v):
     if re.search(r'\s', v):
         return 'expected no query string, fragment, credentials or whitespace'
     parts = urlsplit(v)
-    if parts.scheme not in ('http', 'https') or not parts.hostname:
-        return 'expected an absolute http(s) URL with a host'
+    if parts.scheme != 'https' or not parts.hostname:
+        return 'expected an absolute https URL with a host'
     if parts.username is not None or parts.password is not None:
         return 'expected no query string, fragment, credentials or whitespace'
     if parts.query or parts.fragment:

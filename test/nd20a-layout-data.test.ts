@@ -146,17 +146,19 @@ describe("endpoints[]: the six new fields round-trip", () => {
     );
   });
 
-  it("rejects base_url with a trailing slash or a query string, but accepts http(s)", () => {
+  it("rejects base_url with a trailing slash, a query string, or a non-https scheme", () => {
     expect(errorsOf({ endpoints: [endpointFixture({ base_url: "https://api.vendor.test/" })] }).join(" ")).toMatch(
       /endpoints\[0\]\.base_url: expected no trailing slash/,
     );
     expect(
       errorsOf({ endpoints: [endpointFixture({ base_url: "https://api.vendor.test?x=1" })] }).join(" "),
     ).toMatch(/endpoints\[0\]\.base_url: expected no query string, fragment, credentials or whitespace/);
-    // ND-16 accepts http:// (for a vendor whose own docs list no https form) --
-    // the merge kept ND-16's texts/rule here (see ../data/apis/README.md
-    // "endpoints[].base_url"), not ND-20a's stricter https-only check.
-    expect(errorsOf({ endpoints: [endpointFixture({ base_url: "http://api.vendor.test" })] }).join(" ")).toBe("");
+    // ND-16-merge: base_url is https-only -- keys/secrets are injected into
+    // requests at request time, and an http:// base_url would send them in
+    // cleartext (see ../data/apis/README.md "endpoints[].base_url").
+    expect(errorsOf({ endpoints: [endpointFixture({ base_url: "http://api.vendor.test" })] }).join(" ")).toMatch(
+      /endpoints\[0\]\.base_url: expected an absolute https URL with a host/,
+    );
   });
 
   it("rejects an absolute path when base_url is set", () => {

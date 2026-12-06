@@ -195,11 +195,11 @@ prefix) one specific endpoint row is served from:
   explicit `base_url: null` still parses -- the validator rejects it with
   "expected a string (omit the key when unknown)" rather than silently
   accepting it as "unverified".
-- **Value**: an absolute URL with a host, no userinfo, no query string, no
-  fragment, no trailing slash, and no whitespace. `http://` is only meant
-  for a vendor whose own docs list no `https://` form; the validator itself
-  accepts either scheme. May carry a path prefix, e.g.
-  `https://api.example.com/v2`. Never a path-template placeholder
+- **Value**: an absolute `https://` URL with a host, no userinfo, no query
+  string, no fragment, no trailing slash, and no whitespace. `http://` is
+  rejected -- keys/secrets are injected into requests at request time, and an
+  `http://` base_url would send them in cleartext. May carry a path prefix,
+  e.g. `https://api.example.com/v2`. Never a path-template placeholder
   (`{...}`) -- a token-in-the-host service like QuickNode's
   `{your-endpoint-name}.quiknode.pro/{your-token}/` just omits `base_url`
   for that row.
@@ -215,7 +215,7 @@ Validation errors (`<row>` is `entries[N].endpoints[M]` in `src/apis.ts`,
 `<category>.yaml[N].endpoints[M]` in `validate.py`):
 
 ```
-<row>.base_url: expected an absolute http(s) URL with a host
+<row>.base_url: expected an absolute https URL with a host
 <row>.base_url: expected no trailing slash (path carries the leading "/")
 <row>.base_url: expected no query string, fragment, credentials or whitespace
 <row>.base_url: expected no "{...}" placeholders

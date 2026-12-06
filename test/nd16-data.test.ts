@@ -101,11 +101,11 @@ describe("Job 3 (ND-16 addendum) structured fields on the 25 rows", () => {
     }
   });
 
-  it("every endpoint base_url of the 25 rows, when present, is an absolute http(s) URL with a host and no trailing slash", () => {
+  it("every endpoint base_url of the 25 rows, when present, is an absolute https URL with a host and no trailing slash", () => {
     for (const [id, entry] of job3Entries()) {
       for (const ep of entry.endpoints ?? []) {
         if (ep.base_url == null) continue;
-        expect(ep.base_url, `${id}: ${ep.method} ${ep.path}.base_url`).toMatch(/^https?:\/\/[^/]+/);
+        expect(ep.base_url, `${id}: ${ep.method} ${ep.path}.base_url`).toMatch(/^https:\/\/[^/]+/);
         expect(ep.base_url.endsWith("/"), `${id}: ${ep.method} ${ep.path}.base_url trailing slash`).toBe(
           false,
         );

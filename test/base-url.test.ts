@@ -114,20 +114,23 @@ describe("endpoints[].base_url -- TypeScript validator", () => {
     ).toMatch(/endpoints\[0\]\.base_url: expected no "\{\.\.\.\}" placeholders/);
   });
 
-  it("rejects a non-http(s) scheme", () => {
+  it("rejects a non-https scheme", () => {
     expect(
       errorsOf([{ method: "GET", path: "/v1/x", base_url: "ftp://api.vendor.test" }]).join(" "),
-    ).toMatch(/endpoints\[0\]\.base_url: expected an absolute http\(s\) URL with a host/);
+    ).toMatch(/endpoints\[0\]\.base_url: expected an absolute https URL with a host/);
   });
 
   it("rejects a host-less value", () => {
     expect(
       errorsOf([{ method: "GET", path: "/v1/x", base_url: "api.vendor.test" }]).join(" "),
-    ).toMatch(/endpoints\[0\]\.base_url: expected an absolute http\(s\) URL with a host/);
+    ).toMatch(/endpoints\[0\]\.base_url: expected an absolute https URL with a host/);
   });
 
-  it("accepts http:// (only meant for vendors with no https form, but the validator itself is scheme-agnostic)", () => {
-    expect(errorsOf([{ method: "GET", path: "/v1/x", base_url: "http://api.vendor.test" }])).toEqual([]);
+  it("rejects http://api.example.com and accepts https://api.example.com (ND-16-merge: https-only, keys are injected at request time)", () => {
+    expect(
+      errorsOf([{ method: "GET", path: "/v1/x", base_url: "http://api.example.com" }]).join(" "),
+    ).toMatch(/endpoints\[0\]\.base_url: expected an absolute https URL with a host/);
+    expect(errorsOf([{ method: "GET", path: "/v1/x", base_url: "https://api.example.com" }])).toEqual([]);
   });
 
   it("rejects an explicit null instead of omitting the key", () => {
@@ -257,8 +260,25 @@ ${extra}`;
     expect(result.out).toMatch(/endpoints\[0\]\.base_url: expected no trailing slash/);
     expect(result.out).toMatch(/endpoints\[1\]\.base_url: expected no query string, fragment, credentials or whitespace/);
     expect(result.out).toMatch(/endpoints\[2\]\.base_url: expected no "\{\.\.\.\}" placeholders/);
-    expect(result.out).toMatch(/endpoints\[3\]\.base_url: expected an absolute http\(s\) URL with a host/);
+    expect(result.out).toMatch(/endpoints\[3\]\.base_url: expected an absolute https URL with a host/);
     expect(result.out).toMatch(/endpoints\[4\]\.base_url: expected a string \(omit the key when unknown\)/);
+  });
+
+  it("rejects http://api.example.com and accepts https://api.example.com (ND-16-merge: https-only, keys are injected at request time)", () => {
+    const target = write(
+      row(`    endpoints:
+      - method: "GET"
+        path: "/v1/x"
+        base_url: "http://api.example.com"
+      - method: "GET"
+        path: "/v1/y"
+        base_url: "https://api.example.com"
+`),
+    );
+    const result = run(target);
+    expect(result.code).toBe(1);
+    expect(result.out).toMatch(/endpoints\[0\]\.base_url: expected an absolute https URL with a host/);
+    expect(result.out).not.toMatch(/endpoints\[1\]\.base_url/);
   });
 
   it("accepts a path prefix on base_url", () => {
