@@ -335,7 +335,17 @@ def check_aggregator_profiles(errs, path=AGGREGATOR_PROFILES_JSON):
         errs.append('aggregator-profiles.json: expected a top-level mapping')
         return
 
-    find_nulls(doc, 'aggregator-profiles.json', errs)
+    # Checks every top-level key except `aggregators` for an explicit null
+    # (and `aggregators` itself, if it is null) here. Each aggregator entry
+    # is scanned separately below, once `at` is computed from its slug --
+    # otherwise an entry's nulls would be addressed by array index instead
+    # of by slug, unlike every other error in this function.
+    for k, v in doc.items():
+        if k == 'aggregators':
+            if v is None:
+                errs.append('aggregator-profiles.json.aggregators: explicit null not allowed -- omit the key when unknown')
+            continue
+        find_nulls(v, 'aggregator-profiles.json.%s' % k, errs)
 
     for k in doc:
         if k not in AGG_PROFILE_TOP_KEYS:
@@ -356,6 +366,7 @@ def check_aggregator_profiles(errs, path=AGGREGATOR_PROFILES_JSON):
         slug = agg.get('slug')
         ident = slug if isinstance(slug, str) and slug else str(i)
         at = 'aggregator-profiles.json.aggregators[%s]' % ident
+        find_nulls(agg, at, errs)
 
         for k in agg:
             if k not in AGG_PROFILE_KEYS:
@@ -551,7 +562,7 @@ def check_aggregator_profiles(errs, path=AGGREGATOR_PROFILES_JSON):
                 if not isinstance(text_v, str) or not text_v.strip():
                     errs.append('%s.price.text: required non-empty string' % rat)
                 amt = price.get('amount_usd')
-                if amt is not None and not isinstance(amt, (int, float)):
+                if amt is not None and (isinstance(amt, bool) or not isinstance(amt, (int, float))):
                     errs.append('%s.price.amount_usd: expected a number' % rat)
                 unit = price.get('unit')
                 if unit is not None and not isinstance(unit, str):

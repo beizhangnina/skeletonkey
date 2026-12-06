@@ -404,7 +404,7 @@
         "basis": "vendor-stated",
         "source": "https://monid.ai",
         "checked": "2026-12-05",
-        "note": "An earlier SkeletonKey index checked 2026-10-25 recorded 1,700+ tools / 55+ providers; the catalog has grown since and the two checks are not reconciled."
+        "note": "\"110+\" is monid.ai homepage's own figure (\"Tools across 110+ providers\", checked 2026-12-05). monid.ai/tools.md Providers section lists 104 by name; counts not reconciled."
       },
       "billing": {
         "model": "prepaid-payg",
@@ -514,7 +514,8 @@
         }
       ],
       "notes": [
-        "representative_tools prices come from the per-tool price lines in the public tutorial guides, each linked to its monid.ai/tools/<provider>.md page."
+        "representative_tools prices come from the per-tool price lines in the public tutorial guides, each linked to its monid.ai/tools/<provider>.md page.",
+        "An earlier SkeletonKey index checked 2026-10-25 recorded 1,700+ tools / 55+ providers; the catalog has grown since and the two checks are not reconciled."
       ]
     },
     {
