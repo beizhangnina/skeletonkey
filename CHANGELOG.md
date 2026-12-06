@@ -27,6 +27,18 @@ All notable changes to `@dormy/skeletonkey`. Dates are America/New_York.
   (`endpoints`, `auth`, `pricing`, `official_docs_url`; ND-8) and collection
   scope / visibility (ND-7).
 - README: five-step quick start.
+- **Aggregator profiles — `site/data/aggregator-profiles.json`** (ND-23a): a
+  hand-maintained overlay that is the single source of truth for the
+  `/apis/aggregators/` section, with one row per aggregator (`kind`,
+  `size_claim`, `billing`, `access`, `auth`, `skills[]`,
+  `representative_tools[]`, `featured`, `hidden`). Covers Glasser, treg,
+  Flatkey, Monid, and two new entries, o11 and Context.dev (flagged
+  `first-party`, per PM direction), plus two newly evaluated candidates,
+  Deepline and ColdIQ, both reselling third-party data providers. The
+  existing eight index-derived aggregators (Apify Store, RapidAPI, Zyla API
+  Hub, APILayer, Eden AI, API.market, Agentic Market, x402scan) get minimal
+  profiles carried over from `routes/aggregators.json`. Validated
+  unconditionally by `check_aggregator_profiles()` in `validate.py`.
 
 ### Removed
 - **LLM inference endpoints dropped from the catalog** (ND-21, Bei 2026-12-05:
