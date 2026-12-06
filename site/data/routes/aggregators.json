@@ -7,11 +7,18 @@
     "api_base_url": "https://api.glasser.ai",
     "auth_header": "Authorization",
     "auth_format": "Bearer {key}",
-    "signup_methods": ["google", "github", "email"],
+    "signup_methods": [
+      "google",
+      "github",
+      "email"
+    ],
     "signup_url": "https://app.glasser.ai/get-started",
     "requires_card": false,
     "billing_model": "Pay-per-call from a prepaid workspace balance; no per-provider subscriptions. Search and Inspect are free; each Run is charged (flat, per-result with cap, per-token with cap, or base+per-result), with separate charge rules for NO_RESULT, PROVIDER_ERROR, TIMED_OUT and INTERNAL outcomes. Every new workspace starts with a signup Grant of free balance.",
-    "payment_methods": ["card (top up / auto-reload)", "credits (grants from signup, referral, share-a-run)"],
+    "payment_methods": [
+      "card (top up / auto-reload)",
+      "credits (grants from signup, referral, share-a-run)"
+    ],
     "fee_or_markup_policy": null,
     "provider_count_claimed": "2,000+ API endpoints",
     "docs_url": "https://glasser.ai/docs",
@@ -36,11 +43,17 @@
     "api_base_url": "https://api.monid.ai",
     "auth_header": "Authorization",
     "auth_format": "Bearer {key}",
-    "signup_methods": ["google"],
+    "signup_methods": [
+      "google"
+    ],
     "signup_url": "https://app.monid.ai/?onboarding=1",
     "requires_card": false,
     "billing_model": "Pay-as-you-go from a prepaid wallet, no subscriptions or contracts: per-call flat fee or per-result fee with an optional base fee. Discover and inspect are free; runs are billed. New accounts start with $1 in free credit. Alternatively, runs can be paid per-call on-chain in USDC via x402 with no workspace balance at all.",
-    "payment_methods": ["card", "credits (prepaid wallet)", "crypto/x402 (USDC on Base mainnet or Monad mainnet)"],
+    "payment_methods": [
+      "card",
+      "credits (prepaid wallet)",
+      "crypto/x402 (USDC on Base mainnet or Monad mainnet)"
+    ],
     "fee_or_markup_policy": "Minimum price: $0.01. Monid raises the advertised price to this floor if the run's quote is lower.",
     "provider_count_claimed": "1,700+ tools across 55+ providers (homepage); the docs site states \"1,800+ tools & APIs\"",
     "docs_url": "https://monid.ai/docs",
@@ -66,11 +79,17 @@
     "api_base_url": "https://router.flatkey.ai/v1",
     "auth_header": "Authorization",
     "auth_format": "Bearer sk-fk-{key}",
-    "signup_methods": ["google", "github", "email"],
+    "signup_methods": [
+      "google",
+      "github",
+      "email"
+    ],
     "signup_url": "https://console.flatkey.ai/sign-up",
     "requires_card": null,
     "billing_model": "Usage-based per-token/per-call pricing drawn from one prepaid balance covering both models and tools; the docs also describe subscription plans chosen at signup. Failed Flatkey-side calls are charged $0.",
-    "payment_methods": ["credits (prepaid balance)"],
+    "payment_methods": [
+      "credits (prepaid balance)"
+    ],
     "fee_or_markup_policy": "API prices are at least 20% below the official API list price for the same model.",
     "provider_count_claimed": "100+ official AI models and 1,000+ pay-per-call tools",
     "docs_url": "https://docs.flatkey.ai/",
@@ -92,11 +111,20 @@
     "api_base_url": "https://api.apify.com/v2",
     "auth_header": "Authorization",
     "auth_format": "Bearer {token}",
-    "signup_methods": ["google", "apple", "microsoft", "email"],
+    "signup_methods": [
+      "google",
+      "apple",
+      "microsoft",
+      "email"
+    ],
     "signup_url": "https://console.apify.com/sign-up",
     "requires_card": false,
     "billing_model": "Free plan renewing $5/month of prepaid usage credit, plus paid monthly plans ($19 Starter / $199 Scale / $999 Business) that add pay-as-you-go usage. Each Store Actor is priced by its developer as pay per event, pay per usage (compute units), or both. Free-plan access pauses when the monthly credit runs out instead of billing.",
-    "payment_methods": ["card", "crypto/x402 (PAYMENT-SIGNATURE header)", "Skyfire (skyfire-pay-id header)"],
+    "payment_methods": [
+      "card",
+      "crypto/x402 (PAYMENT-SIGNATURE header)",
+      "Skyfire (skyfire-pay-id header)"
+    ],
     "fee_or_markup_policy": null,
     "provider_count_claimed": "99,000+ ready-to-run tools called Actors",
     "docs_url": "https://docs.apify.com/api/v2",
@@ -119,11 +147,18 @@
     "api_base_url": null,
     "auth_header": "X-RapidAPI-Key",
     "auth_format": "{key}",
-    "signup_methods": ["email", "google", "github", "facebook"],
+    "signup_methods": [
+      "email",
+      "google",
+      "github",
+      "facebook"
+    ],
     "signup_url": "https://rapidapi.com",
     "requires_card": null,
     "billing_model": "Per-API recurring monthly subscription plans (many with a free BASIC tier) plus overage fees per call above a plan's quota; invoices under 50 US cents roll into an account balance until the threshold is passed. Free APIs need no card, pay-per-use and freemium APIs do.",
-    "payment_methods": ["card"],
+    "payment_methods": [
+      "card"
+    ],
     "fee_or_markup_policy": "New: Starting December 2025, each subscription will include 10 GB of bandwidth per billing cycle at no cost. After that limit, a fee of $1 per additional 1 GB of traffic will apply, calculated proportionally based on total usage. This fee will be charged to the consumer and helps cover infrastructure costs, keeping the platform reliable and scalable for everyone.",
     "provider_count_claimed": "No count stated on the pages read; the homepage describes itself as \"more than just a catalog for APIs\"",
     "docs_url": "https://docs.rapidapi.com/docs/consumer-quick-start-guide",
@@ -148,11 +183,15 @@
     "api_base_url": "https://zylalabs.com/api/{api_id}/{api_name}/{endpoint_id}/{endpoint_name}",
     "auth_header": "Authorization",
     "auth_format": "Bearer {key}",
-    "signup_methods": ["email"],
+    "signup_methods": [
+      "email"
+    ],
     "signup_url": "https://zylalabs.com/register",
     "requires_card": true,
     "billing_model": "Two paths from one account: pay-per-call through the Zyla MCP server (no subscription, no minimum, charged only on successful calls, requires a credit card on file or the agent receives a 402 payment link), or per-API monthly subscription plans with a fixed call quota and a 60/120/240 requests-per-minute cap. Most APIs offer a 7-day free trial of up to 50 calls, usable once per account.",
-    "payment_methods": ["card"],
+    "payment_methods": [
+      "card"
+    ],
     "fee_or_markup_policy": "the 80% revenue share",
     "provider_count_claimed": "10,000+ APIs Available",
     "docs_url": "https://zylalabs.com/docs",
@@ -168,31 +207,6 @@
     "checked_date": "2026-10-25"
   },
   {
-    "slug": "apilayer",
-    "name": "APILayer",
-    "url": "https://apilayer.com",
-    "what_it_is": "A first-party suite of data APIs (aviation, finance, geolocation, email validation, news, weather, scraping) sold under one account and one key, rather than a third-party reseller marketplace. All products share a single base URL pattern and the same query-parameter auth.",
-    "api_base_url": "https://api.apilayer.net/{product}",
-    "auth_header": "query:access_key",
-    "auth_format": "?access_key={key}",
-    "signup_methods": ["github", "google", "email"],
-    "signup_url": "https://app.apilayer.com/signup",
-    "requires_card": false,
-    "billing_model": "One account and key across the catalog, with per-API plans; a free plan is available on every API.",
-    "payment_methods": [],
-    "fee_or_markup_policy": null,
-    "provider_count_claimed": "40+ Production-Ready APIs (homepage); the docs hub states \"each of the thirteen APIs documented in this hub\"",
-    "docs_url": "https://docs.apilayer.com/apilayer/docs/api-layer-hub",
-    "pricing_url": "https://apilayer.com/products/",
-    "verified": true,
-    "source_urls": [
-      "https://apilayer.com",
-      "https://docs.apilayer.com/apilayer/docs/api-layer-hub",
-      "https://app.apilayer.com/signup"
-    ],
-    "checked_date": "2026-10-25"
-  },
-  {
     "slug": "eden-ai",
     "name": "Eden AI",
     "url": "https://www.edenai.co",
@@ -200,11 +214,17 @@
     "api_base_url": "https://api.edenai.run/v3",
     "auth_header": "Authorization",
     "auth_format": "Bearer {key}",
-    "signup_methods": ["email"],
+    "signup_methods": [
+      "email"
+    ],
     "signup_url": "https://app.edenai.run/",
     "requires_card": null,
     "billing_model": "Pay-as-you-go from prepaid credits with no subscription, 7 requests/second by default (upgradable to 15 on request) and auto-refill available; every API response returns the exact USD cost. A sandbox token allows free testing. An Advanced AI Platform tier with custom pricing and bulk discounts is sold by sales.",
-    "payment_methods": ["card (Stripe)", "bank transfer", "credits (prepaid)"],
+    "payment_methods": [
+      "card (Stripe)",
+      "bank transfer",
+      "credits (prepaid)"
+    ],
     "fee_or_markup_policy": "Eden AI charges no markup on provider pricing. You pay exactly what the underlying provider charges, plus a 5.5% platform fee applied at checkout.",
     "provider_count_claimed": "500+ AI models from 50+ providers (docs index); the homepage states \"around 1,000 LLMs and expert models across 50+ providers\"",
     "docs_url": "https://docs.edenai.co/",
@@ -228,11 +248,17 @@
     "api_base_url": "https://api.market/api/mcp/{workspace}/{api-slug}",
     "auth_header": "x-api-market-key",
     "auth_format": "{key}",
-    "signup_methods": ["google", "email"],
+    "signup_methods": [
+      "google",
+      "email"
+    ],
     "signup_url": "https://api.market/",
     "requires_card": false,
     "billing_model": "Per-product plans in two shapes: monthly prepaid subscriptions with an included call quota plus per-call overage (hard or soft limit), or pay-as-you-go with no monthly fee billed cumulatively every 10 minutes. Most APIs offer a free trial with no credit card required.",
-    "payment_methods": ["card (Stripe)", "wallet (pre-loaded funds)"],
+    "payment_methods": [
+      "card (Stripe)",
+      "wallet (pre-loaded funds)"
+    ],
     "fee_or_markup_policy": "API.market only charges for successful API calls.",
     "provider_count_claimed": "1,330+ APIs & AI Models, 5,970+ API Tools",
     "docs_url": "https://docs.api.market/",
@@ -260,7 +286,9 @@
     "signup_url": null,
     "requires_card": false,
     "billing_model": "No platform account or subscription. Discovery via GET /v1/services and GET /v1/services/search?q={query} is open; each listed service sets its own per-request price, settled on-chain in USDC when the client answers an HTTP 402 challenge.",
-    "payment_methods": ["crypto/x402 (USDC, observed settling on Base and Solana)"],
+    "payment_methods": [
+      "crypto/x402 (USDC, observed settling on Base and Solana)"
+    ],
     "fee_or_markup_policy": null,
     "provider_count_claimed": "Services (3619)",
     "docs_url": "https://docs.cdp.coinbase.com/x402/welcome",
@@ -286,7 +314,9 @@
     "signup_url": null,
     "requires_card": null,
     "billing_model": null,
-    "payment_methods": ["crypto/x402 (USDC)"],
+    "payment_methods": [
+      "crypto/x402 (USDC)"
+    ],
     "fee_or_markup_policy": null,
     "provider_count_claimed": null,
     "docs_url": null,

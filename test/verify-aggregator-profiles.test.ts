@@ -212,10 +212,14 @@ describe.skipIf(!python)("ND-23a verify: exact validate.py error text, per hando
       expect(runOn(mutate("glasser", (a) => (a.one_liner = "聚合站".repeat(66) + "聚")))).toEqual([]);
     });
 
-    it(".kind: expected one of first-party | llm-router | reseller -- exact sorted list text", () => {
-      expect(runOn(mutate("glasser", (a) => (a.kind = "marketplace")))).toContain(
-        "aggregator-profiles.json.aggregators[glasser].kind: expected one of first-party | llm-router | reseller",
+    it(".kind: expected one of first-party | llm-router | marketplace | reseller -- exact sorted list text", () => {
+      expect(runOn(mutate("glasser", (a) => (a.kind = "affiliate")))).toContain(
+        "aggregator-profiles.json.aggregators[glasser].kind: expected one of first-party | llm-router | marketplace | reseller",
       );
+    });
+
+    it("accepts the marketplace kind (ND-23b, 2026-12-05: rapidapi/zyla-api-hub/api-market)", () => {
+      expect(runOn(mutate("glasser", (a) => (a.kind = "marketplace")))).toEqual([]);
     });
 
     it(".featured/.hidden: required boolean -- rejects 1/0 (int, not bool) and string 'true'", () => {
@@ -845,37 +849,42 @@ describe.skipIf(!python)("ND-23a verify: exact validate.py error text, per hando
   });
 });
 
-describe.skipIf(!python)("ND-23a verify: the real committed data matches the handoff's 16-row table", () => {
+describe.skipIf(!python)("ND-23b verify: the real committed data matches the data-edits' 14-row table", () => {
   const doc = loadRealDoc();
   const bySlug = new Map(doc.aggregators.map((a) => [a.slug as string, a]));
 
-  // slug -> [kind, featured, hidden, skills.length, skills_total.count or null, representative_tools.length, unknown[] sorted]
-  const want: Record<string, [string, boolean, boolean, number, number | null, number, string[]]> = {
-    glasser: ["reseller", true, false, 8, 29, 6, []],
-    treg: ["reseller", true, false, 8, 7, 6, []],
-    o11: ["reseller", true, false, 5, 5, 6, []],
-    monid: ["reseller", true, false, 8, 34, 5, []],
-    flatkey: ["llm-router", false, true, 0, null, 0, ["representative_tools", "skills_total"]],
-    "context-dev": ["first-party", true, false, 0, null, 6, ["size_claim"]],
-    deepline: ["reseller", false, false, 8, 10, 4, []],
-    coldiq: ["reseller", false, false, 6, null, 6, ["skills_total"]],
-    "apify-store": ["reseller", true, false, 0, null, 0, ["representative_tools"]],
-    rapidapi: ["reseller", false, false, 0, null, 0, ["representative_tools", "size_claim"]],
-    "zyla-api-hub": ["reseller", false, false, 0, null, 0, ["representative_tools"]],
-    apilayer: ["first-party", false, false, 0, null, 0, ["representative_tools"]],
-    "eden-ai": ["llm-router", false, true, 0, null, 0, ["representative_tools"]],
-    "api-market": ["reseller", false, false, 0, null, 0, ["representative_tools"]],
-    "agentic-market": ["reseller", false, false, 0, null, 0, ["representative_tools"]],
-    x402scan: ["reseller", false, false, 0, null, 0, ["representative_tools", "size_claim"]],
+  // slug -> [kind, featured, hidden, skills.length, skills_total.count or null, representative_tools.length, unknown[] sorted, tags or undefined]
+  const want: Record<
+    string,
+    [string, boolean, boolean, number, number | null, number, string[], string[] | undefined]
+  > = {
+    glasser: ["reseller", true, false, 8, 29, 6, [], undefined],
+    treg: ["reseller", true, false, 8, 7, 6, [], undefined],
+    o11: ["reseller", true, false, 5, 5, 6, [], undefined],
+    monid: ["reseller", true, false, 8, 34, 5, [], undefined],
+    flatkey: ["llm-router", false, false, 0, null, 0, ["representative_tools", "skills_total"], undefined],
+    "context-dev": ["first-party", true, false, 0, null, 6, ["size_claim"], undefined],
+    deepline: ["reseller", false, false, 8, 10, 4, [], undefined],
+    "apify-store": ["reseller", true, false, 0, null, 0, ["representative_tools"], undefined],
+    rapidapi: ["marketplace", false, false, 0, null, 0, ["representative_tools", "size_claim"], undefined],
+    "zyla-api-hub": ["marketplace", false, false, 0, null, 0, ["representative_tools"], undefined],
+    "eden-ai": ["reseller", false, false, 0, null, 0, ["representative_tools"], undefined],
+    "api-market": ["marketplace", false, false, 0, null, 0, ["representative_tools"], undefined],
+    "agentic-market": ["reseller", false, false, 0, null, 0, ["representative_tools"], ["x402-crypto"]],
+    x402scan: ["reseller", false, false, 0, null, 0, ["representative_tools", "size_claim"], ["x402-crypto"]],
   };
 
-  it("has exactly the 16 slugs in the handoff table, no more, no fewer", () => {
-    expect(new Set(doc.aggregators.map((a) => a.slug)).size).toBe(16);
+  it("has exactly the 14 slugs in the data-edits table, no more, no fewer (coldiq and apilayer dropped 2026-12-05)", () => {
+    expect(new Set(doc.aggregators.map((a) => a.slug)).size).toBe(14);
     expect(Array.from(bySlug.keys()).sort()).toEqual(Object.keys(want).sort());
+    expect(bySlug.has("coldiq")).toBe(false);
+    expect(bySlug.has("apilayer")).toBe(false);
   });
 
-  for (const [slug, [kind, featured, hidden, skillsLen, skillsTotal, repsLen, unknownList]] of Object.entries(want)) {
-    it(`${slug}: kind/featured/hidden/skills/skills_total/representative_tools/unknown[] match the handoff row`, () => {
+  for (const [slug, [kind, featured, hidden, skillsLen, skillsTotal, repsLen, unknownList, tags]] of Object.entries(
+    want,
+  )) {
+    it(`${slug}: kind/featured/hidden/skills/skills_total/representative_tools/unknown[]/tags match the data-edits row`, () => {
       const a = bySlug.get(slug) as Json;
       expect(a, slug).toBeTruthy();
       expect(a.kind, `${slug}.kind`).toBe(kind);
@@ -886,6 +895,7 @@ describe.skipIf(!python)("ND-23a verify: the real committed data matches the han
       expect(st ? (st.count as number) : null, `${slug}.skills_total.count`).toBe(skillsTotal);
       expect(((a.representative_tools as unknown[]) ?? []).length, `${slug}.representative_tools.length`).toBe(repsLen);
       expect(((a.unknown as string[]) ?? []).slice().sort(), `${slug}.unknown`).toEqual(unknownList);
+      expect(a.tags, `${slug}.tags`).toEqual(tags);
     });
   }
 
@@ -894,12 +904,28 @@ describe.skipIf(!python)("ND-23a verify: the real committed data matches the han
     expect(featuredSlugs).toEqual(["apify-store", "context-dev", "glasser", "monid", "o11", "treg"].sort());
   });
 
-  it("flatkey and eden-ai are the only hidden llm-routers", () => {
-    const hiddenSlugs = doc.aggregators.filter((a) => a.hidden === true).map((a) => a.slug).sort();
-    expect(hiddenSlugs).toEqual(["eden-ai", "flatkey"]);
-    for (const slug of hiddenSlugs) {
-      expect(bySlug.get(slug)?.kind, slug).toBe("llm-router");
-    }
+  it("no aggregator is hidden (flatkey and eden-ai both flipped to hidden=false 2026-12-05)", () => {
+    const hiddenSlugs = doc.aggregators.filter((a) => a.hidden === true).map((a) => a.slug);
+    expect(hiddenSlugs).toEqual([]);
+  });
+
+  it("flatkey is the only llm-router left, and it is not featured", () => {
+    const llmRouters = doc.aggregators.filter((a) => a.kind === "llm-router").map((a) => a.slug);
+    expect(llmRouters).toEqual(["flatkey"]);
+    expect(bySlug.get("flatkey")?.featured).toBe(false);
+  });
+
+  it("rapidapi, zyla-api-hub and api-market are marketplace; no other slug is", () => {
+    const marketplace = doc.aggregators.filter((a) => a.kind === "marketplace").map((a) => a.slug).sort();
+    expect(marketplace).toEqual(["api-market", "rapidapi", "zyla-api-hub"].sort());
+  });
+
+  it("only agentic-market and x402scan carry the x402-crypto tag", () => {
+    const tagged = doc.aggregators
+      .filter((a) => Array.isArray(a.tags) && (a.tags as string[]).includes("x402-crypto"))
+      .map((a) => a.slug)
+      .sort();
+    expect(tagged).toEqual(["agentic-market", "x402scan"].sort());
   });
 
   it("every representative_tools entry on every aggregator has a non-empty price.text", () => {
@@ -912,8 +938,8 @@ describe.skipIf(!python)("ND-23a verify: the real committed data matches the han
         expect((price.text as string).trim().length, `${agg.slug}.${rep.name}`).toBeGreaterThan(0);
       }
     }
-    // glasser 6 + treg 6 + o11 6 + monid 5 + context-dev 6 + deepline 4 + coldiq 6 = 39
-    expect(checked).toBe(39);
+    // glasser 6 + treg 6 + o11 6 + monid 5 + context-dev 6 + deepline 4 = 33 (coldiq's 6 dropped 2026-12-05)
+    expect(checked).toBe(33);
   });
 
   it("group is unique within each aggregator's representative_tools (spec: unique per-aggregator, not globally)", () => {

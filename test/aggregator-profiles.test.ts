@@ -190,9 +190,13 @@ print(json.dumps(errs))
     });
 
     it("rejects an unknown kind", () => {
-      expect(runOn(mutate("glasser", (a) => (a.kind = "marketplace"))).join(" ")).toMatch(
-        /\.kind: expected one of first-party \| llm-router \| reseller/,
+      expect(runOn(mutate("glasser", (a) => (a.kind = "affiliate"))).join(" ")).toMatch(
+        /\.kind: expected one of first-party \| llm-router \| marketplace \| reseller/,
       );
+    });
+
+    it("accepts the marketplace kind", () => {
+      expect(runOn(mutate("glasser", (a) => (a.kind = "marketplace")))).toEqual([]);
     });
 
     it("requires featured and hidden to be booleans", () => {
@@ -426,6 +430,69 @@ print(json.dumps(errs))
     });
   });
 
+  describe("tags", () => {
+    it("rejects a non-list tags value", () => {
+      expect(runOn(mutate("agentic-market", (a) => (a.tags = "x402-crypto"))).join(" ")).toMatch(
+        /\.tags: expected a list/,
+      );
+    });
+
+    it("rejects an unknown tag", () => {
+      expect(runOn(mutate("agentic-market", (a) => (a.tags = ["cash-on-delivery"]))).join(" ")).toMatch(
+        /\.tags: unknown tag\(s\)/,
+      );
+    });
+
+    it("rejects duplicate tags", () => {
+      expect(
+        runOn(mutate("agentic-market", (a) => (a.tags = ["x402-crypto", "x402-crypto"]))).join(" "),
+      ).toMatch(/\.tags: duplicate entries/);
+    });
+
+    it("caps tags at 4 entries", () => {
+      expect(
+        runOn(mutate("agentic-market", (a) => (a.tags = Array(5).fill("x402-crypto")))).join(" "),
+      ).toMatch(/\.tags: expected at most 4 entries, got 5/);
+    });
+
+    // Verify round 1 bug: a non-string element (bool, number, null, ...)
+    // mixed into tags made `sorted(set(...))` raise TypeError (str and
+    // non-str aren't orderable in Python 3) and crash validate.py outright
+    // instead of reporting a normal error. These pin the fixed behavior:
+    // every non-string element gets its own tags[<i>] error, the run never
+    // throws, and unknown/duplicate checks only ever look at the string
+    // elements.
+    it("does not crash on a non-string tag -- reports tags[<i>]: expected a string instead (bool)", () => {
+      expect(() => runOn(mutate("agentic-market", (a) => (a.tags = ["bogus-tag", true])))).not.toThrow();
+      const out = runOn(mutate("agentic-market", (a) => (a.tags = ["bogus-tag", true])));
+      expect(out.join(" ")).toMatch(/\.tags\[1\]: expected a string/);
+      expect(out.join(" ")).toMatch(/\.tags: unknown tag\(s\) \['bogus-tag'\]/);
+    });
+
+    it("does not crash on a non-string tag -- reports tags[<i>]: expected a string instead (number)", () => {
+      expect(() => runOn(mutate("agentic-market", (a) => (a.tags = [1])))).not.toThrow();
+      expect(runOn(mutate("agentic-market", (a) => (a.tags = [1]))).join(" ")).toMatch(
+        /\.tags\[0\]: expected a string/,
+      );
+    });
+
+    it("does not crash on a null tag -- explicit-null and/or expected-a-string, never a throw", () => {
+      expect(() => runOn(mutate("agentic-market", (a) => (a.tags = [null])))).not.toThrow();
+      const out = runOn(mutate("agentic-market", (a) => (a.tags = [null]))).join(" ");
+      expect(out).toMatch(/\.tags\[0\]: explicit null not allowed|\.tags\[0\]: expected a string/);
+    });
+
+    it("mixes valid and invalid tags without crashing: unknown/duplicate checks only see the string elements", () => {
+      const out = runOn(
+        mutate("agentic-market", (a) => (a.tags = ["x402-crypto", "x402-crypto", 1, true])),
+      ).join(" ");
+      expect(out).toMatch(/\.tags: duplicate entries/);
+      expect(out).toMatch(/\.tags\[2\]: expected a string/);
+      expect(out).toMatch(/\.tags\[3\]: expected a string/);
+      expect(out).not.toMatch(/\.tags: unknown tag/);
+    });
+  });
+
   describe("explicit null is rejected at every depth", () => {
     it("rejects a top-level null", () => {
       expect(runOn(mutate("glasser", (a) => (a.kind = null))).join(" ")).toMatch(
@@ -466,7 +533,7 @@ describe("the real aggregator-profiles.json data", () => {
       o11: { kind: "reseller", featured: true, hidden: false },
       monid: { kind: "reseller", featured: true, hidden: false },
       "context-dev": { kind: "first-party", featured: true, hidden: false },
-      flatkey: { kind: "llm-router", featured: false, hidden: true },
+      flatkey: { kind: "llm-router", featured: false, hidden: false },
     };
     for (const [slug, want] of Object.entries(expected)) {
       const agg = bySlug.get(slug);
@@ -477,22 +544,21 @@ describe("the real aggregator-profiles.json data", () => {
     }
   });
 
-  it("has a profile for the 2 new candidates as reseller, not featured, not hidden", () => {
-    for (const slug of ["deepline", "coldiq"]) {
-      const agg = bySlug.get(slug);
-      expect(agg, slug).toBeTruthy();
-      expect(agg?.kind, slug).toBe("reseller");
-      expect(agg?.featured, slug).toBe(false);
-      expect(agg?.hidden, slug).toBe(false);
-    }
+  it("has a profile for the deepline candidate as reseller, not featured, not hidden (coldiq was dropped 2026-12-05)", () => {
+    const agg = bySlug.get("deepline");
+    expect(agg).toBeTruthy();
+    expect(agg?.kind).toBe("reseller");
+    expect(agg?.featured).toBe(false);
+    expect(agg?.hidden).toBe(false);
+    expect(bySlug.has("coldiq")).toBe(false);
+    expect(bySlug.has("apilayer")).toBe(false);
   });
 
-  it("has a profile for each of the 8 existing index-derived aggregators", () => {
+  it("has a profile for each of the 7 remaining index-derived aggregators (apilayer dropped 2026-12-05)", () => {
     for (const slug of [
       "apify-store",
       "rapidapi",
       "zyla-api-hub",
-      "apilayer",
       "eden-ai",
       "api-market",
       "agentic-market",
@@ -502,12 +568,31 @@ describe("the real aggregator-profiles.json data", () => {
     }
   });
 
-  it("marks flatkey and eden-ai as llm-router and hidden", () => {
-    for (const slug of ["flatkey", "eden-ai"]) {
-      const agg = bySlug.get(slug);
-      expect(agg?.kind, slug).toBe("llm-router");
-      expect(agg?.hidden, slug).toBe(true);
-      expect(agg?.featured, slug).toBe(false);
+  it("marks rapidapi, zyla-api-hub and api-market as marketplace (per-API subscription, not shared-key reseller)", () => {
+    for (const slug of ["rapidapi", "zyla-api-hub", "api-market"]) {
+      expect(bySlug.get(slug)?.kind, slug).toBe("marketplace");
+    }
+  });
+
+  it("flatkey stays llm-router with an explicit hidden=false exception; eden-ai is reseller, not hidden", () => {
+    const flatkey = bySlug.get("flatkey");
+    expect(flatkey?.kind).toBe("llm-router");
+    expect(flatkey?.hidden).toBe(false);
+    expect(flatkey?.featured).toBe(false);
+
+    const edenAi = bySlug.get("eden-ai");
+    expect(edenAi?.kind).toBe("reseller");
+    expect(edenAi?.hidden).toBe(false);
+    expect(edenAi?.featured).toBe(false);
+  });
+
+  it("tags agentic-market and x402scan with x402-crypto and nothing else carries that tag", () => {
+    for (const slug of ["agentic-market", "x402scan"]) {
+      expect(bySlug.get(slug)?.tags, slug).toEqual(["x402-crypto"]);
+    }
+    for (const agg of doc.aggregators) {
+      if (agg.slug === "agentic-market" || agg.slug === "x402scan") continue;
+      expect(agg.tags, agg.slug as string).toBeUndefined();
     }
   });
 

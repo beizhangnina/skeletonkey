@@ -87,8 +87,8 @@
 .ap-cost-note { font-size: var(--f--1); color: var(--meta); }
 .apis-main .ap-card.ap-cost-red { border-color: var(--ap-warn); padding: var(--s-300); background: var(--ap-warn-wash); }
 .ap-card.ap-cost-red h2 { color: var(--ap-warn); }
-.ap-alt { list-style: none; margin: var(--s-200) 0 0; padding: 0; display: grid; gap: var(--s-150); }
-.ap-alt li { border-top: 1px solid var(--border); padding-top: var(--s-150); }
+.ap-alt { list-style: none; margin: var(--s-200) 0 0; padding: 0; display: grid; gap: var(--s-100); }
+.ap-alt li { border-top: 1px solid var(--border); padding-top: var(--s-100); }
 .ap-alt-name a { color: var(--accent); font-weight: 600; }
 .ap-alt-gate { font-size: var(--f--2); text-transform: uppercase; letter-spacing: .04em; color: var(--meta); margin-left: var(--s-75); }
 .ap-alt-why { margin: var(--s-50) 0 0; color: var(--muted); line-height: var(--lh-micro); overflow-wrap: anywhere; }
@@ -221,4 +221,110 @@
 
 @media (max-width: 480px) {
   .ap-nd22 .ap-nd22-rowtop { flex-direction: column; align-items: flex-start; gap: var(--s-50); }
+}
+
+/* ---------- ND-23b: /apis/aggregators/ -- profile-driven directory + detail
+   pages (site/data/aggregator-profiles.json). Reuses .ap-card/.ap-title/
+   .ap-lede/.ap-h2/.ap-dl/.ap-list/.ap-src/.ap-table/.btn as-is; everything
+   below is new, under an `ap-agg-` prefix, scoped to these pages only. */
+.ap-agg-chiprow { display: flex; flex-wrap: wrap; gap: var(--s-100); margin: 0 0 var(--s-300); }
+.ap-agg-chip {
+  font: inherit; font-size: var(--f--1); color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 999px; padding: var(--s-50) var(--s-200);
+  cursor: pointer; transition: border-color var(--dur-fast) var(--ease);
+}
+.ap-agg-chip:hover { border-color: var(--accent); }
+.ap-agg-chip.active { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-deep); font-weight: 600; }
+
+.ap-agg-grid { list-style: none; margin: 0 0 var(--s-400); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--s-200); max-width: 68rem; }
+/* No outer <a> around the whole card (nested <a>s are invalid HTML and
+   fragment the Scale row's own source link -- Eng review). `.ap-agg-card` is
+   the visual box; `.ap-agg-card-link` is the only real link (the name) and
+   is stretched to cover the card via its own ::after, with `position:
+   relative` + `z-index` on anything that must stay clickable above that
+   overlay (the Scale row's vendor-stated link). */
+.ap-agg-card {
+  position: relative; height: 100%; padding: var(--s-200); background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); transition: border-color var(--dur-fast) var(--ease);
+}
+.ap-agg-card:has(.ap-agg-card-link:hover) { border-color: var(--accent); }
+.ap-agg-card-link { color: var(--text); text-decoration: none; }
+.ap-agg-card-link:hover { color: var(--accent); }
+.ap-agg-card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.ap-agg-card h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--f-1); margin: 0 0 var(--s-75); display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-75); }
+.ap-agg-kind { font-size: var(--f--2); text-transform: uppercase; letter-spacing: .06em; color: var(--meta); font-family: var(--font-sans); font-weight: 600; }
+.ap-agg-oneliner { font-size: var(--f--1); color: var(--muted); line-height: var(--lh-body); margin: 0 0 var(--s-200); }
+.ap-agg-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--s-50) var(--s-100); margin: 0; font-size: var(--f--2); }
+.ap-agg-facts dt { color: var(--meta); }
+.ap-agg-facts dd { margin: 0; overflow-wrap: anywhere; }
+.ap-agg-factsrc { color: var(--meta); }
+.ap-agg-factsrc a { position: relative; z-index: 2; }
+.ap-agg-tag {
+  display: inline-block; font-size: var(--f--2); font-weight: 700; letter-spacing: .03em; color: var(--accent-deep);
+  background: var(--accent-wash); border: 1px solid var(--accent); border-radius: var(--r-sm); padding: 1px 6px; white-space: nowrap;
+}
+
+.ap-agg-skillsband { background: var(--panel); color: var(--ink); border-radius: var(--r-lg); padding: var(--s-300) 0; margin: 0 0 var(--s-300); }
+.ap-agg-skillsband-inner { max-width: 68rem; padding: 0 var(--s-300); }
+.ap-agg-sectionlabel { font-size: var(--f--2); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-meta); margin: 0 0 var(--s-200); }
+.ap-agg-skilltiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--s-200); }
+.ap-agg-skilltile { border: 1px solid var(--ink-rule); border-radius: var(--r-base); padding: var(--s-200); }
+.ap-agg-skilltile-vendor { font-weight: 700; margin: 0 0 2px; }
+.ap-agg-skilltile-kind { font-size: var(--f--2); color: var(--ink-meta); margin: 0 0 var(--s-100); text-transform: uppercase; letter-spacing: .04em; }
+.ap-agg-skilltile-count { font-family: var(--font-mono); font-size: var(--f-2); color: var(--accent-hi); margin: 0 0 var(--s-100); }
+.ap-agg-skilltile-example { font-size: var(--f--1); color: var(--ink-soft); line-height: var(--lh-micro); margin: 0 0 var(--s-100); }
+.ap-agg-skilltile-link { font-size: var(--f--2); color: var(--accent-hi); text-decoration: none; }
+.ap-agg-skilltile-link:hover { text-decoration: underline; }
+
+.ap-agg-comparewrap { max-width: 68rem; margin-bottom: var(--s-300); }
+.ap-agg-compare th[scope="row"] { font-family: var(--font-display); font-weight: 400; }
+.ap-agg-compare th[scope="row"] a { color: var(--text); }
+/* >=640px only: below that, apis.css's sitewide `@media (max-width: 639px)`
+   block already turns every `.ap-table` (this one included) into stacked
+   `data-label` rows and sets `.ap-scroll { overflow-x: visible }` to match --
+   forcing `width: max-content` here too fought that and pushed the whole
+   page wider than the viewport (375px scrollWidth went to 798px). Only at
+   desktop widths, where the table stays a real table, is it allowed to grow
+   past the card width (`width: max-content`, floored at `min-width: 100%`)
+   instead of being squeezed to fit -- `.ap-scroll`'s `overflow-x: auto` on
+   the wrapping div handles anything still too wide for the viewport.
+   Kind/Skills are short, closed-vocabulary values (one word or one number)
+   that should never wrap or split mid-word; Billing/Access/Scale/Auth are
+   left to wrap normally at word boundaries, same as any other body text (no
+   `overflow-wrap: anywhere`/`word-break: break-all` anywhere in this table --
+   Eng review flagged words splitting mid-word when the table was held at
+   `width: 100%` and columns got squeezed below a word's own width). */
+@media (min-width: 640px) {
+  .ap-agg-compare { width: max-content; min-width: 100%; }
+  .ap-agg-compare th:nth-child(2), .ap-agg-compare td:nth-child(2),
+  .ap-agg-compare th:nth-child(5), .ap-agg-compare td:nth-child(5) { white-space: nowrap; }
+}
+
+.ap-agg-compactlist { max-width: 68rem; }
+
+.ap-agg-hiddendetails { margin: 0 0 var(--s-300); max-width: 68rem; }
+.ap-agg-hiddendetails summary { cursor: pointer; font-size: var(--f--1); color: var(--accent); padding: var(--s-100) 0; }
+.ap-agg-hiddendetails[open] summary { margin-bottom: var(--s-100); }
+
+.ap-agg-herofacts { margin: 0 0 var(--s-300); }
+
+.ap-agg-skills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-100); }
+.ap-agg-skill { border: 1px solid var(--border); border-radius: var(--r-base); padding: var(--s-100) var(--s-200); }
+.ap-agg-skill-highlight { border-color: var(--accent); background: var(--accent-wash); }
+.ap-agg-skill-head { margin: 0 0 var(--s-50); }
+.ap-agg-skill-type { font-size: var(--f--2); color: var(--meta); text-transform: uppercase; letter-spacing: .04em; }
+.ap-agg-skill p { margin: 0 0 var(--s-75); }
+
+.ap-agg-tools { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-100); }
+.ap-agg-tool { border-top: 1px solid var(--border); padding: var(--s-100) 0; }
+.ap-agg-tool:first-child { border-top: 0; padding-top: 0; }
+.ap-agg-tool-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-75) var(--s-200); margin: 0 0 var(--s-50); }
+.ap-agg-tool-price { font-weight: 600; }
+.ap-agg-tool-action { margin: 0 0 var(--s-50); color: var(--muted); }
+.ap-agg-tool-group { font-size: var(--f--2); color: var(--meta); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+
+.ap-agg-compareline { color: var(--muted); font-size: var(--f--1); max-width: 52rem; }
+
+@media (max-width: 480px) {
+  .ap-agg-card h3 { flex-direction: column; align-items: flex-start; }
 }
