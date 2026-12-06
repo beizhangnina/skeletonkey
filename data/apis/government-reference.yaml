@@ -120,7 +120,7 @@ apis:
       gate_source_url: "https://www.census.gov/data/developers.html"
       free_usage_source_url: "https://www.census.gov/data/developers/guidance/api-user-guide.html"
       cost_label: "FREE"
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "green"
     usage_api:
       available: null

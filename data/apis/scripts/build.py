@@ -129,13 +129,14 @@ PRICING_GATE_KEYS = ['api_access_gate', 'min_monthly_usd', 'min_prepay_usd',
 # nested in `pricing`, emitted after PRICING_GATE_KEYS and ONLY when present
 # -- same "no explicit nulls" rule as the gate keys above.
 PRICING_LABEL_KEYS = ['free_usage_source_url', 'cost_label']
-ENDPOINT_KEYS = ['method', 'path', 'summary', 'returns', 'docs_url']
-# ND-20a: product/price/base_url. Emitted after ENDPOINT_KEYS and ONLY when
-# present on the row -- an endpoint row nobody filled these on rebuilds
+ENDPOINT_KEYS = ['method', 'path', 'base_url', 'summary', 'returns', 'docs_url']
+# ND-20a: product/price/rate_limit/kind. Emitted after ENDPOINT_KEYS and ONLY
+# when present on the row -- an endpoint row nobody filled these on rebuilds
 # byte-identical to before ND-20a, same "no explicit nulls" rule the ND-12/
-# ND-18b nested pricing keys follow.
-ENDPOINT_EXTRA_KEYS = ['product', 'base_url', 'price_usd', 'price_unit',
-                      'rate_limit', 'kind']
+# ND-18b nested pricing keys follow. base_url (ND-16/ND-20a merge) moved into
+# ENDPOINT_KEYS, right after path -- see data/apis/README.md.
+ENDPOINT_EXTRA_KEYS = ['product', 'price_usd', 'price_unit', 'rate_limit',
+                      'kind']
 
 # The two ND-12 hand-filled top-level fields (../README.md "ND-12 pricing
 # gate"), emitted right after the five ND-8 fields above, in this order.
@@ -314,6 +315,12 @@ def emit_row(e):
             for row in eps:
                 first_ep = True
                 for k in ENDPOINT_KEYS:
+                    # base_url is ND-16 (../README.md "endpoints[].base_url"):
+                    # optional and OMITTED entirely when absent/None, unlike
+                    # its siblings here which always print (null when
+                    # unknown) -- never write `base_url: null`.
+                    if k == 'base_url' and row.get('base_url') is None:
+                        continue
                     pad = '      - ' if first_ep else '        '
                     first_ep = False
                     lines.append('%s%s: %s' % (pad, k, yval(row.get(k))))

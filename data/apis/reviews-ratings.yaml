@@ -56,6 +56,7 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
+    endpoints_note: "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text."
     cost_badge: "gray"
     usage_api:
       available: null

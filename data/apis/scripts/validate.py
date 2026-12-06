@@ -32,6 +32,7 @@ src/apis.ts enforces for apis.yaml, field for field, so one schema covers both f
 Exit code 0 = pass, 1 = fail.  Usage: python3 validate.py [dir]
 """
 import sys, os, re, glob, datetime, json
+from urllib.parse import urlsplit
 
 try:
     import yaml
@@ -157,25 +158,22 @@ PRICING_KEYS = ['model', 'free_tier', 'starting_price_usd', 'unit',
                 'pricing_url', 'notes', 'api_access_gate', 'min_monthly_usd',
                 'min_prepay_usd', 'gate_source_url', 'free_usage_source_url',
                 'cost_label']
-ENDPOINT_ROW_KEYS = ['method', 'path', 'summary', 'returns', 'docs_url',
-                     'product', 'base_url', 'price_usd', 'price_unit',
-                     'rate_limit', 'kind']
+ENDPOINT_ROW_KEYS = ['method', 'path', 'base_url', 'summary', 'returns', 'docs_url',
+                     'product', 'price_usd', 'price_unit', 'rate_limit', 'kind']
 
-# ---- the endpoint product/price/base_url fields (ND-20a) --------------------
+# ---- the endpoint product/price/rate_limit/kind fields (ND-20a) -------------
 # Kept byte-identical in meaning to src/apis.ts (ENDPOINT_KINDS,
 # ENDPOINT_PRODUCT_MAX, ENDPOINT_PRICE_UNIT_MAX, ENDPOINT_RATE_LIMIT_MAX).
 # test/nd20a-layout-data.test.ts asserts the lists have not drifted apart.
-# None of these six are ever written as an explicit `null` -- "unknown" means
+# None of these five are ever written as an explicit `null` -- "unknown" means
 # the key is omitted, never present-with-null (unlike every ND-8/ND-12 field
-# above, which uses null-when-unknown).
-ENDPOINT_NEW_KEYS = ['product', 'base_url', 'price_usd', 'price_unit',
-                     'rate_limit', 'kind']
+# above, which uses null-when-unknown). base_url (ND-16) follows its own rule
+# set -- check_endpoint_base_url() below -- and is not in this list.
+ENDPOINT_NEW_KEYS = ['product', 'price_usd', 'price_unit', 'rate_limit', 'kind']
 ENDPOINT_KINDS = ['product', 'account']
 ENDPOINT_PRODUCT_MAX = 40
 ENDPOINT_PRICE_UNIT_MAX = 60
 ENDPOINT_RATE_LIMIT_MAX = 160
-# Absolute https URL, scheme+host[+base path], no trailing slash, no query.
-BASE_URL_RE = re.compile(r'^https://[^\s?]+$')
 
 # ---- vendor top-level purpose / use_when (ND-20a) ----------------------------
 # Kept byte-identical in meaning to src/apis.ts (PURPOSE_MAX, USE_WHEN_MIN,
@@ -1593,6 +1591,30 @@ def check_cost_badge(errs, where, e):
                     % (where, expected, got))
 
 
+def check_endpoint_base_url(v):
+    """Returns an error suffix (the part after '<at>.base_url: ') for an
+    invalid `endpoints[].base_url`, or None when `v` is valid -- see
+    ../README.md 'endpoints[].base_url'. `v` is already known to be present
+    on the row (the key exists); absence is the caller's concern, not
+    this function's."""
+    if not isinstance(v, str):
+        return 'expected a string (omit the key when unknown)'
+    if re.search(r'\s', v):
+        return 'expected no query string, fragment, credentials or whitespace'
+    parts = urlsplit(v)
+    if parts.scheme != 'https' or not parts.hostname:
+        return 'expected an absolute https URL with a host'
+    if parts.username is not None or parts.password is not None:
+        return 'expected no query string, fragment, credentials or whitespace'
+    if parts.query or parts.fragment:
+        return 'expected no query string, fragment, credentials or whitespace'
+    if v.endswith('/'):
+        return 'expected no trailing slash (path carries the leading "/")'
+    if '{' in v or '}' in v:
+        return 'expected no "{...}" placeholders'
+    return None
+
+
 def check_endpoints(errs, where, e):
     """`endpoints` + `endpoints_note`: `null` means not verified yet, `[]`
     means verified that there is no official self-serve API surface to list
@@ -1645,12 +1667,22 @@ def check_endpoints(errs, where, e):
             errs.append('%s.path: expected no whitespace' % rat)
         else:
             path_key = p
+        base_valid = False
+        if 'base_url' in row:
+            base = row.get('base_url')
+            base_err = check_endpoint_base_url(base)
+            if base_err:
+                errs.append('%s.base_url: %s' % (rat, base_err))
+            else:
+                base_valid = True
         if isinstance(method, str) and path_key:
-            # ND-20a: a row's own base_url joins the key -- two endpoints that
-            # share a method+path on DIFFERENT hosts (api.search.tinyfish.ai's
-            # `POST /` vs api.fetch.tinyfish.ai's `POST /`) are not duplicates.
-            # A row with no base_url keys the same way it always did.
-            key = '%s %s %s' % (method, row.get('base_url') or '', path_key)
+            # ND-16/ND-20a merge: a row's own (valid) base_url joins the key --
+            # two endpoints that share a method+path on DIFFERENT hosts
+            # (api.search.tinyfish.ai's `POST /` vs api.fetch.tinyfish.ai's
+            # `POST /`) are not duplicates. A row with no (valid) base_url
+            # keys the same way it always did (METHOD path).
+            key = ('%s %s%s' % (method, row.get('base_url'), path_key)) if base_valid \
+                else ('%s %s' % (method, path_key))
             if key in seen:
                 errs.append('%s: duplicate method+path %r' % (rat, '%s %s' % (method, path_key)))
             else:
@@ -1676,9 +1708,11 @@ def check_endpoints(errs, where, e):
         if row.get('docs_url') is not None and not is_url(row.get('docs_url')):
             errs.append('%s.docs_url: expected an http(s) URL or null' % rat)
 
-        # ---- product/price/base_url (ND-20a) ---------------------------------
-        # Unlike every field above, an explicit null on one of these six is
-        # rejected outright -- "unknown" means the key is omitted.
+        # ---- product/price/rate_limit/kind (ND-20a) --------------------------
+        # Unlike every field above, an explicit null on one of these five is
+        # rejected outright -- "unknown" means the key is omitted. base_url is
+        # validated separately above by check_endpoint_base_url() (ND-16/
+        # ND-20a merge: one base_url rule set -- see ../README.md).
         for k in ENDPOINT_NEW_KEYS:
             if k in row and row.get(k) is None:
                 errs.append('%s.%s: explicit null not allowed -- omit the key'
@@ -1694,16 +1728,9 @@ def check_endpoints(errs, where, e):
                 errs.append('%s.product: expected at most %d characters, got %d'
                             % (rat, ENDPOINT_PRODUCT_MAX, len(product)))
 
+        # ND-20a stricter rule ND-16 lacked: once base_url is set, path must be
+        # relative (base_url carries the scheme+host, path carries the "/").
         base_url = row.get('base_url')
-        if base_url is not None:
-            if not isinstance(base_url, str) or not BASE_URL_RE.match(base_url):
-                errs.append('%s.base_url: expected an absolute https URL'
-                            ' (scheme+host[+path], no trailing slash, no query)'
-                            ' or omitted' % rat)
-            elif base_url.endswith('/'):
-                errs.append('%s.base_url: must not have a trailing slash' % rat)
-            elif '?' in base_url:
-                errs.append('%s.base_url: must not include a query string' % rat)
         if base_url is not None and isinstance(p, str) and p.startswith('http'):
             errs.append('%s.path: must be relative (not starting with http) when'
                         ' base_url is set' % rat)

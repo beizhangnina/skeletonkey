@@ -291,6 +291,10 @@ describe("shipped shards: ND-18b/d cost_label", () => {
     "context-dev",
     "defillama",
     "elevenlabs",
+    // ND-16 build2: kroger's gate went unknown -> none this job, sourced by
+    // a rendered page stating registration is free; that page also sources
+    // free_usage_source_url, so the derived label is FREE, not PAYG.
+    "kroger",
   ];
 
   // ND-18d: these four were SUBS under the old model=subscription rule;
@@ -361,7 +365,11 @@ describe("shipped shards: ND-18b/d cost_label", () => {
     expect(row?.freeUrl).toBeNull();
   });
 
-  it("totals 150 rows: 40 FREE, 9 PAYG, 5 SUBS, 96 with no cost_label", () => {
+  // ND-16/ND-21 merge: kroger's gate went unknown -> none with a sourced
+  // free_usage_source_url (ND-16), moving it out of "absent" and into FREE
+  // (not PAYG) -- so FREE +1 and absent -1 versus the post-ND-21, pre-ND-16
+  // totals (150 rows: 40 FREE, 9 PAYG, 5 SUBS, 96 absent).
+  it("totals 150 rows: 41 FREE, 9 PAYG, 5 SUBS, 95 with no cost_label", () => {
     const byId = readAll();
     expect(byId.size).toBe(150);
     const counts = { FREE: 0, PAYG: 0, SUBS: 0, absent: 0 };
@@ -371,7 +379,7 @@ describe("shipped shards: ND-18b/d cost_label", () => {
       else if (label === "SUBS") counts.SUBS++;
       else counts.absent++;
     }
-    expect(counts).toEqual({ FREE: 40, PAYG: 9, SUBS: 5, absent: 96 });
+    expect(counts).toEqual({ FREE: 41, PAYG: 9, SUBS: 5, absent: 95 });
   });
 
   it("every FREE row's cost_label and free_usage_source_url agree with deriveCostLabel", () => {

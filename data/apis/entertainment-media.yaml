@@ -84,7 +84,13 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints:
+      - method: "GET"
+        path: "/ISteamNews/GetNewsForApp/v2/"
+        base_url: "https://api.steampowered.com"
+        summary: "Retrieves the most recent news entries for a given Steam app, with an optional count limiting how many entries come back."
+        returns: "Response in the requested format (e.g. JSON) containing the app's recent news entries."
+        docs_url: "https://partner.steamgames.com/doc/webapi_overview"
     cost_badge: "gray"
     usage_api:
       available: null

@@ -10,12 +10,12 @@
   "no-public-api": 36
  },
  "cost_badge_counts": {
-  "green": 49,
+  "green": 50,
   "red": 6,
-  "gray": 94
+  "gray": 93
  },
  "cost_label_counts": {
-  "FREE": 40,
+  "FREE": 41,
   "PAYG": 9,
   "SUBS": 5
  },
@@ -218,9 +218,10 @@
    "page": "https://skeletonkey.run/apis/accuweather/",
    "base_url": "https://dataservice.accuweather.com",
    "auth": {
-    "type": "api_key",
+    "type": "bearer",
     "header": "Authorization",
-    "format": "Bearer {key}"
+    "format": "Bearer <API_KEY>",
+    "docs_url": "https://developer.accuweather.com/documentation/authentication"
    },
    "signup": {
     "methods": [
@@ -393,8 +394,32 @@
     "min_prepay_usd": null,
     "gate_source_url": null
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/locations/v1/cities/search",
+     "base_url": "https://dataservice.accuweather.com",
+     "summary": "Searches for AccuWeather location keys by free-text city name.",
+     "returns": "JSON array of matching location records with their location keys.",
+     "docs_url": "https://developer.accuweather.com/llms-full.txt"
+    },
+    {
+     "method": "GET",
+     "path": "/locations/v1/search",
+     "base_url": "https://dataservice.accuweather.com",
+     "summary": "Searches for AccuWeather locations by free-text query.",
+     "returns": "JSON array of matching location records.",
+     "docs_url": "https://developer.accuweather.com/llms-full.txt"
+    },
+    {
+     "method": "GET",
+     "path": "/forecasts/v1/minute",
+     "summary": "Returns a minute-by-minute precipitation forecast (MinuteCast) for a coordinate.",
+     "returns": "JSON minute-cast forecast data.",
+     "docs_url": "https://developer.accuweather.com/llms-full.txt"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -620,6 +645,7 @@
     {
      "method": "POST",
      "path": "/v1/calls",
+     "base_url": "https://api.agentline.cloud",
      "summary": "Place an outbound call from the agent's number; the agent handles the conversation using its prompt, voice, and greeting.",
      "returns": "Right after dialing: call id, agent_id, from_number, to_number, direction, status, started_at.",
      "docs_url": "https://docs.agentline.cloud/llms-full.txt"
@@ -859,6 +885,7 @@
     {
      "method": "GET",
      "path": "/v0/pods/{pod_id}/forwarding",
+     "base_url": "https://api.agentmail.to",
      "summary": "Retrieves the forwarding destinations configured at the pod level, which its inboxes inherit when they set none.",
      "returns": "200 with destinations (nullable string list) and unverified addresses; 403/404 errors.",
      "docs_url": "https://docs.agentmail.to/api-reference/pods/forwarding/get.md"
@@ -2031,6 +2058,7 @@
     {
      "method": "GET",
      "path": "/v1/apis/{sku}",
+     "base_url": "https://api.getanyapi.com",
      "summary": "Fetch the selected SKU's contract before writing a request; with MCP, the equivalent tool is get_api.",
      "returns": "The SKU's contract, including the inputSchema whose declared fields must be used.",
      "docs_url": "https://getanyapi.com/docs"
@@ -2038,6 +2066,7 @@
     {
      "method": "GET",
      "path": "/v1/apis",
+     "base_url": "https://api.getanyapi.com",
      "summary": "Discover available SKUs in the catalog; can also be scoped with a category query parameter.",
      "returns": "The list of available SKUs in the catalog.",
      "docs_url": "https://getanyapi.com/llms.txt"
@@ -2045,6 +2074,7 @@
     {
      "method": "POST",
      "path": "/v1/apis/{sku}/quote",
+     "base_url": "https://api.getanyapi.com",
      "summary": "Price and validate the exact input for a SKU before spending; nothing is executed or charged.",
      "returns": "A price quote for the exact request; it is free and nothing is executed or charged.",
      "docs_url": "https://getanyapi.com/llms.txt"
@@ -2052,6 +2082,7 @@
     {
      "method": "GET",
      "path": "/v1/requests/{requestId}",
+     "base_url": "https://api.getanyapi.com",
      "summary": "Read the stored state of a durable Request by polling; polling never repeats the paid provider operation.",
      "returns": "Request snapshot with a public status of queued, running, succeeded, failed, or expired.",
      "docs_url": "https://getanyapi.com/docs/durable-requests"
@@ -2322,8 +2353,49 @@
     "free_usage_source_url": "https://apify.com/pricing",
     "cost_label": "FREE"
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "PUT",
+     "path": "/v2/browser-info",
+     "base_url": "https://api.apify.com",
+     "summary": "Proxy-testing endpoint that echoes the caller's IP, headers, and body length for any HTTP method.",
+     "returns": "JSON with method, clientIp, countryCode, bodyLength, headers, rawHeaders.",
+     "docs_url": "https://docs.apify.com/api/v2/tools-browser-info-put"
+    },
+    {
+     "method": "GET",
+     "path": "/v2/actors/:actorId/run-sync-get-dataset-items",
+     "base_url": "https://api.apify.com",
+     "summary": "Runs an Actor synchronously and returns the items from its default dataset once the run finishes.",
+     "returns": "JSON array of dataset items produced by the run.",
+     "docs_url": "https://docs.apify.com/api/v2/actor-run-sync-get-dataset-items-get"
+    },
+    {
+     "method": "POST",
+     "path": "/v2/actor-tasks/:actorTaskId/runs/last/key-value-store/records/:recordKey",
+     "base_url": "https://api.apify.com",
+     "summary": "Sets a record in the default key-value store of an Actor task's last run.",
+     "returns": "Confirmation that the record was stored; no content on success.",
+     "docs_url": "https://docs.apify.com/api/v2/actor-task-runs-last-key-value-store-record-post"
+    },
+    {
+     "method": "PUT",
+     "path": "/v2/actors/:actorId/runs/last/request-queue",
+     "base_url": "https://api.apify.com",
+     "summary": "Replaces the default request queue associated with an Actor's last run.",
+     "returns": "Confirmation that the request queue was updated.",
+     "docs_url": "https://docs.apify.com/api/v2/actor-runs-last-request-queue-put"
+    },
+    {
+     "method": "GET",
+     "path": "/v2/actors/:actorId/runs/last/key-value-store/keys",
+     "base_url": "https://api.apify.com",
+     "summary": "Lists the keys stored in the default key-value store of an Actor's last run.",
+     "returns": "JSON list of key names (and metadata) in the store.",
+     "docs_url": "https://docs.apify.com/api/v2/actor-runs-last-key-value-store-keys-get"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "green",
    "cost_label": "FREE",
    "alternatives": null,
@@ -2560,6 +2632,7 @@
     {
      "method": "POST",
      "path": "/accounts/search",
+     "base_url": "https://api.apollo.io/api/v1",
      "summary": "Search for accounts (companies saved in Apollo) in your team's workspace using keyword and stage filters.",
      "returns": "Matching accounts; results are capped at 50,000 records (100 per page, up to 500 pages).",
      "docs_url": "https://docs.apollo.io/reference/search-for-accounts"
@@ -2567,6 +2640,7 @@
     {
      "method": "PATCH",
      "path": "/opportunities/{opportunity_id}",
+     "base_url": "https://api.apollo.io/api/v1",
      "summary": "Update details of an existing deal: owner, name, amount, stage, close date, and typed custom fields.",
      "returns": "Documented responses: 200 success, plus 401, 403, 422, and 429 error responses.",
      "docs_url": "https://docs.apollo.io/reference/update-deal"
@@ -2574,6 +2648,7 @@
     {
      "method": "GET",
      "path": "/opportunity_stages",
+     "base_url": "https://api.apollo.io/api/v1",
      "summary": "Retrieve every deal stage available in your team's Apollo account, including each stage's unique ID.",
      "returns": "Information about all deal stages in the account; stage IDs are used when creating or updating deals.",
      "docs_url": "https://docs.apollo.io/reference/list-deal-stages"
@@ -2581,6 +2656,7 @@
     {
      "method": "GET",
      "path": "/contact_stages",
+     "base_url": "https://api.apollo.io/api/v1",
      "summary": "Retrieve the IDs of the contact stages available in your team's Apollo account.",
      "returns": "The IDs for the available contact stages, usable when updating contacts or bulk-updating contact stages.",
      "docs_url": "https://docs.apollo.io/reference/list-contact-stages"
@@ -2588,6 +2664,7 @@
     {
      "method": "GET",
      "path": "/users/api_profile",
+     "base_url": "https://api.apollo.io/api/v1",
      "summary": "Get the current user profile to confirm which user your API key acts as.",
      "returns": "A user profile whose id is the acting user, matching owner fields such as object_owner_id.",
      "docs_url": "https://docs.apollo.io/reference/authentication"
@@ -4527,6 +4604,7 @@
     {
      "method": "POST",
      "path": "/dca/trigger_hp",
+     "base_url": "https://api.brightdata.com",
      "summary": "Trigger a media extraction job to retrieve video, audio, captions, thumbnails and storyboards.",
      "returns": "Acknowledgement with success flag, inputs count and job_id.",
      "docs_url": "https://docs.brightdata.com/api-reference/media-data-api/media-data-api"
@@ -4721,6 +4799,7 @@
     {
      "method": "POST",
      "path": "/v1/agents",
+     "base_url": "https://api.browserbase.com",
      "summary": "Create a reusable Agent with a name, optional system prompt, and optional result schema guiding every run that references it.",
      "returns": "201 with an Agent object containing agentId, name, systemPrompt, resultSchema, createdAt, and updatedAt.",
      "docs_url": "https://docs.browserbase.com/reference/api/create-an-agent.md"
@@ -4728,6 +4807,7 @@
     {
      "method": "GET",
      "path": "/v1/agents",
+     "base_url": "https://api.browserbase.com",
      "summary": "List agents across the account, filterable by creation time, with limit and cursor pagination.",
      "returns": "200 with a page of agents: data array, limit, and nextCursor (null when no more results).",
      "docs_url": "https://docs.browserbase.com/reference/api/openapi.v1.yaml"
@@ -4735,6 +4815,7 @@
     {
      "method": "POST",
      "path": "/v1/agents/runs",
+     "base_url": "https://api.browserbase.com",
      "summary": "Run a browser agent to complete a natural-language task using web search and browser tooling, optionally with a custom agentId, variables, and browser settings.",
      "returns": "Response body not stated in the provided excerpt (schema truncated after request fields).",
      "docs_url": "https://docs.browserbase.com/reference/api/openapi.v1.yaml"
@@ -5292,9 +5373,10 @@
    "page": "https://skeletonkey.run/apis/bytedance/",
    "base_url": "https://ark.ap-southeast.bytepluses.com/api/v3",
    "auth": {
-    "type": "api_key",
+    "type": "bearer",
     "header": "Authorization",
-    "format": "Bearer {key}"
+    "format": "Bearer <API_KEY>",
+    "docs_url": "https://docs.byteplus.com/docs/ModelArk/file-api"
    },
    "signup": {
     "methods": [
@@ -5559,8 +5641,17 @@
     "min_prepay_usd": null,
     "gate_source_url": null
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/v3/files",
+     "base_url": "https://ark.ap-southeast.bytepluses.com",
+     "summary": "Upload a file (binary, HTTP/HTTPS URL, or TOS URI) into ModelArk managed storage or a user TOS bucket, optionally with video/PDF preprocessing configs; returns a reusable File ID.",
+     "returns": "File object containing id, purpose, filename, bytes, mime_type, created_at, expire_at, status, and preprocess_configs.",
+     "docs_url": "https://docs.byteplus.com/docs/ModelArk/file-api"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -6526,6 +6617,7 @@
     {
      "method": "POST",
      "path": "/search/query-mode",
+     "base_url": "https://api.clay.com/public/v0",
      "summary": "Starts a new Clay search from a Clay advanced search query; the source type is auto-detected.",
      "returns": "A newly created search, with the detected source type returned in the response.",
      "docs_url": "https://developers.clay.com/llms-full.txt"
@@ -6540,6 +6632,7 @@
     {
      "method": "POST",
      "path": "/routines/{routine_id}/run",
+     "base_url": "https://api.clay.com/public/v0",
      "summary": "Starts an asynchronous routine run for a given routine, accepting up to 100 input items.",
      "returns": "An asynchronous routine run that can be polled for progress and paginated results.",
      "docs_url": "https://developers.clay.com/llms-full.txt"
@@ -6866,6 +6959,7 @@
     {
      "method": "POST",
      "path": "/v1/monitor/chatgpt",
+     "base_url": "https://api.cloro.dev",
      "summary": "Run a synchronous ChatGPT monitor request that returns the answer text, sources, citations and optional markdown/html output.",
      "returns": "Structured JSON result with answer text, markdown, sources, citations, shopping cards and query fan-out.",
      "docs_url": "https://cloro.dev/llms-full.txt"
@@ -7197,7 +7291,7 @@
     "gate_source_url": null
    },
    "endpoints": null,
-   "endpoints_note": null,
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -7539,6 +7633,7 @@
     {
      "method": "POST",
      "path": "/web/scrape",
+     "base_url": "https://api.context.dev/v1",
      "summary": "Scrape a single public URL and return whichever outputs you enable in the formats object, such as markdown, html, screenshot, images, json, or parsed data.",
      "returns": "One object per output format with requested/success/data fields, plus final url, page metadata, cache_metadata, request_id, and key_metadata credits consumed and remaining.",
      "docs_url": "https://docs.context.dev/api-reference/web-scraping/scrape"
@@ -8603,6 +8698,7 @@
     {
      "method": "POST",
      "path": "/v3/app_data/google/app_listings/search/live",
+     "base_url": "https://api.dataforseo.com",
      "summary": "Live search of apps published on Google Play filtered by title, description and categories, with live results.",
      "returns": "List of Google Play app listings with ID, icon, reviews count, rating, price and other data.",
      "docs_url": "https://docs.dataforseo.com/v3/app_data/google/app_listings/search/live/"
@@ -8610,6 +8706,7 @@
     {
      "method": "GET",
      "path": "/v3/keywords_data/bing/languages",
+     "base_url": "https://api.dataforseo.com",
      "summary": "Get the list of languages supported by the Bing Ads API for Keywords Data.",
      "returns": "JSON with a tasks array whose result lists language_name and language_code (ISO 639-1) values.",
      "docs_url": "https://docs.dataforseo.com/v3/keywords_data/bing/languages/"
@@ -9132,7 +9229,7 @@
     "gate_source_url": null
    },
    "endpoints": null,
-   "endpoints_note": null,
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -9341,7 +9438,7 @@
     "gate_source_url": null
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -9819,6 +9916,7 @@
     {
      "method": "GET",
      "path": "/v1/reception/staff",
+     "base_url": "https://api.elevenlabs.io",
      "summary": "List staff members; referenced as the endpoint for listing staff IDs.",
      "returns": "Not described in the provided text.",
      "docs_url": "https://elevenlabs.io/docs/api-reference/reception/staff/get"
@@ -9826,6 +9924,7 @@
     {
      "method": "GET",
      "path": "/v1/reception/staff/:staff_id",
+     "base_url": "https://api.elevenlabs.io",
      "summary": "Get a specific staff member by ID.",
      "returns": "Staff member object including name, id, groups, contact details, working hours, and timestamps.",
      "docs_url": "https://elevenlabs.io/docs/api-reference/reception/staff/get"
@@ -10322,8 +10421,47 @@
     "free_usage_source_url": "https://exa.ai/docs/admin/pricing",
     "cost_label": "FREE"
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/agent/runs",
+     "base_url": "https://api.exa.ai",
+     "summary": "Starts an asynchronous Agent run; each run start counts as two requests against account QPS, so runs start at half your QPS.",
+     "returns": "A run that can be polled: GET requests for run status, events, and run lists do not count against your QPS.",
+     "docs_url": "https://exa.ai/llms-full.txt"
+    },
+    {
+     "method": "POST",
+     "path": "/search",
+     "summary": "Searches the web and optionally extracts contents from the results.",
+     "returns": "JSON list of search results with optional extracted contents.",
+     "docs_url": "https://exa.ai/llms-full.txt"
+    },
+    {
+     "method": "POST",
+     "path": "/contents",
+     "base_url": "https://api.exa.ai",
+     "summary": "Retrieves full page contents, summaries, and metadata for a list of URLs.",
+     "returns": "JSON list of content results keyed by the requested URLs.",
+     "docs_url": "https://exa.ai/llms-full.txt"
+    },
+    {
+     "method": "POST",
+     "path": "/answer",
+     "summary": "Returns an LLM-generated answer to a question, informed by Exa search results.",
+     "returns": "JSON with a direct answer or summary plus the citations used.",
+     "docs_url": "https://exa.ai/llms-full.txt"
+    },
+    {
+     "method": "POST",
+     "path": "/v0/websets",
+     "base_url": "https://api.exa.ai/websets",
+     "summary": "Creates a new Webset with optional search, import, and enrichment configuration.",
+     "returns": "JSON Webset resource that begins processing once created.",
+     "docs_url": "https://exa.ai/llms-full.txt"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "green",
    "cost_label": "FREE",
    "alternatives": null,
@@ -10508,6 +10646,7 @@
     {
      "method": "GET",
      "path": "/activist-ownership",
+     "base_url": "https://api.financialdatasets.ai",
      "summary": "Returns activist investor stakes in US public companies from SEC Schedule 13D filings; filter by ticker or filer_cik, optionally with full amendment history.",
      "returns": "JSON with an activist_owners array (ticker, filer_cik, percent_of_class, voting/dispositive power, filing_date, is_latest, etc.) and next_page_url.",
      "docs_url": "https://docs.financialdatasets.ai/api/activist-ownership"
@@ -10515,6 +10654,7 @@
     {
      "method": "GET",
      "path": "/insider-trades/sale-notices",
+     "base_url": "https://api.financialdatasets.ai",
      "summary": "Returns SEC Form 144 notices of proposed insider stock sales, updated within minutes of each filing.",
      "returns": "JSON with a sale_notices array (ticker, issuer, name, securities, acquisitions, sales_past_3_months, filing_url) and next_page_url.",
      "docs_url": "https://docs.financialdatasets.ai/api/insider-sale-notices"
@@ -10522,6 +10662,7 @@
     {
      "method": "GET",
      "path": "/ipos",
+     "base_url": "https://api.financialdatasets.ai",
      "summary": "Returns SEC IPO registration filings (S-1, S-1/A, F-1, F-1/A, 424B4, 424B1) minutes after SEC acceptance.",
      "returns": "JSON with an ipos array (company_name, form_type, ticker, exchange, expected_offering_price, price range, status, financials) and next_page_url.",
      "docs_url": "https://docs.financialdatasets.ai/api/ipos"
@@ -10529,6 +10670,7 @@
     {
      "method": "GET",
      "path": "/activist-ownership/tickers/",
+     "base_url": "https://api.financialdatasets.ai",
      "summary": "Lists the companies that have activist stakes recorded on the activist ownership endpoint.",
      "returns": "A list of companies with activist stakes.",
      "docs_url": "https://docs.financialdatasets.ai/api/activist-ownership"
@@ -10536,6 +10678,7 @@
     {
      "method": "GET",
      "path": "/activist-ownership/filers/",
+     "base_url": "https://api.financialdatasets.ai",
      "summary": "Looks up activist filers and their CIKs by owner name (prefix, case-insensitive), paged with limit.",
      "returns": "Matches for the name prefix plus a total count of all matches alongside the returned page.",
      "docs_url": "https://docs.financialdatasets.ai/api/activist-ownership"
@@ -11066,6 +11209,7 @@
     {
      "method": "POST",
      "path": "/v2/scrape",
+     "base_url": "https://api.firecrawl.dev",
      "summary": "Scrape any URL and return its content as markdown, HTML, structured JSON, screenshots, links, and metadata.",
      "returns": "JSON with success flag and data object containing markdown, html, links, screenshot, metadata, and other requested formats.",
      "docs_url": "https://docs.firecrawl.dev/api-reference/endpoint/scrape"
@@ -11073,6 +11217,7 @@
     {
      "method": "POST",
      "path": "/v2/search",
+     "base_url": "https://api.firecrawl.dev",
      "summary": "Search the web and get full page content from results in one call.",
      "returns": "Payload with data.web, data.images, and data.news arrays containing url, title, description/snippet, and position.",
      "docs_url": "https://docs.firecrawl.dev"
@@ -11316,6 +11461,7 @@
     {
      "method": "POST",
      "path": "/v1/tts",
+     "base_url": "https://api.fish.audio",
      "summary": "Generate speech audio from text, choosing a voice via reference_id, output format, and the model header.",
      "returns": "Streamed audio file in the requested format (e.g., mp3).",
      "docs_url": "https://docs.fish.audio/developer-guide/getting-started/api-key"
@@ -11344,6 +11490,7 @@
     {
      "method": "POST",
      "path": "/v1/agent/background-sounds",
+     "base_url": "https://api.fish.audio",
      "summary": "Upload a custom background-sound audio clip for a voice agent, sent as multipart/form-data.",
      "returns": "Clip object with _id, name, duration_seconds, size_bytes, created_at.",
      "docs_url": "https://docs.fish.audio/llms-full.txt"
@@ -12692,6 +12839,7 @@
     {
      "method": "GET",
      "path": "/user/migrations",
+     "base_url": "https://api.github.com",
      "summary": "List every migration the authenticated account owner has started.",
      "returns": null,
      "docs_url": "https://docs.github.com/en/rest/migrations/users"
@@ -12731,9 +12879,10 @@
    "page": "https://skeletonkey.run/apis/gloria/",
    "base_url": "https://ai-hub.cryptobriefing.com",
    "auth": {
-    "type": "api_key",
+    "type": "bearer",
     "header": "Authorization",
-    "format": "Bearer {key}"
+    "format": "Bearer <API_KEY>",
+    "docs_url": "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
    },
    "signup": {
     "methods": [
@@ -12910,7 +13059,7 @@
    "collection_scope": "data",
    "visibility": "listed",
    "visibility_note": null,
-   "official_docs_url": null,
+   "official_docs_url": "https://docs.itsgloria.ai/gloria-data-platform/api-integration",
    "pricing": {
     "model": null,
     "free_tier": null,
@@ -12923,7 +13072,48 @@
     "min_prepay_usd": null,
     "gate_source_url": null
    },
-   "endpoints": null,
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/news",
+     "base_url": "https://ai-hub.cryptobriefing.com",
+     "summary": "Retrieve news items with filtering (feed categories, date range, keyword) and pagination; returns an array of feed items in JSON.",
+     "returns": "JSON array of feed items with fields such as id, signal, sentiment, timestamp, feed_categories, context, sources, tokens.",
+     "docs_url": "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+    },
+    {
+     "method": "GET",
+     "path": "/recaps",
+     "base_url": "https://ai-hub.cryptobriefing.com",
+     "summary": "Retrieve an AI-generated summary of the most significant news from a given time window for a feed category.",
+     "returns": "Object with feed_category, timeframe, recap, and created_at.",
+     "docs_url": "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+    },
+    {
+     "method": "GET",
+     "path": "/narratives",
+     "base_url": "https://ai-hub.cryptobriefing.com",
+     "summary": "Retrieve all active narratives, which group related news items into story arcs.",
+     "returns": "Array of narratives with narrative_id, updated_at, tag, summary, and content array of news items.",
+     "docs_url": "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+    },
+    {
+     "method": "GET",
+     "path": "/news-ticker-summary",
+     "base_url": "https://ai-hub.cryptobriefing.com",
+     "summary": "Generate an AI-powered 24-hour summary for a specific token or project, given a ticker symbol or name.",
+     "returns": "Object containing a summary string for the requested ticker.",
+     "docs_url": "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+    },
+    {
+     "method": "GET",
+     "path": "/articles",
+     "base_url": "https://ai-hub.cryptobriefing.com",
+     "summary": "Retrieve AI-generated long-form articles with optional filtering by category, search text, and type, plus pagination.",
+     "returns": "Array of articles with id, data, and created_at.",
+     "docs_url": "https://docs.itsgloria.ai/gloria-data-platform/api-integration"
+    }
+   ],
    "endpoints_note": null,
    "cost_badge": "gray",
    "cost_label": null,
@@ -13197,7 +13387,7 @@
     "cost_label": "FREE"
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "green",
    "cost_label": "FREE",
    "alternatives": null,
@@ -13628,7 +13818,7 @@
     "gate_source_url": null
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -13856,6 +14046,7 @@
     {
      "method": "POST",
      "path": "/apiv2/hlr",
+     "base_url": "https://api.hlrlookup.com",
      "summary": "Live HLR lookup for one number or a batch of up to 80; returns number type, live status, original/current network, porting info and optional extras.",
      "returns": "A results array with per-number objects containing live_status, telephone_number_type, network details, is_ported, credits_spent and uuid.",
      "docs_url": "https://www.hlrlookup.com/hlr-api-v2.openapi.json"
@@ -13863,6 +14054,7 @@
     {
      "method": "POST",
      "path": "/apiv2/mnp",
+     "base_url": "https://api.hlrlookup.com",
      "summary": "Mobile Number Portability lookup; same request/response shape as /apiv2/hlr but omits telephone_number_type for country code 1 (NANP) numbers.",
      "returns": "An MNP results array in the same shape as the HLR endpoint, with telephone_number_type omitted for NANP numbers.",
      "docs_url": "https://www.hlrlookup.com/hlr-api-v2.openapi.json"
@@ -13870,6 +14062,7 @@
     {
      "method": "POST",
      "path": "/apiv2/validate",
+     "base_url": "https://api.hlrlookup.com",
      "summary": "Format-only validation of one or more numbers without a live HLR lookup; returns number type, issuing network details and formatted output.",
      "returns": "A subset of the HLR response; live_status, current_network, is_ported, ported_date, landline_status, sms_email, mms_email and cache fields are omitted.",
      "docs_url": "https://www.hlrlookup.com/hlr-api-v2.openapi.json"
@@ -14293,6 +14486,7 @@
     {
      "method": "POST",
      "path": "/discover",
+     "base_url": "https://api.hunter.io/v2",
      "summary": "Search companies using structured filters or a natural-language query; the call is free and returns up to 100 companies per page.",
      "returns": "Matching companies (discover_response), paginated via limit/offset on paid plans.",
      "docs_url": "https://hunter.io/openapi.json"
@@ -14300,6 +14494,7 @@
     {
      "method": "GET",
      "path": "/domain-search",
+     "base_url": "https://api.hunter.io/v2",
      "summary": "Find the email addresses published for a given domain (or company name), filterable by type, department, seniority, provenance, and more.",
      "returns": "Email addresses and public sources for the domain, plus X-Credits-Used / X-Credits-Unit cost headers.",
      "docs_url": "https://hunter.io/openapi.json"
@@ -15117,6 +15312,7 @@
     {
      "method": "GET",
      "path": "/public/v1/accounts/credits/",
+     "base_url": "https://api-dashboard.influencers.club",
      "summary": "Check the account's remaining credits and total credits consumed.",
      "returns": "Fields credits_available (remaining credits) and credits_used (total credits consumed).",
      "docs_url": "https://docs.influencers.club/openapi/account-credits-and-usage"
@@ -15124,6 +15320,7 @@
     {
      "method": "POST",
      "path": "/public/v1/creators/audience/overlap/",
+     "base_url": "https://api-dashboard.influencers.club",
      "summary": "Compare audience overlap among 2-10 creators on one platform.",
      "returns": "Per-creator overlap and unique audience percentages plus totals for followers and unique followers.",
      "docs_url": "https://docs.influencers.club/openapi/audience-overlap"
@@ -15131,6 +15328,7 @@
     {
      "method": "POST",
      "path": "/public/v1/creators/content/posts/",
+     "base_url": "https://api-dashboard.influencers.club",
      "summary": "Fetch a creator's recent posts on a specified platform.",
      "returns": "List of recent posts with IDs, URLs, captions, media URLs, timestamps, and engagement metrics.",
      "docs_url": "https://docs.influencers.club/openapi/creator-posts"
@@ -15138,6 +15336,7 @@
     {
      "method": "POST",
      "path": "/public/v1/creators/enrich/handle/analytics/",
+     "base_url": "https://api-dashboard.influencers.club",
      "summary": "Enrich a creator with performance analytics data using their handle.",
      "returns": "Engagement/growth detail, posting frequency, income estimates, audience data, and optional lookalikes.",
      "docs_url": "https://docs.influencers.club/openapi/enrich-by-handle-analytics"
@@ -15145,6 +15344,7 @@
     {
      "method": "GET",
      "path": "/public/v1/social/listening/usage/",
+     "base_url": "https://api-dashboard.influencers.club",
      "summary": "Get current social-listening limits and active subscription counts.",
      "returns": "Current social-listening limits and active subscription counts for the client's scope.",
      "docs_url": "https://docs.influencers.club/openapi/usage"
@@ -15970,6 +16170,7 @@
     {
      "method": "POST",
      "path": "/v1/search",
+     "base_url": "https://api.keenable.ai",
      "summary": "Search Keenable's web index and return ranked pages with URLs, titles, and snippets.",
      "returns": "Ranked search results with URLs, titles, and snippets.",
      "docs_url": "https://docs.keenable.ai/api-reference"
@@ -15998,6 +16199,7 @@
     {
      "method": "POST",
      "path": "/v1/monitors",
+     "base_url": "https://api.keenable.ai",
      "summary": "Create a monitor that watches a topic for new pages or watches one page for changes.",
      "returns": "The created monitor; on creation, the response includes the webhook signing secret.",
      "docs_url": "https://docs.keenable.ai/api-reference/monitors/create.md"
@@ -16246,6 +16448,7 @@
     {
      "method": "GET",
      "path": "/product",
+     "base_url": "https://api.keepa.com",
      "summary": "Retrieve product data and price history by ASIN or product code.",
      "returns": "Products, including price history, for the requested ASINs or product codes.",
      "docs_url": "https://keepa.com/api-docs/"
@@ -16702,7 +16905,7 @@
     "gate_source_url": null
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -16722,9 +16925,10 @@
    "page": "https://skeletonkey.run/apis/kroger/",
    "base_url": "https://api.kroger.com/v1",
    "auth": {
-    "type": "oauth",
+    "type": "bearer",
     "header": "Authorization",
-    "format": "Bearer {access_token}"
+    "format": "Bearer <API_KEY>",
+    "docs_url": "https://developer.kroger.com/documentation/public/getting-started/apis"
    },
    "signup": {
     "methods": [
@@ -16902,15 +17106,34 @@
     "unit": null,
     "pricing_url": null,
     "notes": null,
-    "api_access_gate": "unknown",
+    "api_access_gate": "none",
     "min_monthly_usd": null,
     "min_prepay_usd": null,
-    "gate_source_url": null
+    "gate_source_url": "https://developer.kroger.com",
+    "free_usage_source_url": "https://developer.kroger.com",
+    "cost_label": "FREE"
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
-   "cost_badge": "gray",
-   "cost_label": null,
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/v1/connect/oauth2/token",
+     "base_url": "https://api.kroger.com",
+     "summary": "Exchange client credentials for an OAuth2 access token, using a Base64-encoded client ID and secret in a Basic auth header.",
+     "returns": "A JSON response containing an access token that lets the application make API requests.",
+     "docs_url": "https://developer.kroger.com/documentation/public/getting-started/quick-start"
+    },
+    {
+     "method": "GET",
+     "path": "/v1/products",
+     "base_url": "https://api.kroger.com",
+     "summary": "Search the product catalog by term, with optional filter.limit to cap how many products are returned.",
+     "returns": "JSON object with a data array of products (productId, upc, brand, description, images, items) and pagination metadata.",
+     "docs_url": "https://developer.kroger.com/documentation/public/getting-started/apis"
+    }
+   ],
+   "endpoints_note": null,
+   "cost_badge": "green",
+   "cost_label": "FREE",
    "alternatives": null,
    "alternatives_note": null
   },
@@ -17094,6 +17317,7 @@
     {
      "method": "POST",
      "path": "/v1/people/email-validation",
+     "base_url": "https://api.leadmagic.io",
      "summary": "Validate a single email address via SMTP and engagement signals, returning valid, invalid or unknown status with MX and free company enrichment.",
      "returns": "email, email_status (valid/invalid/unknown), credits_consumed, message, mx_record, mx_provider, mx_gateway, and company fields",
      "docs_url": "https://leadmagic.io/docs/api-reference/email-validation"
@@ -17769,6 +17993,7 @@
     {
      "method": "GET",
      "path": "/api/reddit/subreddit-posts",
+     "base_url": "https://api.litescrape.com",
      "summary": "Returns public posts from a subreddit, with sort/time controls and pagination for fetching further pages.",
      "returns": "JSON with search_parameters, a posts array (id, title, link, author, timestamps, content_html, subreddit) and pagination info.",
      "docs_url": "https://litescrape.com/docs/reddit-subreddit-posts"
@@ -17776,6 +18001,7 @@
     {
      "method": "GET",
      "path": "/api/tripadvisor/reviews",
+     "base_url": "https://api.litescrape.com",
      "summary": "Fetches public reviews for a Tripadvisor place, with offset/count paging, sort order and optional translation.",
      "returns": "JSON including search_metadata, search_parameters, search_information, sort, reviews and pagination.",
      "docs_url": "https://litescrape.com/docs/tripadvisor-reviews"
@@ -17783,6 +18009,7 @@
     {
      "method": "GET",
      "path": "/api/bluesky/profile",
+     "base_url": "https://api.litescrape.com",
      "summary": "Looks up a public Bluesky profile by handle or did:plc identifier.",
      "returns": "JSON with search_parameters and a profile object (did, handle, display_name, description, avatar, follower/follows/post counts).",
      "docs_url": "https://litescrape.com/docs/bluesky-profile"
@@ -17790,6 +18017,7 @@
     {
      "method": "GET",
      "path": "/api/facebook/search-profiles",
+     "base_url": "https://api.litescrape.com",
      "summary": "Searches public Facebook profiles by name, returning up to a small limit of results (Alpha).",
      "returns": "Profile search results limited by a 'limit' parameter (maximum 12 per response).",
      "docs_url": "https://litescrape.com/docs/facebook-search-profiles"
@@ -18216,6 +18444,7 @@
     {
      "method": "POST",
      "path": "/v3/contacts/search",
+     "base_url": "https://api.lusha.com",
      "summary": "Search for contacts by identifiers such as name plus company domain, LinkedIn URL, or email; accepts batches and echoes back clientReferenceId.",
      "returns": "Matching contacts and what data is available on each; revealing emails and phones requires a separate Enrich call.",
      "docs_url": "https://docs.lusha.com/api-reference/overview"
@@ -18223,6 +18452,7 @@
     {
      "method": "GET",
      "path": "/v3/account/usage",
+     "base_url": "https://api.lusha.com",
      "summary": "Returns a single snapshot of account status: credit balance, rate-limit usage per window, plan details, and per-action credit pricing.",
      "returns": "JSON with credits (total/used/remaining), rateLimits (daily/hourly/minute), plan, and pricing map of action to credits.",
      "docs_url": "https://docs.lusha.com/llms-full.txt"
@@ -18875,6 +19105,7 @@
     {
      "method": "GET",
      "path": "/v2/tickers/AAPL",
+     "base_url": "https://api.marketstack.com",
      "summary": "Looks up detailed information for a single stock ticker symbol passed in the URL path, with pagination options.",
      "returns": "Ticker information record for the requested symbol.",
      "docs_url": "https://docs.apilayer.com/marketstack/docs/quickstart-guide"
@@ -19247,6 +19478,7 @@
     {
      "method": "POST",
      "path": "/v1/people-search",
+     "base_url": "https://mira-api.metix.ai",
      "summary": "Natural-language people search; returns encrypted profile IDs only, which must then be sent to the profile detail route to get records.",
      "returns": "Encrypted profile IDs (e.g. profile_ids array), not record data.",
      "docs_url": "https://platform.metix.ai/llms.txt"
@@ -19268,6 +19500,7 @@
     {
      "method": "POST",
      "path": "/v1/companies/query",
+     "base_url": "https://mira-api.metix.ai",
      "summary": "Query Spec search over organizations, used to build account lists and attach company context to people and jobs.",
      "returns": "Encrypted string company IDs, not company records.",
      "docs_url": "https://platform.metix.ai/docs/api/companies"
@@ -19818,6 +20051,7 @@
     {
      "method": "GET",
      "path": "/api/v1/subscription-accounts",
+     "base_url": "https://api.app.mrscraper.com",
      "summary": "Verify an API token and retrieve subscription account information.",
      "returns": "Subscription account information including token usage, limits, and billing details.",
      "docs_url": "https://docs.mrscraper.com/llms-full.txt"
@@ -19825,6 +20059,7 @@
     {
      "method": "GET",
      "path": "/api/v1/results",
+     "base_url": "https://api.app.mrscraper.com",
      "summary": "List scraping results with pagination, sorting, search, and date filters.",
      "returns": "A paginated list of results; supports page, pageSize, sortField, sortOrder, search, and date range parameters.",
      "docs_url": "https://docs.mrscraper.com/llms-full.txt"
@@ -19832,6 +20067,7 @@
     {
      "method": "GET",
      "path": "/api/v1/analytic/statuses",
+     "base_url": "https://api.app.mrscraper.com",
      "summary": "Retrieve scrape status counts for a domain within a date range.",
      "returns": "Status counts for a domain, optionally filtered by action and API token name.",
      "docs_url": "https://docs.mrscraper.com/llms-full.txt"
@@ -20346,6 +20582,7 @@
     {
      "method": "POST",
      "path": "/pulse-search",
+     "base_url": "https://api.octen.ai",
      "summary": "Generates the most likely URLs for a query quickly and returns them in ranked order; lite mode gives URL and title, standard adds highlights, content, images.",
      "returns": "Ranked results with title and URL (lite), plus highlights, full content, and images in standard mode.",
      "docs_url": "https://docs.octen.ai/api-reference/pulse-search"
@@ -20353,6 +20590,7 @@
     {
      "method": "POST",
      "path": "/broad-search",
+     "base_url": "https://api.octen.ai",
      "summary": "Splits a query into several related sub-queries, searches them concurrently, and groups the results under each sub-query.",
      "returns": "The generated sub-queries plus per-sub-query result lists (title, url, highlight, full content, authors, timestamps).",
      "docs_url": "https://docs.octen.ai/api-reference/broad-search"
@@ -20629,6 +20867,7 @@
     {
      "method": "GET",
      "path": "/works",
+     "base_url": "https://api.openalex.org",
      "summary": "List, filter, search, sort, group, or page through works; returns JSON entity results.",
      "returns": "JSON envelope with meta and results array.",
      "docs_url": "https://help.openalex.org/api/"
@@ -20636,6 +20875,7 @@
     {
      "method": "POST",
      "path": "/",
+     "base_url": "https://api.openalex.org",
      "summary": "Send a long query as OQL in a JSON body to avoid GET URL length limits.",
      "returns": "The same results as the equivalent GET request.",
      "docs_url": "https://help.openalex.org/api/searching/"
@@ -20643,6 +20883,7 @@
     {
      "method": "POST",
      "path": "/api-keys",
+     "base_url": "https://api.openalex.org",
      "summary": "Request a free API key for a user by email; the key activates after the emailed link is clicked.",
      "returns": "JSON with api_key, pending activation status, email, and daily budget details.",
      "docs_url": "https://help.openalex.org/api/authentication/"
@@ -21017,6 +21258,7 @@
     {
      "method": "POST",
      "path": "/v3/search",
+     "base_url": "https://api.orbitsearch.com",
      "summary": "Start a people search and return one pollable search resource; builds selected results to the requested profile depth.",
      "returns": "A search resource with search_id, status, results, profile data, confidence, and billing.",
      "docs_url": "https://docs.orbitsearch.com/api/search/search.md"
@@ -21024,6 +21266,7 @@
     {
      "method": "POST",
      "path": "/v3/enrich/{profile_id}",
+     "base_url": "https://api.orbitsearch.com",
      "summary": "Enrich a known profile by Orbit ID or slug, choosing quick, partial, full, or regenerate.",
      "returns": "An enrich snapshot with request_id, status, operation, profile, and billing; 202 when running, 200 when terminal.",
      "docs_url": "https://docs.orbitsearch.com/api/enrich/enrich-profile.md"
@@ -21031,6 +21274,7 @@
     {
      "method": "POST",
      "path": "/v3/faces/index-search",
+     "base_url": "https://api.orbitsearch.com",
      "summary": "Search the face index using a face reference and bounding box to find matching Orbit profiles.",
      "returns": "Matches array with profile_id, similarity, and image_url; empty when the index has no match.",
      "docs_url": "https://docs.orbitsearch.com/api/search/faces-index-search.md"
@@ -21038,6 +21282,7 @@
     {
      "method": "POST",
      "path": "/v3/agents/signup",
+     "base_url": "https://api.orbitsearch.com",
      "summary": "Create an Orbit workspace and API key for an agent without dashboard sign-in.",
      "returns": "API key, scopes, signup credits, sign-up URL, and organization_id.",
      "docs_url": "https://docs.orbitsearch.com/llms-full.txt"
@@ -21270,6 +21515,7 @@
     {
      "method": "GET",
      "path": "/v5/person/enrich",
+     "base_url": "https://api.peopledatalabs.com",
      "summary": "Person Enrichment endpoint; call with parameters such as company and email to enrich a person profile.",
      "returns": "A JSON API response containing the enriched person record.",
      "docs_url": "https://docs.peopledatalabs.com/docs/authentication"
@@ -21277,6 +21523,7 @@
     {
      "method": "GET",
      "path": "/v5/person/subjectrequest",
+     "base_url": "https://api.peopledatalabs.com",
      "summary": "Subject Request API endpoint that lets customers fetch a list of opted-out consumer IDs.",
      "returns": "A stream of lines listing opted out IDs (fetched with stream=True).",
      "docs_url": "https://docs.peopledatalabs.com/docs/subject-request-api"
@@ -21464,6 +21711,7 @@
     {
      "method": "POST",
      "path": "/v1/person",
+     "base_url": "https://api.ploid.com",
      "summary": "Research one identified person and get a reviewed report with professional history, source links, and field-level provenance; may return 202 with a run to poll.",
      "returns": "Reviewed summary, up to 25 deduplicated source_links, identity, professional/presence/signals sections, and provenance per field, plus usage metadata.",
      "docs_url": "https://ploid.com/documentation/api/person"
@@ -21471,6 +21719,7 @@
     {
      "method": "POST",
      "path": "/v1/search",
+     "base_url": "https://api.ploid.com",
      "summary": "Synchronous people search from a semantic query, structured hard filters, and optional plain-English criteria; returns up to 150 ranked matches inline.",
      "returns": "List of matching people with filter_match entries per filter, optional contents fields, and meta.next_offset while more matches remain.",
      "docs_url": "https://ploid.com/documentation/api/search"
@@ -21478,6 +21727,7 @@
     {
      "method": "POST",
      "path": "/v1/sets",
+     "base_url": "https://api.ploid.com",
      "summary": "Create a background People Set that compiles a query into a search plan and admits only people who pass every verified criterion (preview).",
      "returns": "201 with the Set id, the search, a pricing estimate, and events_url and items_url for following progress.",
      "docs_url": "https://ploid.com/documentation/api/sets"
@@ -21485,6 +21735,7 @@
     {
      "method": "POST",
      "path": "/v1/github/search",
+     "base_url": "https://api.ploid.com",
      "summary": "Search Ploid's index of GitHub accounts by company, repository, commits, activity, language, and profile flags, optionally attaching live profiles (beta).",
      "returns": "Paginated results with login, repos, repo_count, activity stats, optional live profile, returned/offset/limit/next_offset and usage metadata.",
      "docs_url": "https://ploid.com/documentation/api/github"
@@ -21725,8 +21976,49 @@
     "free_usage_source_url": "https://predictleads.com/pricing",
     "cost_label": "FREE"
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/companies/{id_or_domain}",
+     "base_url": "https://predictleads.com/api/v3",
+     "summary": "Returns a single company record looked up by PredictLeads ID or domain.",
+     "returns": "JSON Company resource.",
+     "docs_url": "https://docs.predictleads.com/api_endpoints/introduction/authentication"
+    },
+    {
+     "method": "GET",
+     "path": "/discover/companies",
+     "base_url": "https://predictleads.com/api/v3",
+     "summary": "Discovers companies matching the supplied filters, for lead-generation style browsing.",
+     "returns": "JSON list of matching Company records.",
+     "docs_url": "https://docs.predictleads.com/api_endpoints/introduction/authentication"
+    },
+    {
+     "method": "GET",
+     "path": "/companies/{company_id_or_domain}/financing_events",
+     "base_url": "https://predictleads.com/api/v3",
+     "summary": "Returns financing/funding events detected for a given company.",
+     "returns": "JSON list of FinancingEvent records.",
+     "docs_url": "https://docs.predictleads.com/api_endpoints/introduction/authentication"
+    },
+    {
+     "method": "GET",
+     "path": "/api_access",
+     "base_url": "https://predictleads.com/api/v3",
+     "summary": "Returns the API access the current request is authenticated with.",
+     "returns": "JSON with the monthly credits of the caller's meter and subscription.",
+     "docs_url": "https://docs.predictleads.com/api_endpoints/introduction/authentication"
+    },
+    {
+     "method": "GET",
+     "path": "/api_access_logs",
+     "base_url": "https://predictleads.com/api/v3",
+     "summary": "Returns a paginated list of API access log entries for the current subscription.",
+     "returns": "JSON list of ApiAccessLog entries.",
+     "docs_url": "https://docs.predictleads.com/api_endpoints/introduction/authentication"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "green",
    "cost_label": "FREE",
    "alternatives": null,
@@ -22154,6 +22446,7 @@
     {
      "method": "POST",
      "path": "/enrich-person",
+     "base_url": "https://api.prospeo.io",
      "summary": "Enrich a person from supplied data such as name and company website, optionally requesting a verified email or mobile.",
      "returns": "JSON with an error flag and person/company objects, including job history, email, mobile and location details.",
      "docs_url": "https://prospeo.io/api-docs/authentication"
@@ -22387,6 +22680,7 @@
     {
      "method": "POST",
      "path": "/v0/endpoints",
+     "base_url": "https://api.quicknode.com",
      "summary": "Admin API call that creates an RPC endpoint on any chain using the QN_* key returned by the agent subscription call.",
      "returns": "An RPC endpoint (creation result) on any supported chain.",
      "docs_url": "https://www.quicknode.com/llms.txt"
@@ -22592,6 +22886,7 @@
     {
      "method": "POST",
      "path": "/api/v1/calendar/user/disconnect/",
+     "base_url": "https://us-east-1.recall.ai",
      "summary": "Disconnects the calendar for a specific platform (google or microsoft); takes a required 'platform' body param.",
      "returns": "200 response on success; the response body schema is not shown on the page.",
      "docs_url": "https://docs.recall.ai/reference/calendar_user_disconnect_create"
@@ -22599,6 +22894,7 @@
     {
      "method": "GET",
      "path": "/api/v1/realtime_endpoint/{id}/",
+     "base_url": "https://us-east-1.recall.ai",
      "summary": "Retrieves a single realtime endpoint identified by a UUID path parameter.",
      "returns": "200 response; the response body schema is not shown on the page.",
      "docs_url": "https://docs.recall.ai/reference/realtime_endpoint_retrieve"
@@ -22606,6 +22902,7 @@
     {
      "method": "PATCH",
      "path": "/api/v1/transcript/{id}/",
+     "base_url": "https://us-east-1.recall.ai",
      "summary": "Updates a transcript artifact identified by UUID; accepts a metadata object in the body.",
      "returns": "200 response; the response body schema is not shown on the page.",
      "docs_url": "https://docs.recall.ai/reference/transcript_partial_update"
@@ -22613,6 +22910,7 @@
     {
      "method": "PUT",
      "path": "/api/v2/google-login-groups/{id}/",
+     "base_url": "https://us-east-1.recall.ai",
      "summary": "Updates an existing Google Login Group; requires name and login_mode (always or only_if_required).",
      "returns": "200 response; the response body schema is not shown on the page.",
      "docs_url": "https://docs.recall.ai/reference/google_login_groups_update"
@@ -22804,6 +23102,7 @@
     {
      "method": "GET",
      "path": "/properties",
+     "base_url": "https://api.rentcast.io/v1",
      "summary": "Search property records by address, city, state, zip code, or a circular lat/long radius, with filters like property type, beds, baths, size and sale date; paginated.",
      "returns": "List of property records with structural attributes, features, tax assessments, sale history and owner details.",
      "docs_url": "https://developers.rentcast.io/reference/property-records"
@@ -22811,6 +23110,7 @@
     {
      "method": "GET",
      "path": "/properties/random",
+     "base_url": "https://api.rentcast.io/v1",
      "summary": "Returns a random sample of property records, up to a specified limit, useful for testing or sampling.",
      "returns": "List of randomly selected property records including attributes, tax assessments, sale history and owner details.",
      "docs_url": "https://developers.rentcast.io/reference/property-records-random"
@@ -22818,6 +23118,7 @@
     {
      "method": "GET",
      "path": "/avm/rent/long-term",
+     "base_url": "https://api.rentcast.io/v1",
      "summary": "Returns a long-term rent estimate for a property by address or latitude/longitude, with tunable comp settings such as maxRadius, daysOld and compCount.",
      "returns": "Rent estimate, subject property attributes, and comparable rental listings sorted by correlation.",
      "docs_url": "https://developers.rentcast.io/reference/rent-estimate-long-term"
@@ -22825,6 +23126,7 @@
     {
      "method": "GET",
      "path": "/markets",
+     "base_url": "https://api.rentcast.io/v1",
      "summary": "Returns aggregate sale and/or rental market statistics and historical trends for a single US zip code, with dataType and historyRange options.",
      "returns": "Aggregate market data in saleData and rentalData fields, plus historical record entries.",
      "docs_url": "https://developers.rentcast.io/reference/market-statistics"
@@ -22832,6 +23134,7 @@
     {
      "method": "GET",
      "path": "/listings/rental/long-term/{id}",
+     "base_url": "https://api.rentcast.io/v1",
      "summary": "Returns a single long-term rental listing matching an internal property/listing id obtained from /properties, /avm or /listings endpoints.",
      "returns": "Listing record with listed rent, listing date, status, listing contacts and property attributes.",
      "docs_url": "https://developers.rentcast.io/reference/rental-listing-long-term-by-id"
@@ -23308,6 +23611,7 @@
     {
      "method": "GET",
      "path": "/v1/spotify/podcast/episodes",
+     "base_url": "https://api.scrapecreators.com",
      "summary": "Get Spotify podcast episodes.",
      "returns": "Returns podcast metadata and a list of episodes with audio, cover art, and description.",
      "docs_url": "https://docs.scrapecreators.com/v1/spotify/podcast/episodes"
@@ -23315,6 +23619,7 @@
     {
      "method": "GET",
      "path": "/v1/instagram/post/comment/replies",
+     "base_url": "https://api.scrapecreators.com",
      "summary": "Get replies to an Instagram comment.",
      "returns": "Returns a list of replies to a specific Instagram comment, including user details.",
      "docs_url": "https://docs.scrapecreators.com/v1/instagram/post/comment/replies"
@@ -23322,6 +23627,7 @@
     {
      "method": "GET",
      "path": "/v1/threads/user/posts",
+     "base_url": "https://api.scrapecreators.com",
      "summary": "Get a user's public Threads posts, limited to roughly the latest 20–30 posts.",
      "returns": "Returns a user's public Threads posts.",
      "docs_url": "https://docs.scrapecreators.com/v1/threads/user/posts"
@@ -23621,6 +23927,7 @@
     {
      "method": "POST",
      "path": "/screenshot",
+     "base_url": "https://api.search1api.com",
      "summary": "Renders a public webpage in a managed browser as a PNG, JPEG, or WebP image with viewport, readiness, and capture-area controls.",
      "returns": "Image binary data (image/png shown in the response body), not JSON; costs 2 credits on success.",
      "docs_url": "https://s1.dev/docs/basic/screenshot"
@@ -23662,7 +23969,8 @@
    "auth": {
     "type": "api_key",
     "header": "Authorization",
-    "format": "{key}"
+    "format": "<API_KEY>",
+    "docs_url": "https://sec-api.io/docs/strategic-transactions-data-api"
    },
    "signup": {
     "methods": [
@@ -23879,8 +24187,33 @@
     "min_prepay_usd": null,
     "gate_source_url": null
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/strategic-transactions",
+     "base_url": "https://api.sec-api.io",
+     "summary": "Search M&A and strategic transaction data extracted from merger and SPAC proxy statements (DEFM14A / DEF 14A) using a JSON search payload.",
+     "returns": "Matching transaction records in JSON format, covering deal parties, price per share, premium, advisors, termination fees, vote standard and SPAC terms.",
+     "docs_url": "https://sec-api.io/docs/strategic-transactions-data-api"
+    },
+    {
+     "method": "POST",
+     "path": "/esg-oversight",
+     "base_url": "https://api.sec-api.io",
+     "summary": "Searches ESG and risk-oversight data extracted from proxy statements.",
+     "returns": "JSON matching ESG/risk-oversight records.",
+     "docs_url": "https://sec-api.io/docs/esg-oversight-data-api"
+    },
+    {
+     "method": "POST",
+     "path": "/sec-administrative-proceedings",
+     "base_url": "https://api.sec-api.io",
+     "summary": "Searches SEC administrative proceedings data.",
+     "returns": "JSON matching administrative-proceeding records.",
+     "docs_url": "https://sec-api.io/docs/sec-administrative-proceedings-database-api"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -24494,6 +24827,7 @@
     {
      "method": "GET",
      "path": "/analytics/ta/api/v3/summary",
+     "base_url": "https://api.semrush.com",
      "summary": "Traffic Summary: estimated traffic metrics (visits, users, pages per visit, bounce rate, rank) for up to 200 domains, subdomains or subfolders.",
      "returns": "CSV with requested columns; defaults are target, rank, visits, desktop_visits, mobile_visits, users, desktop_users, mobile_users.",
      "docs_url": "https://developer.semrush.com/api/v3/trends/api-reference#traffic-destinations"
@@ -24501,6 +24835,7 @@
     {
      "method": "GET",
      "path": "/analytics/ta/api/v3/summary_by_day",
+     "base_url": "https://api.semrush.com",
      "summary": "Daily Traffic: day-by-day breakdown of traffic to a selected domain, subdomain or subfolder.",
      "returns": "Daily traffic data for the requested target (day-by-day breakdown of traffic).",
      "docs_url": "https://developer.semrush.com/api/v3/trends/api-reference#traffic-destinations"
@@ -24522,6 +24857,7 @@
     {
      "method": "GET",
      "path": "/reports/v1/projects/{campaignID}/tracking/",
+     "base_url": "https://api.semrush.com",
      "summary": "Base URL for Position Tracking report requests (organic/adwords overview, positions, competitors, visibility index, landing pages).",
      "returns": "Report data about rankings, visibility and competitor performance for the campaign (v3, deprecated).",
      "docs_url": "https://developer.semrush.com/api/v3/projects/position-tracking#organic-landing-pages-report"
@@ -25049,7 +25385,7 @@
     "cost_label": "FREE"
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "green",
    "cost_label": "FREE",
    "alternatives": null,
@@ -25865,6 +26201,7 @@
     {
      "method": "POST",
      "path": "/v1/video-to-sfx",
+     "base_url": "https://api.sonilo.com",
      "summary": "Generate sound effects synchronized to a video, accepting a video file or video_url with optional prompt or segments.",
      "returns": "202 Accepted JSON with task_id and status processing; poll GET /v1/tasks/:task_id for the audio result.",
      "docs_url": "https://platform.sonilo.com/docs/api/video-to-sfx"
@@ -25879,6 +26216,7 @@
     {
      "method": "GET",
      "path": "/v1/account/usage",
+     "base_url": "https://api.sonilo.com",
      "summary": "Retrieve credit usage for the account, with a summary plus daily breakdown over a lookback window.",
      "returns": "JSON with summary totals (requests, duration, cost, period) and a per-day daily breakdown.",
      "docs_url": "https://platform.sonilo.com/docs/api/get-usage"
@@ -26089,8 +26427,17 @@
     "min_prepay_usd": null,
     "gate_source_url": null
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/ISteamNews/GetNewsForApp/v2/",
+     "base_url": "https://api.steampowered.com",
+     "summary": "Retrieves the most recent news entries for a given Steam app, with an optional count limiting how many entries come back.",
+     "returns": "Response in the requested format (e.g. JSON) containing the app's recent news entries.",
+     "docs_url": "https://partner.steamgames.com/doc/webapi_overview"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -26547,6 +26894,7 @@
     {
      "method": "POST",
      "path": "/v1/do",
+     "base_url": "https://api.strale.io",
      "summary": "Runs one tool by capability_slug (or a free-text task) with an inputs object and a max_price_cents ceiling; the single endpoint behind every tool.",
      "returns": "HTTP 200 with a result block (transaction_id, status, price_cents, latency_ms, wallet_balance_cents, output, provenance) plus meta.audit; slow tools return 202 with a poll_url.",
      "docs_url": "https://strale.dev/docs"
@@ -26554,6 +26902,7 @@
     {
      "method": "GET",
      "path": "/v1/transactions/{transaction_id}",
+     "base_url": "https://api.strale.io",
      "summary": "Fetches a past call by its transaction ID; used to poll background calls that returned 202 until they complete or fail.",
      "returns": "The call record with status, input and output, price, latency, provenance and the audit record.",
      "docs_url": "https://strale.dev/docs"
@@ -26561,6 +26910,7 @@
     {
      "method": "GET",
      "path": "/v1/capabilities",
+     "base_url": "https://api.strale.io",
      "summary": "Lists the whole tool catalogue, including each tool's inputs, outputs and price.",
      "returns": "Every tool with its inputs, outputs and price.",
      "docs_url": "https://strale.dev/docs"
@@ -26568,6 +26918,7 @@
     {
      "method": "GET",
      "path": "/v1/wallet/balance",
+     "base_url": "https://api.strale.io",
      "summary": "Reads the prepaid wallet balance for the authenticated account.",
      "returns": "Your balance in euro cents.",
      "docs_url": "https://strale.dev/docs"
@@ -26575,6 +26926,7 @@
     {
      "method": "POST",
      "path": "/v1/solutions/{slug}/execute",
+     "base_url": "https://api.strale.io",
      "summary": "Runs a bundled check (several tools as one call at one price); body takes inputs and an optional max_price_cents, and a key is required.",
      "returns": "result.status (completed, partial or failed), result.steps keyed by tool, result.errors and result.gated; charged in full unless every step failed.",
      "docs_url": "https://strale.dev/docs/api"
@@ -26763,6 +27115,7 @@
     {
      "method": "POST",
      "path": "/v9/organizations",
+     "base_url": "https://api.sumble.com",
      "summary": "Resolve a list of companies or search by technology, job function, industry and firmographic filters, composing which attributes and metrics return.",
      "returns": "organizations rows with requested attributes (id, name, slug, url, employee_count, industry, jobs_count), plus credits_used, credits_remaining, total, source_data_url.",
      "docs_url": "https://docs.sumble.com/llms-full.txt"
@@ -26770,6 +27123,7 @@
     {
      "method": "POST",
      "path": "/v9/teams",
+     "base_url": "https://api.sumble.com",
      "summary": "Unified teams endpoint: resolve up to 1,000 team IDs (list mode) or search teams by organization_ids plus optional query and since, composing returned attributes.",
      "returns": "teams array with team_id, name, sumble_url, selectable attributes (organization, breadcrumbs, jobs_count, score, etc.), related_people and job_posts; matched_count, total.",
      "docs_url": "https://docs.sumble.com/api/core-data/teams"
@@ -26777,6 +27131,7 @@
     {
      "method": "POST",
      "path": "/v9/jobs/title-lookup",
+     "base_url": "https://api.sumble.com",
      "summary": "Resolve a list of job titles (1-1000) to canonical Sumble job function and job level identifiers, one result per input in order.",
      "returns": "results array pairing each input title with job_function and job_level (incl. level_rank), plus matched_count, credits_used, credits_remaining, optional file.",
      "docs_url": "https://docs.sumble.com/api/lookups/job-title-lookup"
@@ -27768,6 +28123,7 @@
     {
      "method": "GET",
      "path": "/v2/companies/:domain",
+     "base_url": "https://api.thecompaniesapi.com",
      "summary": "Enrich a company by sending its domain name; returns a full company profile with 80+ data points. Costs 1 credit per request.",
      "returns": "A \"company\" object: the company profile from the database (empty object, no credits charged, if not found).",
      "docs_url": "https://www.thecompaniesapi.com/api/enrich-company-from-domain"
@@ -27775,6 +28131,7 @@
     {
      "method": "GET",
      "path": "/v2/companies/:domain/email-patterns",
+     "base_url": "https://api.thecompaniesapi.com",
      "summary": "Send a domain and retrieve all the email patterns the company uses, with the usage percentage for each pattern.",
      "returns": "A \"patterns\" array: the email patterns used.",
      "docs_url": "https://www.thecompaniesapi.com/api/fetch-company-email-patterns"
@@ -27782,6 +28139,7 @@
     {
      "method": "GET",
      "path": "/v2/companies/similar",
+     "base_url": "https://api.thecompaniesapi.com",
      "summary": "Send one or more domains and get a list of similar companies (competitors, your customers, etc.). Costs 1 credit per company.",
      "returns": "A \"companies\" array of similar companies for the given domains, plus a \"meta\" object with meta information.",
      "docs_url": "https://www.thecompaniesapi.com/api/search-similar-companies"
@@ -27789,6 +28147,7 @@
     {
      "method": "POST",
      "path": "/v2/lists",
+     "base_url": "https://api.thecompaniesapi.com",
      "summary": "Create a list of companies to organize and group them; requires a name and a list type (companies).",
      "returns": "The created list object with fields such as analytics, createdAt, dynamic, id, imported, integrations, name, query.",
      "docs_url": "https://www.thecompaniesapi.com/api/create-list"
@@ -27796,6 +28155,7 @@
     {
      "method": "PATCH",
      "path": "/v2/lists/:listId/companies/toggle",
+     "base_url": "https://api.thecompaniesapi.com",
      "summary": "Add (attach) or remove (detach) up to 1,000 companies in a list using their domains or company IDs.",
      "returns": "The updated list object, including analytics such as companiesCount.",
      "docs_url": "https://www.thecompaniesapi.com/api/toggle-companies-in-list"
@@ -28100,6 +28460,7 @@
     {
      "method": "POST",
      "path": "/v1/jobs/search",
+     "base_url": "https://api.theirstack.com",
      "summary": "Search job postings across thousands of websites, filtered by job titles, companies, locations, company attributes and dates.",
      "returns": "Jobs matching the filters; 1 API credit is consumed for each job returned in the response.",
      "docs_url": "https://theirstack.com/en/docs/api-reference/jobs/search_jobs_v1"
@@ -28107,6 +28468,7 @@
     {
      "method": "POST",
      "path": "/v0/jobs/search",
+     "base_url": "https://api.theirstack.com",
      "summary": "Job search endpoint called on-demand from a Make HTTP module with search filters sent as JSON.",
      "returns": "Job postings matching the search filters; each record returned costs 1 API credit, duplicates included.",
      "docs_url": "https://theirstack.com/en/docs/integrations/make"
@@ -28154,9 +28516,10 @@
    "page": "https://skeletonkey.run/apis/tikhub/",
    "base_url": "https://api.tikhub.io",
    "auth": {
-    "type": "api_key",
+    "type": "bearer",
     "header": "Authorization",
-    "format": "Bearer {key}"
+    "format": "Bearer <API_KEY>",
+    "docs_url": "https://docs.tikhub.io/"
    },
    "signup": {
     "methods": [
@@ -28394,8 +28757,49 @@
     "free_usage_source_url": "https://tikhub.io/pricing",
     "cost_label": "FREE"
    },
-   "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/v1/tiktok/web/fetch_user_profile",
+     "base_url": "https://api.tikhub.io",
+     "summary": "Fetch a TikTok user profile from the web platform by username (unique_id).",
+     "returns": "TikTok user profile data as a JSON response.",
+     "docs_url": "https://tikhub.io/api-reference"
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/tiktok/app/v3/fetch_one_video",
+     "base_url": "https://api.tikhub.io",
+     "summary": "Fetch a single TikTok video's details via the App V3 API using an aweme_id.",
+     "returns": "Structured JSON with video description and statistics such as play and digg counts.",
+     "docs_url": "https://tikhub.io/api-reference"
+    },
+    {
+     "method": "POST",
+     "path": "/api/v1/tiktok/creator/get_account_insights_overview",
+     "base_url": "https://api.tikhub.io",
+     "summary": "Retrieve creator account insights/overview; requires an account cookie in the JSON body.",
+     "returns": "Creator account insights and overview data in JSON.",
+     "docs_url": "https://tikhub.io/api-reference"
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/instagram/v2/fetch_user_info",
+     "base_url": "https://api.tikhub.io",
+     "summary": "Fetch an Instagram user's info by username and user_id.",
+     "returns": "JSON with follower_count, media_count and biography fields.",
+     "docs_url": "https://tikhub.io/"
+    },
+    {
+     "method": "GET",
+     "path": "/api/v1/twitter/web/fetch_search_timeline",
+     "base_url": "https://api.tikhub.io",
+     "summary": "Search X/Twitter timeline entries by keyword and search_type.",
+     "returns": "JSON with matching entries returned under data.entries.",
+     "docs_url": "https://tikhub.io/"
+    }
+   ],
+   "endpoints_note": null,
    "cost_badge": "green",
    "cost_label": "FREE",
    "alternatives": null,
@@ -28656,7 +29060,7 @@
     "gate_source_url": null
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,
@@ -28864,11 +29268,11 @@
     {
      "method": "GET",
      "path": "/",
+     "base_url": "https://api.search.tinyfish.ai",
      "summary": "Searches the web and returns ranked, structured results (title, snippet, URL), with optional location, language, domain, date-range, and page-type filters.",
      "returns": "JSON with query, results[] (position, site_name, title, snippet, url), total_results, and page.",
      "docs_url": "https://docs.tinyfish.ai/tinysearch/reference",
      "product": "Search",
-     "base_url": "https://api.search.tinyfish.ai",
      "price_usd": 0.0,
      "price_unit": "per request",
      "rate_limit": "30 req/min default, 500 req/hour; 12,000 free requests/day (resets 00:00 UTC); HTTP 429 once exceeded."
@@ -28876,11 +29280,11 @@
     {
      "method": "POST",
      "path": "/",
+     "base_url": "https://api.fetch.tinyfish.ai",
      "summary": "Fetches up to 10 URLs per request and returns clean content as Markdown, HTML, or structured JSON, rendering JavaScript-heavy pages when needed.",
      "returns": "JSON with results[] (url, final_url, title, text, links) per URL fetched, plus an errors[] entry for any URL that failed.",
      "docs_url": "https://docs.tinyfish.ai/tinyfetch/reference",
      "product": "Fetch",
-     "base_url": "https://api.fetch.tinyfish.ai",
      "price_usd": 0.0,
      "price_unit": "per url",
      "rate_limit": "150 URLs/min default; 1,000 free URLs/day (resets 00:00 UTC); HTTP 429 once exceeded."
@@ -28888,23 +29292,23 @@
     {
      "method": "POST",
      "path": "/v1/automation/run-sse",
+     "base_url": "https://agent.tinyfish.ai",
      "summary": "Run a goal-based browser automation on a URL and stream progress back over SSE until the final result arrives.",
      "returns": "Server-Sent Events stream: STARTED, STREAMING_URL, PROGRESS, and COMPLETE events with run_id, status, and result.",
      "docs_url": "https://docs.tinyfish.ai/api-reference/automation/run-browser-automation-with-sse-streaming",
      "product": "Agent",
-     "base_url": "https://agent.tinyfish.ai",
      "price_usd": 0.016,
      "price_unit": "per step",
-     "rate_limit": "2 concurrent runs by default, raised by contract; SDK auto-retries 429/5xx with backoff."
+     "rate_limit": "2 concurrent runs by default, raised by contract."
     },
     {
      "method": "POST",
      "path": "/",
+     "base_url": "https://api.browser.tinyfish.ai",
      "summary": "Creates a remote TinyBrowser session, optionally with target url, timeout_seconds, and proxy_config.",
      "returns": "201 Created with session_id, cdp_url (WebSocket CDP endpoint), and base_url.",
      "docs_url": "https://docs.tinyfish.ai/tinybrowser/reference",
      "product": "Browser",
-     "base_url": "https://api.browser.tinyfish.ai",
      "price_usd": 0.002,
      "price_unit": "per minute",
      "rate_limit": "5 concurrent sessions by default, raised by contract."
@@ -28912,51 +29316,51 @@
     {
      "method": "DELETE",
      "path": "/{session_id}",
+     "base_url": "https://api.browser.tinyfish.ai",
      "summary": "Terminate a TinyBrowser session immediately by its session_id; idempotent if the session already ended.",
      "returns": "204 No Content with an empty body on success.",
      "docs_url": "https://docs.tinyfish.ai/tinybrowser/reference",
-     "product": "Browser",
-     "base_url": "https://api.browser.tinyfish.ai"
+     "product": "Browser"
     },
     {
      "method": "POST",
      "path": "/v1/monitors",
+     "base_url": "https://agent.tinyfish.ai",
      "summary": "Creates a scheduled Page or Topic Monitor that re-checks on a cron schedule, diffs against the baseline, and alerts by webhook when something relevant changes.",
      "returns": "201 Created with the new Monitor under monitor and its first baseline run under run.",
      "docs_url": "https://docs.tinyfish.ai/tinymonitor/api-reference",
      "product": "Monitor",
-     "base_url": "https://agent.tinyfish.ai",
      "price_usd": 0.005,
      "price_unit": "per check"
     },
     {
      "method": "POST",
      "path": "/v1/wallet/top-up",
+     "base_url": "https://agent.tinyfish.ai",
      "summary": "Asks TinyFish to top up the account wallet with an amount from $10.00 to $500.00; returns a 402 payment challenge, then retry with the payment credential.",
      "returns": "402 payment challenge in WWW-Authenticate first; after payment, 200 settled with amount, payment_reference, available_balance (or 202).",
      "docs_url": "https://docs.tinyfish.ai/api-reference/wallet/top-up-wallet-agent-paid",
      "product": "Account",
-     "base_url": "https://agent.tinyfish.ai",
      "kind": "account"
     },
     {
      "method": "GET",
      "path": "/v1/wallet",
+     "base_url": "https://agent.tinyfish.ai",
      "summary": "Reads the caller's wallet: current balance, auto-reload configuration, per-product contract rates, and any in-flight top-up.",
      "returns": "JSON with available_balance, currency, as_of, auto_reload status, and any in-flight top-up.",
      "docs_url": "https://docs.tinyfish.ai/api-reference/wallet/get-wallet",
      "product": "Account",
-     "base_url": "https://agent.tinyfish.ai",
      "kind": "account"
     },
     {
      "method": "GET",
      "path": "/usage",
+     "base_url": "https://api.fetch.tinyfish.ai",
      "summary": "Lists a paginated history of the caller's fetch operations (URL, format, status, metadata), filterable by date range and status.",
      "returns": "Paginated items[] of fetch records (url, status, format, latency_ms) with total, limit, page, and has_more.",
      "docs_url": "https://docs.tinyfish.ai/api-reference/list-fetch-usage",
      "product": "Account",
-     "base_url": "https://api.fetch.tinyfish.ai",
      "kind": "account"
     }
    ],
@@ -29149,6 +29553,7 @@
     {
      "method": "POST",
      "path": "/video/",
+     "base_url": "https://api.topazlabs.com",
      "summary": "Create a video enhancement request specifying source video details, output parameters, and the filters/models to apply.",
      "returns": "A request object containing a requestId used for the subsequent accept, upload, complete, and status calls.",
      "docs_url": "https://developer.topazlabs.com/getting-started/video-quickstart"
@@ -29774,7 +30179,7 @@
     "cost_label": "FREE"
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "green",
    "cost_label": "FREE",
    "alternatives": null,
@@ -30341,6 +30746,7 @@
     {
      "method": "POST",
      "path": "/v1/search",
+     "base_url": "https://api.valyu.ai",
      "summary": "Search web and specialist datasets; returns ranked results with source URLs and extracted content.",
      "returns": "Ranked results with title, url, content, source, publication_date and metadata; latency in seconds.",
      "docs_url": "https://docs.valyu.ai/llms-full.txt"
@@ -30348,6 +30754,7 @@
     {
      "method": "POST",
      "path": "/v1/contents",
+     "base_url": "https://api.valyu.ai",
      "summary": "Extract clean content from URLs you already have, with optional summary or JSON extraction.",
      "returns": "Clean markdown per URL, optional summary or JSON extraction; latency in seconds.",
      "docs_url": "https://docs.valyu.ai/llms-full.txt"
@@ -30355,6 +30762,7 @@
     {
      "method": "POST",
      "path": "/v1/deepresearch/tasks",
+     "base_url": "https://api.valyu.ai",
      "summary": "Create an asynchronous research task from a brief, with modes from instant to max.",
      "returns": "Task ID for polling; final output can include a cited markdown report, sources, deliverable files and cost.",
      "docs_url": "https://docs.valyu.ai/llms-full.txt"
@@ -30362,6 +30770,7 @@
     {
      "method": "GET",
      "path": "/v1/deepresearch/tasks/{id}/status",
+     "base_url": "https://api.valyu.ai",
      "summary": "Poll a DeepResearch task until it completes or fails and collect its results.",
      "returns": "Task status, and when complete, cited markdown report, sources, deliverables files and cost.",
      "docs_url": "https://docs.valyu.ai/llms-full.txt"
@@ -30369,6 +30778,7 @@
     {
      "method": "GET",
      "path": "/v1/datasources",
+     "base_url": "https://api.valyu.ai",
      "summary": "Discover available datasets and their source IDs for search scoping.",
      "returns": "Catalogue of data sources with source IDs; latency in seconds.",
      "docs_url": "https://docs.valyu.ai/llms-full.txt"
@@ -30664,6 +31074,7 @@
     {
      "method": "GET",
      "path": "/us/statutes/coverage",
+     "base_url": "https://api.vaquill.ai/api/v1",
      "summary": "Returns coverage totals and currency information for US statutes and related corpora.",
      "returns": "Coverage counts and what each corpus is current through.",
      "docs_url": "https://www.vaquill.ai/docs"
@@ -30671,6 +31082,7 @@
     {
      "method": "GET",
      "path": "/us/statutes/section/{actId}/changes",
+     "base_url": "https://api.vaquill.ai/api/v1",
      "summary": "Lists observed additions, amendments and removals for one statute section.",
      "returns": "Change events with kind, detected time, citation and diff availability.",
      "docs_url": "https://www.vaquill.ai/docs/api-guide/concepts/section-intelligence"
@@ -30678,6 +31090,7 @@
     {
      "method": "GET",
      "path": "/us/statutes/section/{actId}/cited-by",
+     "base_url": "https://api.vaquill.ai/api/v1",
      "summary": "Returns sections whose text cross-references the section identified by actId.",
      "returns": "Citing sections in statutory order with paging metadata.",
      "docs_url": "https://www.vaquill.ai/docs/api-guide/concepts/section-intelligence"
@@ -30685,6 +31098,7 @@
     {
      "method": "POST",
      "path": "/us/session-laws/search",
+     "base_url": "https://api.vaquill.ai/api/v1",
      "summary": "Searches state session laws by question, title, quoted phrase, citation, code section or bill number.",
      "returns": "Best-matching laws with matched passages, snippets, count and paging.",
      "docs_url": "https://www.vaquill.ai/docs/api-guide/session-laws"
@@ -30692,6 +31106,7 @@
     {
      "method": "GET",
      "path": "/us/session-laws/{sessionLawId}",
+     "base_url": "https://api.vaquill.ai/api/v1",
      "summary": "Returns one state session law with identity, dates, outcome, sources and affected code sections.",
      "returns": "The law record, including dates, enactment outcome and source links.",
      "docs_url": "https://www.vaquill.ai/docs/api-guide/session-laws"
@@ -31271,6 +31686,7 @@
     {
      "method": "GET",
      "path": "/api/v1",
+     "base_url": "https://web3.career",
      "summary": "Returns the latest Web3 job listings as JSON, with optional filters for tag, country, remote status, result limit, and whether to include descriptions.",
      "returns": "A top-level JSON array of mixed types; job objects sit in a nested array found as the first element that is itself an array.",
      "docs_url": "https://docs.bondex.app/api-reference/openapi-documentation/web3.career-jobs-api"
@@ -32183,6 +32599,7 @@
     {
      "method": "POST",
      "path": "/2/tweets/search/stream/rules",
+     "base_url": "https://api.x.com",
      "summary": "Add (or manage) filtering rules for the filtered stream, e.g. one rule tracking a specific account.",
      "returns": "The result of the rule add/management request; rules then govern which posts the stream delivers.",
      "docs_url": "https://docs.x.com/x-api/introduction"
@@ -32190,6 +32607,7 @@
     {
      "method": "GET",
      "path": "/2/tweets/search/stream",
+     "base_url": "https://api.x.com",
      "summary": "Connect to the filtered stream to receive matching posts in near real-time as they are published.",
      "returns": "A near real-time stream of posts matching your defined filtering rules.",
      "docs_url": "https://docs.x.com/x-api/introduction"
@@ -32197,6 +32615,7 @@
     {
      "method": "GET",
      "path": "/2/tweets/search/all",
+     "base_url": "https://api.x.com",
      "summary": "Full-archive search over the complete history of public posts back to 2006, using query operators.",
      "returns": "Posts matching the query, searchable across the full public archive.",
      "docs_url": "https://docs.x.com/x-api/introduction"
@@ -32204,6 +32623,7 @@
     {
      "method": "GET",
      "path": "/2/usage/tweets",
+     "base_url": "https://api.x.com",
      "summary": "Retrieve usage data to track Post consumption against budget and generate usage reports.",
      "returns": "Daily Post consumption counts.",
      "docs_url": "https://docs.x.com/x-api/getting-started/pricing"
@@ -33956,7 +34376,7 @@
     "gate_source_url": null
    },
    "endpoints": null,
-   "endpoints_note": "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified.",
+   "endpoints_note": "Official docs were reviewed on 2026-11-29; no endpoint path could be confirmed from the public docs text.",
    "cost_badge": "gray",
    "cost_label": null,
    "alternatives": null,

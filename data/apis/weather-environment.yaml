@@ -19,6 +19,11 @@ apis:
     source_url: "https://monid.ai/tools/accuweather"
     checked_date: 2026-10-25
     official_docs_url: "https://developer.accuweather.com/documentation/overview"
+    auth:
+      type: "bearer"
+      header: "Authorization"
+      format: "Bearer <API_KEY>"
+      docs_url: "https://developer.accuweather.com/documentation/authentication"
     pricing:
       model: "subscription"
       free_tier: true
@@ -30,7 +35,24 @@ apis:
       min_monthly_usd: null
       min_prepay_usd: null
       gate_source_url: null
-    endpoints_note: "Official docs fetched 2026-11-24 but no endpoint path could be verified from page text (e.g. JS-rendered docs); left unverified."
+    endpoints:
+      - method: "GET"
+        path: "/locations/v1/cities/search"
+        base_url: "https://dataservice.accuweather.com"
+        summary: "Searches for AccuWeather location keys by free-text city name."
+        returns: "JSON array of matching location records with their location keys."
+        docs_url: "https://developer.accuweather.com/llms-full.txt"
+      - method: "GET"
+        path: "/locations/v1/search"
+        base_url: "https://dataservice.accuweather.com"
+        summary: "Searches for AccuWeather locations by free-text query."
+        returns: "JSON array of matching location records."
+        docs_url: "https://developer.accuweather.com/llms-full.txt"
+      - method: "GET"
+        path: "/forecasts/v1/minute"
+        summary: "Returns a minute-by-minute precipitation forecast (MinuteCast) for a coordinate."
+        returns: "JSON minute-cast forecast data."
+        docs_url: "https://developer.accuweather.com/llms-full.txt"
     cost_badge: "gray"
     usage_api:
       available: null
