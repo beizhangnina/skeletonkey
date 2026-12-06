@@ -533,7 +533,7 @@ describe("the real aggregator-profiles.json data", () => {
       o11: { kind: "reseller", featured: true, hidden: false },
       monid: { kind: "reseller", featured: true, hidden: false },
       "context-dev": { kind: "first-party", featured: true, hidden: false },
-      flatkey: { kind: "llm-router", featured: false, hidden: false },
+      flatkey: { kind: "llm-router", featured: false, hidden: true },
     };
     for (const [slug, want] of Object.entries(expected)) {
       const agg = bySlug.get(slug);
@@ -574,10 +574,10 @@ describe("the real aggregator-profiles.json data", () => {
     }
   });
 
-  it("flatkey stays llm-router with an explicit hidden=false exception; eden-ai is reseller, not hidden", () => {
+  it("flatkey is llm-router and hidden (ND-25: not a primary tool, taken off the directory); eden-ai is reseller, not hidden", () => {
     const flatkey = bySlug.get("flatkey");
     expect(flatkey?.kind).toBe("llm-router");
-    expect(flatkey?.hidden).toBe(false);
+    expect(flatkey?.hidden).toBe(true);
     expect(flatkey?.featured).toBe(false);
 
     const edenAi = bySlug.get("eden-ai");

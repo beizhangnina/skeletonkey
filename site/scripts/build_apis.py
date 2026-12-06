@@ -131,6 +131,12 @@ KEY_UNKNOWN = {'apify-store', 'rapidapi'}   # third-party listings: we did not c
 _agg_profiles_path = os.path.join(SITE_DATA, 'aggregator-profiles.json')
 AGG_PROFILES = (json.load(open(_agg_profiles_path)) or {}).get('aggregators') or []
 AGG_PROFILE_BY_SLUG = {p['slug']: p for p in AGG_PROFILES}
+# ND-25: slugs hidden in the profile directory (flatkey) get no
+# /apis/aggregators/<slug>/ page at all, so nothing below may link there --
+# this set is also used to null out the routes/aggregators.json-driven
+# aggregator_page/page fields for the same slugs (that system is otherwise
+# unrelated to AGG_PROFILES; it only shares slugs by coincidence).
+AGG_HIDDEN_SLUGS = {p['slug'] for p in AGG_PROFILES if p.get('hidden')}
 
 def status(r):
     if r.get('no_public_api'): return 'no-public-api'
@@ -336,7 +342,7 @@ def agg_route(rt):
             'coverage': {'endpoints_exposed': rt.get('endpoints'), 'example_endpoint': rt.get('example_endpoint'),
                          'note': clean_note(rt.get('verified_note'))},
             'verified': bool(rt.get('verified')), 'verified_at': str((a or {}).get('checked_date') or TODAY),
-            'source_url': link, 'aggregator_page': f'{SITE}/apis/aggregators/{s}/' if a else None}
+            'source_url': link, 'aggregator_page': f'{SITE}/apis/aggregators/{s}/' if a and s not in AGG_HIDDEN_SLUGS else None}
 
 VENDOR_ROUTES = json.load(open(os.path.join(RDIR, 'vendor-routes.json')))
 
@@ -482,15 +488,17 @@ def agg_public(a):
             'pricing_url': a.get('pricing_url') if url_ok(a.get('pricing_url')) else None,
             'verified': bool(a.get('verified')), 'checked_date': str(a.get('checked_date') or TODAY),
             'sources': [u for u in (a.get('source_urls') or []) if url_ok(u)],
-            'page': f'{SITE}/apis/aggregators/{a["slug"]}/', 'vendor_count': len(v), 'vendors': v,
+            'page': f'{SITE}/apis/aggregators/{a["slug"]}/' if a['slug'] not in AGG_HIDDEN_SLUGS else None,
+            'vendor_count': len(v), 'vendors': v,
             'collection_scope': a.get('collection_scope') or 'aggregator',
             'visibility': a.get('visibility') or 'listed', 'visibility_note': a.get('visibility_note')}
 
 aggs = [agg_public(a) for a in sorted(AGGS, key=lambda a: (-len(VEND.get(a['slug'], [])), a['name'].lower()))]
 # The aggregator-index listing and llms.txt leave out hidden aggregators (the
 # OpenRouter override); each one still gets its own page (see the write loop
-# below, which iterates the unfiltered `aggs`).
-VISIBLE_AGGS = [a for a in aggs if a['visibility'] != 'hidden']
+# below, which iterates the unfiltered `aggs`). Also leaves out slugs hidden
+# in AGG_PROFILES (flatkey, ND-25) since those no longer have a page to link to.
+VISIBLE_AGGS = [a for a in aggs if a['visibility'] != 'hidden' and a['slug'] not in AGG_HIDDEN_SLUGS]
 
 # ---------- html ----------
 def page(title, desc, path, body, extra_head='', body_class=''):
@@ -1077,82 +1085,16 @@ def agg_card(p):
             f'<dt>Skills</dt><dd>{skills_n} skill{"" if skills_n == 1 else "s"}</dd>'
             '</dl></li>')
 
-def agg_compact_row(p):
-    skills_n = agg_skills_count(p)
-    return (f'<li class="ap-agg-compact-row" data-kind="{E(p["kind"])}" data-skills="{1 if skills_n else 0}">'
-            f'<a href="/apis/aggregators/{E(p["slug"])}/"><span class="ap-name">{E(p["name"])} {agg_tag_badges(p)}</span>'
-            f'<span class="ap-cat">{E(AGG_KIND_LABEL.get(p["kind"], p["kind"]))}</span>'
-            f'<span class="ap-sum">{E(brief(p["one_liner"], 160))}</span></a></li>')
-
-def agg_skills_band(profiles):
-    """Up to 4 tiles for aggregators with at least one packaged skill, ranked
-    by their own skills_total (or len(skills) when no total is stated)."""
-    withskills = [p for p in profiles if p.get('skills')]
-    if not withskills: return ''
-    withskills.sort(key=agg_skills_count, reverse=True)
-    tiles = []
-    for p in withskills[:4]:
-        skills = p['skills']
-        example = next((s for s in skills if s.get('highlight')), skills[0])
-        n = agg_skills_count(p)
-        tiles.append('<div class="ap-agg-skilltile">'
-                     f'<p class="ap-agg-skilltile-vendor">{E(p["name"])}</p>'
-                     f'<p class="ap-agg-skilltile-kind">{E(AGG_KIND_LABEL.get(p["kind"], p["kind"]))}</p>'
-                     f'<p class="ap-agg-skilltile-count">{n}</p>'
-                     f'<p class="ap-agg-skilltile-example">{E(example["name"])}{" — " + E(example["blurb"]) if example.get("blurb") else ""}</p>'
-                     f'<a class="ap-agg-skilltile-link" href="/apis/aggregators/{E(p["slug"])}/#skills">See skills ↗</a>'
-                     '</div>')
-    return (f'<section class="ap-agg-skillsband"><div class="ap-agg-skillsband-inner">'
-            f'<p class="ap-agg-sectionlabel">Skills &amp; packaged workflows</p>'
-            f'<div class="ap-agg-skilltiles">{"".join(tiles)}</div></div></section>')
-
-AGG_COMPARE_ROWS = [
-    ('Kind', lambda p: AGG_KIND_LABEL.get(p['kind'], p['kind'])),
-    ('Billing', lambda p: AGG_BILLING_LABEL.get(p['billing']['model'], p['billing']['model'])),
-    ('Access', lambda p: agg_access_list(p['access']) or 'unknown'),
-    ('Skills', lambda p: str(agg_skills_count(p))),
-    ('Scale', lambda p: agg_size_text(p.get('size_claim')) or 'not stated'),
-    ('Auth', lambda p: brief(p['auth'], 40)),
-]
-
-def agg_compare_table(profiles):
-    thead = '<tr><th scope="col">Gateway</th>' + ''.join(f'<th scope="col">{E(label)}</th>' for label, _ in AGG_COMPARE_ROWS) + '</tr>'
-    # data-label on every <td>: below 640px this table collapses into
-    # stacked blocks (the sitewide .ap-table mobile pattern, see apis.css's
-    # `@media (max-width: 639px)` rules -- same one `.ap-routes` already
-    # relies on), and td::before reads the label from this attribute.
-    rows = ''.join(
-        f'<tr><th scope="row"><a href="/apis/aggregators/{E(p["slug"])}/">{E(p["name"])}</a></th>'
-        + ''.join(f'<td data-label="{E(label)}">{E(fn(p))}</td>' for label, fn in AGG_COMPARE_ROWS) + '</tr>'
-        for p in profiles)
-    return (f'<div class="ap-scroll ap-agg-comparewrap"><table class="ap-table ap-agg-compare">'
-            f'<thead>{thead}</thead><tbody>{rows}</tbody></table></div>')
-
-def agg_chip_filters(profiles):
-    kinds = sorted({p['kind'] for p in profiles})
-    chips = ''.join(f'<button type="button" class="ap-agg-chip" data-filter="kind:{E(k)}">{E(AGG_KIND_LABEL.get(k, k))}</button>' for k in kinds)
-    if any(p.get('skills') for p in profiles):
-        chips += '<button type="button" class="ap-agg-chip" data-filter="skills">Has skills</button>'
-    return (f'<div class="ap-agg-chiprow" id="ap-agg-chips" role="group" aria-label="Filter aggregators">'
-            f'<button type="button" class="ap-agg-chip active" data-filter="all">All</button>{chips}</div>')
-
-AGG_CHIP_SCRIPT = ('<script>(function(){var row=document.getElementById("ap-agg-chips");if(!row)return;'
-                    'var items=[].slice.call(document.querySelectorAll("[data-kind]"));'
-                    'row.addEventListener("click",function(e){var b=e.target.closest(".ap-agg-chip");if(!b)return;'
-                    '[].slice.call(row.querySelectorAll(".ap-agg-chip")).forEach(function(x){x.classList.remove("active")});'
-                    'b.classList.add("active");var f=b.getAttribute("data-filter");'
-                    'items.forEach(function(it){var show=f==="all"||(f==="skills"?it.dataset.skills==="1":it.dataset.kind===f.slice(5));'
-                    'it.hidden=!show});});})();</script>')
-
 def agg_index_body(profiles):
+    # ND-25: the overview page is cards only -- no chip filters, skills band,
+    # compare table, "More gateways" list or hidden-LLM-router <details>.
+    # featured keeps its profiles.json order; rest follows, in that same
+    # file order (not alphabetical) so the array order stays the single
+    # source of truth for display order everywhere on this page.
     visible = [p for p in profiles if not p.get('hidden')]
-    hidden = [p for p in profiles if p.get('hidden')]
     featured = [p for p in visible if p.get('featured')]
     rest = [p for p in visible if not p.get('featured')]
-    rest.sort(key=lambda p: p['name'].lower())
-    use_compact = len(visible) >= 10
-    cards = featured if use_compact else visible
-    compact = rest if use_compact else []
+    cards = featured + rest
     b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> Aggregators</nav>',
          '<h1 class="ap-title">Aggregator gateways</h1>',
          f'<p class="ap-lede">{len(visible)} directory entries that resell or index other vendors\' tools and data behind '
@@ -1161,18 +1103,7 @@ def agg_index_body(profiles):
          '<p class="ap-note">These are directory entries, not a recommended way to connect: a gateway key stands in for '
          'many vendors at once. <a href="/#install">Register locally with SkeletonKey</a> and keep your own account and '
          'key with each vendor where you can.</p>',
-         agg_chip_filters(visible),
-         f'<ul class="ap-agg-grid">{"".join(agg_card(p) for p in cards)}</ul>',
-         agg_skills_band(visible),
-         agg_compare_table(visible)]
-    if compact:
-        b.append(f'<h2 class="ap-h2">More gateways ({len(compact)})</h2>'
-                 f'<ul class="ap-list ap-agg-compactlist">{"".join(agg_compact_row(p) for p in compact)}</ul>')
-    if hidden:
-        items = ''.join(agg_compact_row(p) for p in hidden)
-        b.append(f'<details class="ap-agg-hiddendetails"><summary>Show LLM routers ({len(hidden)})</summary>'
-                 f'<ul class="ap-list ap-agg-compactlist">{items}</ul></details>')
-    b.append(AGG_CHIP_SCRIPT)
+         f'<ul class="ap-agg-grid">{"".join(agg_card(p) for p in cards)}</ul>']
     return '\n'.join(c for c in b if c)
 
 def agg_representative_tools_section(p):
@@ -1286,20 +1217,21 @@ for x in ALL_ROWS:
 # source of truth -- not `aggs` (still used for apis.json/llms.txt only, see
 # below). AGG_VISIBLE_PROFILES excludes `hidden` rows from the index/compare
 # surfaces the same way `rows`/`VISIBLE_AGGS` already exclude the LLM set-aside
-# elsewhere; today no profile has hidden=true (flatkey/eden-ai were flipped to
-# false 2026-12-05), so that branch renders nothing until a future row sets it.
+# elsewhere. ND-25: a hidden profile (flatkey) now also gets no detail page at
+# all -- the old "page stays on disk, just noindexed" treatment stops here
+# because Bei wants no live /apis/aggregators/flatkey/ URL on the site, not
+# just one kept out of search.
 AGG_VISIBLE_PROFILES = [p for p in AGG_PROFILES if not p.get('hidden')]
 os.makedirs(os.path.join(out, 'aggregators'))
 open(os.path.join(out, 'aggregators', 'index.html'), 'w').write(
     page('Aggregator gateways — SkeletonKey API index',
          f'{len(AGG_VISIBLE_PROFILES)} API aggregator gateways compared on scale, billing, access and packaged skills.',
          '/apis/aggregators/', agg_index_body(AGG_PROFILES)))
-for p in AGG_PROFILES:
+for p in AGG_VISIBLE_PROFILES:
     os.makedirs(os.path.join(out, 'aggregators', p['slug']))
     open(os.path.join(out, 'aggregators', p['slug'], 'index.html'), 'w').write(
         page(f'{p["name"]} — aggregator gateway — SkeletonKey', p['one_liner'][:155],
-             f'/apis/aggregators/{p["slug"]}/', agg_detail_body(p, AGG_VISIBLE_PROFILES),
-             extra_head=NOINDEX if p.get('hidden') else ''))
+             f'/apis/aggregators/{p["slug"]}/', agg_detail_body(p, AGG_VISIBLE_PROFILES)))
 
 cats = sorted({x['category'] for x in rows})
 cnt = {s: sum(x['status'] == s for x in rows) for s in STATUSES}

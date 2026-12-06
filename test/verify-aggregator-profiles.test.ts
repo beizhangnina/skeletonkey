@@ -862,7 +862,7 @@ describe.skipIf(!python)("ND-23b verify: the real committed data matches the dat
     treg: ["reseller", true, false, 8, 7, 6, [], undefined],
     o11: ["reseller", true, false, 5, 5, 6, [], undefined],
     monid: ["reseller", true, false, 8, 34, 5, [], undefined],
-    flatkey: ["llm-router", false, false, 0, null, 0, ["representative_tools", "skills_total"], undefined],
+    flatkey: ["llm-router", false, true, 0, null, 0, ["representative_tools", "skills_total"], undefined],
     "context-dev": ["first-party", true, false, 0, null, 6, ["size_claim"], undefined],
     deepline: ["reseller", false, false, 8, 10, 4, [], undefined],
     "apify-store": ["reseller", true, false, 0, null, 0, ["representative_tools"], undefined],
@@ -904,9 +904,9 @@ describe.skipIf(!python)("ND-23b verify: the real committed data matches the dat
     expect(featuredSlugs).toEqual(["apify-store", "context-dev", "glasser", "monid", "o11", "treg"].sort());
   });
 
-  it("no aggregator is hidden (flatkey and eden-ai both flipped to hidden=false 2026-12-05)", () => {
+  it("flatkey is the only hidden aggregator (ND-25, 2026-12-06: not a primary tool, taken off the directory)", () => {
     const hiddenSlugs = doc.aggregators.filter((a) => a.hidden === true).map((a) => a.slug);
-    expect(hiddenSlugs).toEqual([]);
+    expect(hiddenSlugs).toEqual(["flatkey"]);
   });
 
   it("flatkey is the only llm-router left, and it is not featured", () => {

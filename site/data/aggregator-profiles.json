@@ -634,7 +634,7 @@
       "one_liner": "A model router and GPU rental platform that also sells a plan-gated catalog of metered tools on the same prepaid balance.",
       "kind": "llm-router",
       "featured": false,
-      "hidden": false,
+      "hidden": true,
       "size_claim": {
         "tools": "1,000+ metered tools",
         "basis": "vendor-stated",
