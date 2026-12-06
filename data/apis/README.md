@@ -886,8 +886,11 @@ a non-negative integer with `basis == "vendor-stated"`; `representative_tools`
 ≤6 entries, unique `group` per aggregator, required `price.text`, https
 `source`, ISO `checked`; `unknown[]` entries limited to the four allowed
 field names and rejected if they contradict a field that is actually present;
-`notes[]` entries ≤200 chars; `tags[]` ≤4 entries, each a known tag name,
-unique; and, at every depth of the whole document, an explicit `null`
+`notes[]` entries ≤200 chars; `tags[]` ≤4 entries, each a string (a non-string
+element, e.g. a bool or number, gets its own `tags[<i>]: expected a string`
+and is excluded from the unknown-tag/duplicate checks below, rather than
+crashing the whole run -- Verify round 1 bug), each a known tag name, unique;
+and, at every depth of the whole document, an explicit `null`
 anywhere is rejected outright (omit the key instead).
 
 ## Regenerating

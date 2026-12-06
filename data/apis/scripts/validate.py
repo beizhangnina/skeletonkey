@@ -621,10 +621,25 @@ def check_aggregator_profiles(errs, path=AGGREGATOR_PROFILES_JSON):
                 if len(tags) > AGG_TAGS_MAX:
                     errs.append('%s.tags: expected at most %d entries, got %d'
                                 % (at, AGG_TAGS_MAX, len(tags)))
-                bad = sorted(set(t for t in tags if t not in AGG_TAGS))
+                # Every element must be a string before it's safe to sort/set
+                # it alongside the others -- a bool, number, null or nested
+                # value mixed into the list previously blew up `sorted(set(...))`
+                # with a TypeError (str vs. non-str aren't orderable), which
+                # crashed validate.py outright instead of reporting a normal
+                # error (Verify round 1 bug). Non-string elements get their
+                # own per-index error here and are excluded from the
+                # unknown-tag/duplicate checks below, which only ever see
+                # strings.
+                str_tags = []
+                for ti, t in enumerate(tags):
+                    if not isinstance(t, str):
+                        errs.append('%s.tags[%d]: expected a string' % (at, ti))
+                    else:
+                        str_tags.append(t)
+                bad = sorted(set(t for t in str_tags if t not in AGG_TAGS))
                 if bad:
                     errs.append('%s.tags: unknown tag(s) %s' % (at, bad))
-                if len(set(tags)) != len(tags):
+                if len(set(str_tags)) != len(str_tags):
                     errs.append('%s.tags: duplicate entries' % at)
 
     missing = sorted(collect_existing_aggregator_slugs() - set(seen_slugs))

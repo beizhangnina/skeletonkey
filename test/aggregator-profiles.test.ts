@@ -454,6 +454,43 @@ print(json.dumps(errs))
         runOn(mutate("agentic-market", (a) => (a.tags = Array(5).fill("x402-crypto")))).join(" "),
       ).toMatch(/\.tags: expected at most 4 entries, got 5/);
     });
+
+    // Verify round 1 bug: a non-string element (bool, number, null, ...)
+    // mixed into tags made `sorted(set(...))` raise TypeError (str and
+    // non-str aren't orderable in Python 3) and crash validate.py outright
+    // instead of reporting a normal error. These pin the fixed behavior:
+    // every non-string element gets its own tags[<i>] error, the run never
+    // throws, and unknown/duplicate checks only ever look at the string
+    // elements.
+    it("does not crash on a non-string tag -- reports tags[<i>]: expected a string instead (bool)", () => {
+      expect(() => runOn(mutate("agentic-market", (a) => (a.tags = ["bogus-tag", true])))).not.toThrow();
+      const out = runOn(mutate("agentic-market", (a) => (a.tags = ["bogus-tag", true])));
+      expect(out.join(" ")).toMatch(/\.tags\[1\]: expected a string/);
+      expect(out.join(" ")).toMatch(/\.tags: unknown tag\(s\) \['bogus-tag'\]/);
+    });
+
+    it("does not crash on a non-string tag -- reports tags[<i>]: expected a string instead (number)", () => {
+      expect(() => runOn(mutate("agentic-market", (a) => (a.tags = [1])))).not.toThrow();
+      expect(runOn(mutate("agentic-market", (a) => (a.tags = [1]))).join(" ")).toMatch(
+        /\.tags\[0\]: expected a string/,
+      );
+    });
+
+    it("does not crash on a null tag -- explicit-null and/or expected-a-string, never a throw", () => {
+      expect(() => runOn(mutate("agentic-market", (a) => (a.tags = [null])))).not.toThrow();
+      const out = runOn(mutate("agentic-market", (a) => (a.tags = [null]))).join(" ");
+      expect(out).toMatch(/\.tags\[0\]: explicit null not allowed|\.tags\[0\]: expected a string/);
+    });
+
+    it("mixes valid and invalid tags without crashing: unknown/duplicate checks only see the string elements", () => {
+      const out = runOn(
+        mutate("agentic-market", (a) => (a.tags = ["x402-crypto", "x402-crypto", 1, true])),
+      ).join(" ");
+      expect(out).toMatch(/\.tags: duplicate entries/);
+      expect(out).toMatch(/\.tags\[2\]: expected a string/);
+      expect(out).toMatch(/\.tags\[3\]: expected a string/);
+      expect(out).not.toMatch(/\.tags: unknown tag/);
+    });
   });
 
   describe("explicit null is rejected at every depth", () => {
