@@ -37728,50 +37728,6 @@
    "visibility_note": null
   },
   {
-   "slug": "apilayer",
-   "name": "APILayer",
-   "url": "https://apilayer.com",
-   "what_it_is": "A first-party suite of data APIs (aviation, finance, geolocation, email validation, news, weather, scraping) sold under one account and one key, rather than a third-party reseller marketplace. All products share a single base URL pattern and the same query-parameter auth.",
-   "api_base_url": "https://api.apilayer.net/{product}",
-   "auth": {
-    "header": "query:access_key",
-    "format": "?access_key={key}"
-   },
-   "signup": {
-    "methods": [
-     "github",
-     "google",
-     "email"
-    ],
-    "url": "https://app.apilayer.com/signup",
-    "requires_card": false
-   },
-   "billing_model": "One account and key across the catalog, with per-API plans; a free plan is available on every API.",
-   "payment_model": [
-    "subscription"
-   ],
-   "payment_methods": [],
-   "fee_or_markup_policy": null,
-   "free_credit": "a free plan is available on every API.",
-   "rate_limits": null,
-   "provider_count_claimed": "40+ Production-Ready APIs (homepage); the docs hub states \"each of the thirteen APIs documented in this hub\"",
-   "docs_url": "https://docs.apilayer.com/apilayer/docs/api-layer-hub",
-   "pricing_url": "https://apilayer.com/products/",
-   "verified": true,
-   "checked_date": "2026-10-25",
-   "sources": [
-    "https://apilayer.com",
-    "https://docs.apilayer.com/apilayer/docs/api-layer-hub",
-    "https://app.apilayer.com/signup"
-   ],
-   "page": "https://skeletonkey.run/apis/aggregators/apilayer/",
-   "vendor_count": 0,
-   "vendors": [],
-   "collection_scope": "aggregator",
-   "visibility": "listed",
-   "visibility_note": null
-  },
-  {
    "slug": "eden-ai",
    "name": "Eden AI",
    "url": "https://www.edenai.co",

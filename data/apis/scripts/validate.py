@@ -245,13 +245,24 @@ AGG_PROFILE_TOP_KEYS = {'checked', 'aggregators'}
 AGG_PROFILE_KEYS = {
     'slug', 'name', 'url', 'one_liner', 'kind', 'featured', 'hidden',
     'size_claim', 'billing', 'access', 'auth', 'skills', 'skills_total',
-    'representative_tools', 'unknown', 'notes',
+    'representative_tools', 'unknown', 'notes', 'tags',
 }
-AGG_KIND = {'reseller', 'first-party', 'llm-router'}
+# ND-23b: 'marketplace' added (Bei, 2026-12-05) for gateways where each
+# upstream API is subscribed to individually (rapidapi, zyla-api-hub,
+# api-market) -- distinct from 'reseller', where one key/balance covers every
+# listed endpoint. See data/apis/README.md "ND-23b" for the rationale.
+AGG_KIND = {'reseller', 'first-party', 'llm-router', 'marketplace'}
 AGG_BILLING_MODEL = {'prepaid-payg', 'subscription', 'credit-plans', 'hybrid', 'unknown'}
 AGG_ACCESS_KINDS = {'api', 'mcp', 'sdk', 'cli', 'skill', 'web-app', 'connector'}
 AGG_SKILL_TYPES = {'installable', 'kit', 'task-page', 'guide'}
 AGG_UNKNOWN_FIELDS = {'size_claim', 'skills_total', 'representative_tools', 'billing.free_start'}
+# ND-23b: closed set of payment-rail tags, driven entirely by data -- no slug
+# is ever hardcoded in the site templates for this. Today's only value flags
+# an aggregator billed per-request in on-chain USDC via the x402 protocol
+# (agentic-market, x402scan), shown on cards/detail pages as a distinct
+# "x402 crypto pay" badge next to the fiat-billed entries.
+AGG_TAGS = {'x402-crypto'}
+AGG_TAGS_MAX = 4
 AGG_ONE_LINER_MAX = 200
 AGG_BILLING_SUMMARY_MAX = 240
 AGG_AUTH_MAX = 160
@@ -601,6 +612,20 @@ def check_aggregator_profiles(errs, path=AGGREGATOR_PROFILES_JSON):
                     elif len(note) > AGG_NOTE_MAX:
                         errs.append('%s.notes[%d]: expected at most %d characters, got %d'
                                     % (at, ni, AGG_NOTE_MAX, len(note)))
+
+        tags = agg.get('tags')
+        if 'tags' in agg and tags is not None:
+            if not isinstance(tags, list):
+                errs.append('%s.tags: expected a list' % at)
+            else:
+                if len(tags) > AGG_TAGS_MAX:
+                    errs.append('%s.tags: expected at most %d entries, got %d'
+                                % (at, AGG_TAGS_MAX, len(tags)))
+                bad = sorted(set(t for t in tags if t not in AGG_TAGS))
+                if bad:
+                    errs.append('%s.tags: unknown tag(s) %s' % (at, bad))
+                if len(set(tags)) != len(tags):
+                    errs.append('%s.tags: duplicate entries' % at)
 
     missing = sorted(collect_existing_aggregator_slugs() - set(seen_slugs))
     for slug in missing:

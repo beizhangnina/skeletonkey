@@ -24,7 +24,11 @@
         "source": "https://glasser.ai",
         "checked": "2026-12-05"
       },
-      "access": ["skill", "api", "mcp"],
+      "access": [
+        "skill",
+        "api",
+        "mcp"
+      ],
       "auth": "Bearer key; Google/GitHub/email signup, no card to start",
       "skills": [
         {
@@ -87,7 +91,11 @@
           "group": "Web search",
           "name": "Exa",
           "action": "Runs meaning-ranked neural web search with page retrieval and highlights.",
-          "price": { "text": "$0.005 / call", "amount_usd": 0.005, "unit": "per call" },
+          "price": {
+            "text": "$0.005 / call",
+            "amount_usd": 0.005,
+            "unit": "per call"
+          },
           "source": "https://glasser.ai/data-sources/exa",
           "checked": "2026-11-29"
         },
@@ -95,7 +103,11 @@
           "group": "Search engine results",
           "name": "SerpApi",
           "action": "Returns parsed result pages from 100+ search engines and marketplaces.",
-          "price": { "text": "$0.015 / call", "amount_usd": 0.015, "unit": "per call" },
+          "price": {
+            "text": "$0.015 / call",
+            "amount_usd": 0.015,
+            "unit": "per call"
+          },
           "source": "https://glasser.ai/data-sources/serpapi",
           "checked": "2026-11-29"
         },
@@ -103,7 +115,11 @@
           "group": "People & company enrichment",
           "name": "Apollo.io",
           "action": "Searches and bulk-enriches B2B people and company records.",
-          "price": { "text": "$0.027225 / result (up to $0.27225 / call)", "amount_usd": 0.027225, "unit": "per result" },
+          "price": {
+            "text": "$0.027225 / result (up to $0.27225 / call)",
+            "amount_usd": 0.027225,
+            "unit": "per result"
+          },
           "source": "https://glasser.ai/data-sources/apollo",
           "checked": "2026-11-29"
         },
@@ -111,7 +127,11 @@
           "group": "Web scraping",
           "name": "Firecrawl",
           "action": "Captures a page or whole site into Markdown, HTML, or structured JSON.",
-          "price": { "text": "$0.001071 / call", "amount_usd": 0.001071, "unit": "per call" },
+          "price": {
+            "text": "$0.001071 / call",
+            "amount_usd": 0.001071,
+            "unit": "per call"
+          },
           "source": "https://glasser.ai/data-sources/firecrawl",
           "checked": "2026-11-29"
         },
@@ -119,7 +139,11 @@
           "group": "Web automation",
           "name": "Apify",
           "action": "Runs a hosted Actor that turns a public website into structured JSON.",
-          "price": { "text": "$0.06 / call catalog rate (up to $3 / call)", "amount_usd": 0.06, "unit": "per call" },
+          "price": {
+            "text": "$0.06 / call catalog rate (up to $3 / call)",
+            "amount_usd": 0.06,
+            "unit": "per call"
+          },
           "source": "https://glasser.ai/data-sources/apify",
           "checked": "2026-11-29"
         },
@@ -127,7 +151,11 @@
           "group": "Backlink & SEO data",
           "name": "Ahrefs",
           "action": "Returns backlink index, domain authority and keyword data from an independent crawl.",
-          "price": { "text": "$0.119832 / call catalog rate (up to $10.27125 / call)", "amount_usd": 0.119832, "unit": "per call" },
+          "price": {
+            "text": "$0.119832 / call catalog rate (up to $10.27125 / call)",
+            "amount_usd": 0.119832,
+            "unit": "per call"
+          },
           "source": "https://glasser.ai/data-sources/ahrefs",
           "checked": "2026-11-29"
         }
@@ -159,7 +187,12 @@
         "source": "https://treg.to",
         "checked": "2026-12-05"
       },
-      "access": ["mcp", "cli", "api", "skill"],
+      "access": [
+        "mcp",
+        "cli",
+        "api",
+        "skill"
+      ],
       "auth": "Single trg_live_ token; MCP via OAuth; provider keys held server-side",
       "skills": [
         {
@@ -223,7 +256,11 @@
           "group": "Keywords & rank: volume",
           "name": "Keyword volume & ideas",
           "action": "Returns search volume and related keyword ideas for a seed term.",
-          "price": { "text": "$0.0018 / keyword", "amount_usd": 0.0018, "unit": "per keyword" },
+          "price": {
+            "text": "$0.0018 / keyword",
+            "amount_usd": 0.0018,
+            "unit": "per keyword"
+          },
           "source": "https://treg.to",
           "checked": "2026-12-05"
         },
@@ -231,7 +268,11 @@
           "group": "Backlinks",
           "name": "Backlinks & anchors",
           "action": "Lists backlinks and anchor text pointing at a domain or page.",
-          "price": { "text": "$0.00018 / row", "amount_usd": 0.00018, "unit": "per row" },
+          "price": {
+            "text": "$0.00018 / row",
+            "amount_usd": 0.00018,
+            "unit": "per row"
+          },
           "source": "https://treg.to",
           "checked": "2026-12-05"
         },
@@ -239,7 +280,11 @@
           "group": "Enrichment: funding",
           "name": "Funding & investors",
           "action": "Looks up a company's funding rounds and investor list.",
-          "price": { "text": "$0.01 / call", "amount_usd": 0.01, "unit": "per call" },
+          "price": {
+            "text": "$0.01 / call",
+            "amount_usd": 0.01,
+            "unit": "per call"
+          },
           "source": "https://treg.to",
           "checked": "2026-12-05"
         },
@@ -247,7 +292,11 @@
           "group": "Enrichment: contact",
           "name": "Find & verify work email",
           "action": "Finds and verifies a work email address for a named person.",
-          "price": { "text": "from $0.0005 / call", "amount_usd": 0.0005, "unit": "per call" },
+          "price": {
+            "text": "from $0.0005 / call",
+            "amount_usd": 0.0005,
+            "unit": "per call"
+          },
           "source": "https://treg.to",
           "checked": "2026-12-05"
         },
@@ -255,7 +304,11 @@
           "group": "Keywords & rank: SERP",
           "name": "Live SERP results",
           "action": "Fetches live search engine result pages for a query.",
-          "price": { "text": "from $0.00015 / call", "amount_usd": 0.00015, "unit": "per call" },
+          "price": {
+            "text": "from $0.00015 / call",
+            "amount_usd": 0.00015,
+            "unit": "per call"
+          },
           "source": "https://treg.to",
           "checked": "2026-12-05"
         },
@@ -263,7 +316,11 @@
           "group": "Trending",
           "name": "TikTok trends",
           "action": "Returns currently trending topics and sounds on TikTok.",
-          "price": { "text": "$0.001 / call", "amount_usd": 0.001, "unit": "per call" },
+          "price": {
+            "text": "$0.001 / call",
+            "amount_usd": 0.001,
+            "unit": "per call"
+          },
           "source": "https://treg.to",
           "checked": "2026-12-05"
         }
@@ -295,7 +352,11 @@
         "source": "https://go.o11.ai/catalog",
         "checked": "2026-12-05"
       },
-      "access": ["mcp", "api", "sdk"],
+      "access": [
+        "mcp",
+        "api",
+        "sdk"
+      ],
       "auth": "Per-card access key tied to an agent's spending card",
       "skills": [
         {
@@ -340,7 +401,11 @@
           "group": "Domain authority",
           "name": "Ahrefs Domain Rating",
           "action": "Looks up a domain's link-authority score and its global rank.",
-          "price": { "text": "$0.00129 / result", "amount_usd": 0.00129, "unit": "per result" },
+          "price": {
+            "text": "$0.00129 / result",
+            "amount_usd": 0.00129,
+            "unit": "per result"
+          },
           "source": "https://go.o11.ai/catalog/ahrefs",
           "checked": "2026-12-05"
         },
@@ -348,7 +413,11 @@
           "group": "SEO backlinks",
           "name": "Ahrefs Backlinks",
           "action": "Returns the backlinks pointing at a page, tagged with anchor text and rating.",
-          "price": { "text": "$0.00645 / result", "amount_usd": 0.00645, "unit": "per result" },
+          "price": {
+            "text": "$0.00645 / result",
+            "amount_usd": 0.00645,
+            "unit": "per result"
+          },
           "source": "https://go.o11.ai/catalog/ahrefs",
           "checked": "2026-12-05"
         },
@@ -356,7 +425,11 @@
           "group": "Keyword research",
           "name": "Ahrefs Keyword Metrics",
           "action": "Checks how many searches a keyword gets each month, with difficulty and CPC.",
-          "price": { "text": "$0.02709 / result", "amount_usd": 0.02709, "unit": "per result" },
+          "price": {
+            "text": "$0.02709 / result",
+            "amount_usd": 0.02709,
+            "unit": "per result"
+          },
           "source": "https://go.o11.ai/catalog/ahrefs",
           "checked": "2026-12-05"
         },
@@ -364,7 +437,11 @@
           "group": "Company enrichment",
           "name": "Apollo Organization Enrichment",
           "action": "Fills in a company's firmographics and tech stack from its domain or name.",
-          "price": { "text": "$0.026 / call", "amount_usd": 0.026, "unit": "per call" },
+          "price": {
+            "text": "$0.026 / call",
+            "amount_usd": 0.026,
+            "unit": "per call"
+          },
           "source": "https://go.o11.ai/catalog/apollo",
           "checked": "2026-12-05"
         },
@@ -372,7 +449,11 @@
           "group": "LinkedIn profile lookup",
           "name": "Apify Get LinkedIn Profile",
           "action": "Extracts a LinkedIn profile's details, including any discovered emails or phone numbers.",
-          "price": { "text": "$0.01 / result", "amount_usd": 0.01, "unit": "per result" },
+          "price": {
+            "text": "$0.01 / result",
+            "amount_usd": 0.01,
+            "unit": "per result"
+          },
           "source": "https://go.o11.ai/catalog/apify",
           "checked": "2026-12-05"
         },
@@ -380,7 +461,11 @@
           "group": "Local business search",
           "name": "Apify Search Google Maps",
           "action": "Finds local businesses on Google Maps matching a keyword and location.",
-          "price": { "text": "$0.003 / result", "amount_usd": 0.003, "unit": "per result" },
+          "price": {
+            "text": "$0.003 / result",
+            "amount_usd": 0.003,
+            "unit": "per result"
+          },
           "source": "https://go.o11.ai/catalog/apify",
           "checked": "2026-12-05"
         }
@@ -413,7 +498,12 @@
         "source": "https://monid.ai/llms.txt",
         "checked": "2026-12-05"
       },
-      "access": ["mcp", "api", "cli", "skill"],
+      "access": [
+        "mcp",
+        "api",
+        "cli",
+        "skill"
+      ],
       "auth": "Bearer monid_live_... key, workspace-bound; OAuth/JWT also accepted",
       "skills": [
         {
@@ -476,7 +566,10 @@
           "group": "Company enrichment",
           "name": "Apollo company enrichment",
           "action": "Enriches a company domain into industry, headcount, location, and tech stack.",
-          "price": { "text": "$0.026", "amount_usd": 0.026 },
+          "price": {
+            "text": "$0.026",
+            "amount_usd": 0.026
+          },
           "source": "https://monid.ai/tools/apollo.md",
           "checked": "2026-12-05"
         },
@@ -484,7 +577,11 @@
           "group": "Hiring signals",
           "name": "Apify LinkedIn job search",
           "action": "Searches LinkedIn job postings through a hosted scraper, billed per result returned.",
-          "price": { "text": "$0.001 / result", "amount_usd": 0.001, "unit": "per result" },
+          "price": {
+            "text": "$0.001 / result",
+            "amount_usd": 0.001,
+            "unit": "per result"
+          },
           "source": "https://monid.ai/tools/apify.md",
           "checked": "2026-12-05"
         },
@@ -492,7 +589,11 @@
           "group": "Funding tracking",
           "name": "Akta company funding enrichment",
           "action": "Looks up a company's funding history and valuation data per matched result.",
-          "price": { "text": "$0.025 / result", "amount_usd": 0.025, "unit": "per result" },
+          "price": {
+            "text": "$0.025 / result",
+            "amount_usd": 0.025,
+            "unit": "per result"
+          },
           "source": "https://monid.ai/tools/akta.md",
           "checked": "2026-12-05"
         },
@@ -500,7 +601,11 @@
           "group": "Local business search",
           "name": "Apify Google Maps scraper",
           "action": "Scrapes Google Maps business listings with phone numbers and price levels included.",
-          "price": { "text": "$0.003 / result", "amount_usd": 0.003, "unit": "per result" },
+          "price": {
+            "text": "$0.003 / result",
+            "amount_usd": 0.003,
+            "unit": "per result"
+          },
           "source": "https://monid.ai/tools/apify.md",
           "checked": "2026-12-05"
         },
@@ -508,7 +613,11 @@
           "group": "Social listening",
           "name": "Apify Reddit scraper",
           "action": "Scrapes Reddit posts and discussion threads about a brand, billed per result.",
-          "price": { "text": "$0.0034 / result", "amount_usd": 0.0034, "unit": "per result" },
+          "price": {
+            "text": "$0.0034 / result",
+            "amount_usd": 0.0034,
+            "unit": "per result"
+          },
           "source": "https://monid.ai/tools/apify.md",
           "checked": "2026-12-05"
         }
@@ -525,7 +634,7 @@
       "one_liner": "A model router and GPU rental platform that also sells a plan-gated catalog of metered tools on the same prepaid balance.",
       "kind": "llm-router",
       "featured": false,
-      "hidden": true,
+      "hidden": false,
       "size_claim": {
         "tools": "1,000+ metered tools",
         "basis": "vendor-stated",
@@ -539,14 +648,21 @@
         "source": "https://flatkey.ai",
         "checked": "2026-12-05"
       },
-      "access": ["api", "skill", "cli"],
+      "access": [
+        "api",
+        "skill",
+        "cli"
+      ],
       "auth": "Bearer key (sk-fk-...); tools require a Pro-tier top-up or higher",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["skills_total", "representative_tools"],
+      "unknown": [
+        "skills_total",
+        "representative_tools"
+      ],
       "notes": [
-        "kind=llm-router because its core product is model routing plus GPU rental; the tool catalog is a secondary, plan-gated add-on (PM rule: LLM routers default hidden and never featured).",
-        "Flatkey also has a pay-per-call tool catalog; whether to still surface that side in this section is undecided by Bei -- see handoffs/ND-21-backend.md's open-questions list."
+        "kind=llm-router (model routing + GPU rental); tool catalog is a secondary, plan-gated add-on. PM rule hides llm-router by default -- Bei made an explicit exception here, so hidden=false.",
+        "Tool catalog needs a Pro-tier top-up to view; PM will verify its contents with Bei's login."
       ]
     },
     {
@@ -564,7 +680,14 @@
         "source": "https://www.context.dev/pricing",
         "checked": "2026-12-02"
       },
-      "access": ["api", "mcp", "sdk", "cli", "skill", "connector"],
+      "access": [
+        "api",
+        "mcp",
+        "sdk",
+        "cli",
+        "skill",
+        "connector"
+      ],
       "auth": "Bearer API key; Search and Scrape work with no key at all",
       "skills": [],
       "representative_tools": [
@@ -572,7 +695,10 @@
           "group": "Scrape",
           "name": "Scrape",
           "action": "Turns a URL into Markdown, HTML, a screenshot, or typed JSON in one call.",
-          "price": { "text": "1 credit / scrape", "unit": "per scrape" },
+          "price": {
+            "text": "1 credit / scrape",
+            "unit": "per scrape"
+          },
           "source": "https://docs.context.dev/account/credits",
           "checked": "2026-12-02"
         },
@@ -580,7 +706,10 @@
           "group": "Crawl",
           "name": "Crawl",
           "action": "Crawls a site from one starting URL and returns Markdown for each page.",
-          "price": { "text": "1 credit / page", "unit": "per page" },
+          "price": {
+            "text": "1 credit / page",
+            "unit": "per page"
+          },
           "source": "https://docs.context.dev/account/credits",
           "checked": "2026-12-02"
         },
@@ -588,7 +717,10 @@
           "group": "Search",
           "name": "Web search",
           "action": "Searches the live web and returns ranked results with optional page content.",
-          "price": { "text": "1 credit / 10 results", "unit": "per 10 results" },
+          "price": {
+            "text": "1 credit / 10 results",
+            "unit": "per 10 results"
+          },
           "source": "https://docs.context.dev/account/credits",
           "checked": "2026-12-02"
         },
@@ -596,7 +728,10 @@
           "group": "Brand data",
           "name": "Brand retrieve",
           "action": "Looks up a company's brand profile from a domain, email, ticker, or name.",
-          "price": { "text": "10 credits / lookup", "unit": "per lookup" },
+          "price": {
+            "text": "10 credits / lookup",
+            "unit": "per lookup"
+          },
           "source": "https://docs.context.dev/account/credits",
           "checked": "2026-12-02"
         },
@@ -604,7 +739,10 @@
           "group": "People enrichment",
           "name": "People enrich",
           "action": "Enriches a person's profile from an email, social URL, or name plus company.",
-          "price": { "text": "20 credits / match", "unit": "per match" },
+          "price": {
+            "text": "20 credits / match",
+            "unit": "per match"
+          },
           "source": "https://docs.context.dev/account/credits",
           "checked": "2026-12-02"
         },
@@ -612,12 +750,17 @@
           "group": "Research answers",
           "name": "Answers",
           "action": "Researches a task across the web and returns a structured JSON answer with sources.",
-          "price": { "text": "10 credits (fast) or 100 credits (ultra) / answer", "unit": "per answer" },
+          "price": {
+            "text": "10 credits (fast) or 100 credits (ultra) / answer",
+            "unit": "per answer"
+          },
           "source": "https://docs.context.dev/account/credits",
           "checked": "2026-12-02"
         }
       ],
-      "unknown": ["size_claim"],
+      "unknown": [
+        "size_claim"
+      ],
       "notes": [
         "Context.dev is a first-party vendor (formerly Brand.dev) that does not resell other vendors' endpoints; listed here per PM direction, flagged first-party rather than compared as a reseller.",
         "There is no provider/tool-count concept for a first-party vendor, so size_claim is omitted.",
@@ -647,7 +790,12 @@
         "source": "https://deepline.com/pricing",
         "checked": "2026-12-05"
       },
-      "access": ["cli", "api", "mcp", "skill"],
+      "access": [
+        "cli",
+        "api",
+        "mcp",
+        "skill"
+      ],
       "auth": "Workspace API key, or bring-your-own provider keys (BYOK); CLI auth via `deepline auth login`",
       "skills": [
         {
@@ -710,7 +858,11 @@
           "group": "Email finding",
           "name": "Find work email",
           "action": "Finds a verified work email address for a contact.",
-          "price": { "text": "from $0.013 / result", "amount_usd": 0.013, "unit": "per result" },
+          "price": {
+            "text": "from $0.013 / result",
+            "amount_usd": 0.013,
+            "unit": "per result"
+          },
           "source": "https://deepline.com/pricing",
           "checked": "2026-12-05"
         },
@@ -718,7 +870,11 @@
           "group": "Phone finding",
           "name": "Find mobile phone",
           "action": "Finds a verified mobile phone number for a contact.",
-          "price": { "text": "from $0.065 / result", "amount_usd": 0.065, "unit": "per result" },
+          "price": {
+            "text": "from $0.065 / result",
+            "amount_usd": 0.065,
+            "unit": "per result"
+          },
           "source": "https://deepline.com/pricing",
           "checked": "2026-12-05"
         },
@@ -726,7 +882,11 @@
           "group": "Funding monitoring",
           "name": "Funding rounds",
           "action": "Flags newly announced funding rounds for the accounts you track.",
-          "price": { "text": "$0.465 / found", "amount_usd": 0.465, "unit": "per found" },
+          "price": {
+            "text": "$0.465 / found",
+            "amount_usd": 0.465,
+            "unit": "per found"
+          },
           "source": "https://deepline.com/pricing",
           "checked": "2026-12-05"
         },
@@ -734,7 +894,11 @@
           "group": "Company discovery",
           "name": "New companies",
           "action": "Finds newly created companies matching your target criteria.",
-          "price": { "text": "$0.698 / found", "amount_usd": 0.698, "unit": "per found" },
+          "price": {
+            "text": "$0.698 / found",
+            "amount_usd": 0.698,
+            "unit": "per found"
+          },
           "source": "https://deepline.com/pricing",
           "checked": "2026-12-05"
         }
@@ -742,126 +906,6 @@
       "notes": [
         "Deepline positions itself as a GTM workflow runtime (Plays), not a plain reseller storefront; recorded here as reseller because its core pitch is routing 40+ third-party providers behind one key.",
         "Scale figures disagree across pages: pricing \"134+ integrations\", homepage \"4,000+ third-party data APIs\", compare \"4451 tools, one interface\" -- none reconciled."
-      ]
-    },
-    {
-      "slug": "coldiq",
-      "name": "ColdIQ",
-      "url": "https://coldiq.com",
-      "one_liner": "A GTM data API combining a 700M+ person/company database with 40+ external providers behind one key, auto-routed per request and billed in credits.",
-      "kind": "reseller",
-      "featured": false,
-      "hidden": false,
-      "size_claim": {
-        "providers": "57 data providers",
-        "tools": "930+ endpoints",
-        "basis": "vendor-stated",
-        "source": "https://coldiq.com/llms.txt",
-        "checked": "2026-12-05",
-        "note": "The about page (https://coldiq.com/about) states a different count: 40+ data providers, 700+ endpoints."
-      },
-      "billing": {
-        "model": "hybrid",
-        "summary": "Monthly subscription (Pro $99 to Enterprise $1,999+) bundles unlimited own-database people/company data plus monthly credits for the 40+ external providers, billed per action; credits top up any time and roll over 6-18 months.",
-        "free_start": "300 free credits on signup, no card; roughly 160 sourced and verified contacts",
-        "source": "https://coldiq.com/credits",
-        "checked": "2026-12-05"
-      },
-      "access": ["api", "mcp", "web-app", "skill"],
-      "auth": "Single ColdIQ API key for REST and MCP access",
-      "skills": [
-        {
-          "name": "The Cold Email Strategist",
-          "type": "installable",
-          "url": "https://coldiq.com/skills",
-          "blurb": "Expert guidance on cold email writing, sequencing, deliverability, personalization and infrastructure."
-        },
-        {
-          "name": "Intent Signal Analyzer",
-          "type": "installable",
-          "url": "https://coldiq.com/skills",
-          "blurb": "Expert guidance on buying signals, intent data, scoring frameworks and signal-to-action plays."
-        },
-        {
-          "name": "The List Architect",
-          "type": "installable",
-          "url": "https://coldiq.com/skills",
-          "blurb": "Expert guidance on ICP definition, lead sourcing, data validation and list hygiene."
-        },
-        {
-          "name": "The LinkedIn Ads Strategist",
-          "type": "installable",
-          "url": "https://coldiq.com/skills",
-          "blurb": "Expert guidance on LinkedIn Ads setup, targeting, bidding, ABM and measurement."
-        },
-        {
-          "name": "The LinkedIn Creator",
-          "type": "installable",
-          "url": "https://coldiq.com/skills",
-          "blurb": "Expert guidance on LinkedIn organic posting strategy, hooks, storytelling and engagement."
-        },
-        {
-          "name": "The n8n Architect",
-          "type": "installable",
-          "url": "https://coldiq.com/skills",
-          "blurb": "Expert guidance on n8n workflow design, triggers, error handling, integrations and self-hosting."
-        }
-      ],
-      "representative_tools": [
-        {
-          "group": "Email finding",
-          "name": "Find Email",
-          "action": "Finds a work email from a name and company, or from a LinkedIn URL.",
-          "price": { "text": "avg 4.16 credits / result", "unit": "per result" },
-          "source": "https://coldiq.com/credits",
-          "checked": "2026-12-05"
-        },
-        {
-          "group": "Email verification",
-          "name": "Verify Email",
-          "action": "Checks whether an email address is deliverable before it enters a sequence.",
-          "price": { "text": "avg 2.91 credits / result", "unit": "per result" },
-          "source": "https://coldiq.com/credits",
-          "checked": "2026-12-05"
-        },
-        {
-          "group": "People search",
-          "name": "Find People",
-          "action": "Finds contacts at a target company filtered by job title.",
-          "price": { "text": "avg 13.05 credits / result", "unit": "per result" },
-          "source": "https://coldiq.com/credits",
-          "checked": "2026-12-05"
-        },
-        {
-          "group": "Company search",
-          "name": "Search Companies",
-          "action": "Finds accounts matching firmographic, funding, headcount or hiring filters.",
-          "price": { "text": "avg 5.17 credits / result", "unit": "per result" },
-          "source": "https://coldiq.com/credits",
-          "checked": "2026-12-05"
-        },
-        {
-          "group": "Phone finding",
-          "name": "Find Phone",
-          "action": "Finds a direct mobile number for a named person.",
-          "price": { "text": "avg 19.08 credits / result", "unit": "per result" },
-          "source": "https://coldiq.com/credits",
-          "checked": "2026-12-05"
-        },
-        {
-          "group": "Technology detection",
-          "name": "Find Technologies",
-          "action": "Finds which technologies a company runs and when it added or dropped one.",
-          "price": { "text": "avg 3.33 credits / result", "unit": "per result" },
-          "source": "https://coldiq.com/credits",
-          "checked": "2026-12-05"
-        }
-      ],
-      "unknown": ["skills_total"],
-      "notes": [
-        "Mixed: own 700M+ person/company database plus 40+ external providers behind one key; monthly subscription plus usage credits; also sells a Managed Service (done-for-you outbound, not a tool).",
-        "Provider/endpoint counts disagree across pages: llms.txt says 57 providers / 930+ endpoints, the about page says 40+ / 700+.",
-        "skills_total omitted: the /skills page lists 6 ColdIQ master skills alongside a 214-entry third-party skill directory, and the two counts should not be conflated."
       ]
     },
     {
@@ -885,11 +929,15 @@
         "source": "https://apify.com/pricing",
         "checked": "2026-10-25"
       },
-      "access": ["api"],
+      "access": [
+        "api"
+      ],
       "auth": "Bearer token",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["representative_tools"],
+      "unknown": [
+        "representative_tools"
+      ],
       "notes": []
     },
     {
@@ -897,7 +945,7 @@
       "name": "RapidAPI (Nokia API Hub)",
       "url": "https://rapidapi.com",
       "one_liner": "Long-running public API marketplace, now Nokia API Hub, where one key proxies calls to thousands of third-party APIs, each on its own per-API plan.",
-      "kind": "reseller",
+      "kind": "marketplace",
       "featured": false,
       "hidden": false,
       "billing": {
@@ -907,11 +955,16 @@
         "source": "https://rapidapi.com/",
         "checked": "2026-10-25"
       },
-      "access": ["api"],
+      "access": [
+        "api"
+      ],
       "auth": "X-RapidAPI-Key header with your API key",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["size_claim", "representative_tools"],
+      "unknown": [
+        "size_claim",
+        "representative_tools"
+      ],
       "notes": [
         "access is unconfirmed: the source record has no api_base_url to derive an access method from."
       ]
@@ -921,7 +974,7 @@
       "name": "Zyla API Hub",
       "url": "https://zylalabs.com",
       "one_liner": "Gateway that proxies a large catalog of data, finance, weather and AI APIs through one key, billed per call via its MCP server or by per-API subscription.",
-      "kind": "reseller",
+      "kind": "marketplace",
       "featured": false,
       "hidden": false,
       "size_claim": {
@@ -937,52 +990,25 @@
         "source": "https://zylalabs.com/docs/plans-and-limits",
         "checked": "2026-10-25"
       },
-      "access": ["api"],
+      "access": [
+        "api"
+      ],
       "auth": "Bearer key",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["representative_tools"],
+      "unknown": [
+        "representative_tools"
+      ],
       "notes": []
-    },
-    {
-      "slug": "apilayer",
-      "name": "APILayer",
-      "url": "https://apilayer.com",
-      "one_liner": "A single vendor's own suite of data APIs (aviation, finance, geolocation, email validation, news, weather, scraping) under one account and key.",
-      "kind": "first-party",
-      "featured": false,
-      "hidden": false,
-      "size_claim": {
-        "providers": "40+ Production-Ready APIs (homepage)",
-        "basis": "vendor-stated",
-        "source": "https://apilayer.com",
-        "checked": "2026-10-25",
-        "note": "The docs hub separately refers to \"the thirteen APIs documented in this hub\", a smaller, unreconciled count."
-      },
-      "billing": {
-        "model": "subscription",
-        "summary": "One account and key across the catalog; each API has its own per-API plan tiers, with a free plan available on every API.",
-        "free_start": "A free plan is available on every API",
-        "source": "https://apilayer.com",
-        "checked": "2026-10-25"
-      },
-      "access": ["api"],
-      "auth": "access_key query parameter",
-      "skills": [],
-      "representative_tools": [],
-      "unknown": ["representative_tools"],
-      "notes": [
-        "kind=first-party: its own description says it is a first-party API suite, not a marketplace reselling third-party endpoints, so it was not defaulted to reseller like the other index-derived entries."
-      ]
     },
     {
       "slug": "eden-ai",
       "name": "Eden AI",
       "url": "https://www.edenai.co",
       "one_liner": "Routes calls to many LLM and specialist AI-model vendors (OCR, speech, vision, translation) through one OpenAI-compatible endpoint and credit balance.",
-      "kind": "llm-router",
+      "kind": "reseller",
       "featured": false,
-      "hidden": true,
+      "hidden": false,
       "size_claim": {
         "providers": "50+ providers",
         "tools": "500+ AI models (docs index); the homepage says ~1,000 LLMs and expert models",
@@ -998,13 +1024,18 @@
         "source": "https://docs.edenai.co/",
         "checked": "2026-10-25"
       },
-      "access": ["api"],
+      "access": [
+        "api"
+      ],
       "auth": "Bearer key",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["representative_tools"],
+      "unknown": [
+        "representative_tools"
+      ],
       "notes": [
-        "kind=llm-router (a pure AI-model gateway); hidden and not featured by PM default."
+        "kind=reseller (changed 2026-12-05, Bei): resells OCR, speech, translation and vision APIs from many vendors, not just LLM routing, so it no longer fits llm-router.",
+        "hidden=false, featured=false (Bei, 2026-12-05): no longer under the llm-router default-hidden rule now that kind has changed."
       ]
     },
     {
@@ -1012,7 +1043,7 @@
       "name": "API.market",
       "url": "https://api.market",
       "one_liner": "Marketplace that proxies third-party APIs and AI models through its own gateway, with each listing also exposed as an MCP server for agents.",
-      "kind": "reseller",
+      "kind": "marketplace",
       "featured": false,
       "hidden": false,
       "size_claim": {
@@ -1029,11 +1060,16 @@
         "source": "https://docs.api.market/how-does-api.market-charges-me",
         "checked": "2026-10-25"
       },
-      "access": ["api", "mcp"],
+      "access": [
+        "api",
+        "mcp"
+      ],
       "auth": "x-api-market-key header",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["representative_tools"],
+      "unknown": [
+        "representative_tools"
+      ],
       "notes": []
     },
     {
@@ -1056,13 +1092,20 @@
         "source": "https://agentic.market/",
         "checked": "2026-10-25"
       },
-      "access": ["api"],
+      "access": [
+        "api"
+      ],
       "auth": "No authentication; discovery is open, each call pays via x402/USDC",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["representative_tools"],
+      "unknown": [
+        "representative_tools"
+      ],
       "notes": [
         "kind pending confirmation: it describes itself as a discovery index rather than a reseller; classified here as reseller because it is a market/directory of other vendors' paid endpoints."
+      ],
+      "tags": [
+        "x402-crypto"
       ]
     },
     {
@@ -1079,14 +1122,22 @@
         "source": "https://www.x402scan.com/",
         "checked": "2026-10-25"
       },
-      "access": ["api"],
+      "access": [
+        "api"
+      ],
       "auth": "Unknown -- the vendor's pages did not render during this check",
       "skills": [],
       "representative_tools": [],
-      "unknown": ["size_claim", "representative_tools"],
+      "unknown": [
+        "size_claim",
+        "representative_tools"
+      ],
       "notes": [
         "kind pending confirmation: its own pages would not render during this check, so this entry still carries the unverified 2026-10-25 index record.",
         "access is unconfirmed: the source record has no api_base_url to derive an access method from."
+      ],
+      "tags": [
+        "x402-crypto"
       ]
     }
   ]

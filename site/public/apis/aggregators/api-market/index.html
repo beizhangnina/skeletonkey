@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API.market — aggregator gateway — SkeletonKey</title>
-<meta name="description" content="A marketplace that proxies third-party APIs and AI models through its own gateway, handling auth, billing, rate limiting and analytics so one account key r">
+<meta name="description" content="Marketplace that proxies third-party APIs and AI models through its own gateway, with each listing also exposed as an MCP server for agents.">
 <link rel="canonical" href="https://skeletonkey.run/apis/aggregators/api-market/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://skeletonkey.run/apis/aggregators/api-market/">
 <meta property="og:site_name" content="SkeletonKey">
 <meta property="og:title" content="API.market — aggregator gateway — SkeletonKey">
-<meta property="og:description" content="A marketplace that proxies third-party APIs and AI models through its own gateway, handling auth, billing, rate limiting and analytics so one account key r">
+<meta property="og:description" content="Marketplace that proxies third-party APIs and AI models through its own gateway, with each listing also exposed as an MCP server for agents.">
 <meta property="og:image" content="https://skeletonkey.run/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -52,14 +52,14 @@
 <main id="main" class="apis-main"><div class="wrap">
 <nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> <a href="/apis/aggregators/">Aggregators</a></nav>
 <h1 class="ap-title">API.market</h1>
-<p class="ap-meta"> <span>Updated 2026-10-25</span></p>
-<p class="ap-lede">A marketplace that proxies third-party APIs and AI models through its own gateway, handling auth, billing, rate limiting and analytics so one account key reaches every subscribed product. Each listed API is also exposed as an MCP server for agents.</p>
-<section class="ap-card ap-caution"><h2>Before you route through this</h2><p>SkeletonKey lists aggregator gateways as directory entries, not as a recommended access layer. A gateway holds one key that stands in for many vendors; keeping your own account and key with each vendor keeps you in control of your own data, limits and billing. <a href="/#install">Register locally with SkeletonKey</a> instead where you can &mdash; the details below are what we read on this gateway's own pages, for reference.</p></section>
-<section class="ap-card"><h2>Connect</h2><dl class="ap-dl"><dt>Site</dt><dd><a href="https://api.market" rel="noopener">https://api.market</a></dd><dt>API base URL</dt><dd><code>https://api.market/api/mcp/{workspace}/{api-slug}</code></dd><dt>Auth</dt><dd><code>x-api-market-key: {key}</code></dd><dt>Docs</dt><dd><a href="https://docs.api.market/" rel="noopener">https://docs.api.market/</a></dd><dt>Catalog size claimed</dt><dd>1,330+ APIs &amp; AI Models, 5,970+ API Tools</dd></dl></section>
-<section class="ap-card"><h2>Sign up</h2><dl class="ap-dl"><dt>Methods</dt><dd>google, email</dd><dt>Signup page</dt><dd><a href="https://api.market/" rel="noopener">https://api.market/</a></dd><dt>Card required</dt><dd>No</dd><dt>Free credit or trial</dt><dd>Most APIs offer a free trial with no credit card required.</dd></dl></section>
-<section class="ap-card"><h2>Billing</h2><dl class="ap-dl"><dt>Payment model</dt><dd>prepaid_credits, payg, subscription</dd><dt>How it bills</dt><dd>Per-product plans in two shapes: monthly prepaid subscriptions with an included call quota plus per-call overage (hard or soft limit), or pay-as-you-go with no monthly fee billed cumulatively every 10 minutes. Most APIs offer a free trial with no credit card required.</dd><dt>Payment methods</dt><dd>card (Stripe), wallet (pre-loaded funds)</dd><dt>Fees stated</dt><dd>API.market only charges for successful API calls.</dd><dt>Rate limits</dt><dd>None published</dd><dt>Pricing page</dt><dd><a href="https://docs.api.market/how-does-api.market-charges-me" rel="noopener">https://docs.api.market/how-does-api.market-charges-me</a></dd></dl></section>
-<section class="ap-card"><h2>Vendors routed through it</h2><p>None of the 149 vendors in our index are listed for this gateway yet.</p></section>
-<section class="ap-card"><h2>Sources</h2><ul class="ap-src"><li><a href="https://api.market" rel="noopener nofollow">https://api.market</a></li><li><a href="https://docs.api.market/" rel="noopener nofollow">https://docs.api.market/</a></li><li><a href="https://docs.api.market/llms.txt" rel="noopener nofollow">https://docs.api.market/llms.txt</a></li><li><a href="https://docs.api.market/getting-started.md" rel="noopener nofollow">https://docs.api.market/getting-started.md</a></li><li><a href="https://docs.api.market/how-does-api.market-charges-me.md" rel="noopener nofollow">https://docs.api.market/how-does-api.market-charges-me.md</a></li><li><a href="https://docs.api.market/api.market-mcp-server-guide.md" rel="noopener nofollow">https://docs.api.market/api.market-mcp-server-guide.md</a></li></ul></section>
+<p class="ap-meta"><span class="ap-badge">Marketplace</span></p>
+<p class="ap-lede">Marketplace that proxies third-party APIs and AI models through its own gateway, with each listing also exposed as an MCP server for agents.</p>
+<dl class="ap-dl ap-agg-herofacts"><dt>Scale</dt><dd><span>1,330+ APIs &amp; AI Models · 5,970+ API Tools</span> (<a href="https://api.market" rel="noopener nofollow">vendor-stated</a>, checked 2026-10-25)</dd><dt>Billing</dt><dd>Hybrid</dd><dt>Access</dt><dd>API, MCP</dd><dt>Skills</dt><dd>0</dd></dl>
+<section class="ap-card" id="skills"><h2>Skills &amp; packaged workflows</h2><p>No packaged skills published for this gateway.</p></section>
+<section class="ap-card" id="tools"><h2>Representative tools</h2><p>No tool with a public price was found on this gateway's own pages yet.</p></section>
+<section class="ap-card" id="connect"><h2>Connect</h2><dl class="ap-dl"><dt>Site</dt><dd><a href="https://api.market" rel="noopener">https://api.market</a></dd><dt>Auth</dt><dd>x-api-market-key header</dd><dt>Access</dt><dd>API, MCP</dd><dt>Billing</dt><dd>Per-product plans: monthly prepaid subscriptions with an included call quota plus per-call overage, or pay-as-you-go billed every 10 minutes with no monthly fee. Most APIs offer a free, no-card trial.</dd><dt>Free to start</dt><dd>Free trial on most APIs, no credit card required</dd></dl><div class="ap-nd20b-btnrow"><a class="btn btn-primary" href="https://api.market" rel="noopener">Visit site</a></div></section>
+<p class="ap-agg-compareline">Of the 14 aggregators in this directory, API.market lists 0 skills (directory median 0) and 0 priced representative tools, billed hybrid.</p>
+<section class="ap-card" id="sources"><h2>Sources</h2><ul class="ap-src"><li><a href="https://api.market" rel="noopener nofollow">https://api.market</a> — checked 2026-10-25</li><li><a href="https://docs.api.market/how-does-api.market-charges-me" rel="noopener nofollow">https://docs.api.market/how-does-api.market-charges-me</a> — checked 2026-10-25</li></ul></section>
 </div></main>
 <footer class="site-foot">
   <div class="wrap">

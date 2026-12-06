@@ -809,9 +809,10 @@ vendor's scale or pricing claims.
 | `name` | yes | non-empty string | |
 | `url` | yes | https URL | |
 | `one_liner` | yes | string, ≤200 chars, one line | your own words, no vendor marketing copy |
-| `kind` | yes | `reseller` \| `first-party` \| `llm-router` | |
+| `kind` | yes | `reseller` \| `first-party` \| `llm-router` \| `marketplace` | `marketplace` (ND-23b) = each upstream API is subscribed to individually (rapidapi, zyla-api-hub, api-market); `reseller` = one key/balance covers every listed endpoint |
 | `featured` | yes | bool | `false` forced for `kind: "llm-router"` |
-| `hidden` | yes | bool | LLM routers default `true` (PM rule: hide LLM endpoints) |
+| `hidden` | yes | bool | LLM routers default `true` (PM rule: hide LLM endpoints); Bei made an explicit per-row exception for `flatkey` on 2026-12-05 (ND-23b), so this is a per-row field, not derived from `kind` |
+| `tags` | no | array, ≤4, each ∈ `tags` enum (today: `x402-crypto`) | payment-rail flags the templates read instead of ever hardcoding a slug; `x402-crypto` marks an aggregator billed per-request in on-chain USDC via the x402 protocol (agentic-market, x402scan) |
 | `size_claim` | no | `{providers?, tools?, basis, source, checked, note?}` | `providers`/`tools` are free-text strings (e.g. `"140+"`); at least one required if the object is present; `basis` is always `"vendor-stated"` |
 | `billing` | yes | `{model, summary, free_start?, source, checked}` | `model` ∈ `prepaid-payg` \| `subscription` \| `credit-plans` \| `hybrid` \| `unknown`; `summary` ≤240 chars |
 | `access` | yes | non-empty array, unique, each ∈ `api`\|`mcp`\|`sdk`\|`cli`\|`skill`\|`web-app`\|`connector` | |
@@ -821,6 +822,30 @@ vendor's scale or pricing claims.
 | `representative_tools` | yes (can be `[]`) | array, ≤6, each `{group, name, action, price, source, checked}` | one per use-case `group` (unique within the aggregator); `action` is an 8-14 word, verb-first line; `price` is `{text, amount_usd?, unit?}` with non-empty `text`; **never include a tool with no public price** |
 | `unknown` | no | array of field names ∈ `size_claim`\|`skills_total`\|`representative_tools`\|`billing.free_start` | names an optional field this row omits because the public pages didn't say; rejected if it names a field that *is* present (contradiction) |
 | `notes` | no | array of strings, each ≤200 chars | free-text caveats (mismatched vendor numbers, mixed positioning, unresolved `kind`, etc.) |
+
+### ND-23b data edits (2026-12-05, Bei)
+
+- Deleted the `coldiq` and `apilayer` rows outright (not collected: apilayer
+  is "a single vendor's own suite of APIs", ColdIQ Bei decided not to list).
+  `apilayer` is also removed from `site/data/routes/aggregators.json` (hand
+  edited, mirroring how ND-21 dropped `openrouter` from the same file) so
+  `check_aggregator_profiles`'s "missing profile for existing aggregator"
+  cross-check does not require a row for it. The external research index
+  used by `export_site_data.py --index` still carries both `apilayer` and
+  the previously-removed `openrouter`, so re-running that script against it
+  would reintroduce rows this repo has deliberately dropped -- do not run it
+  for this kind of removal; edit `site/data/routes/aggregators.json` by hand
+  and say so here instead.
+- `flatkey`: `hidden` flipped to `false` (an explicit, per-row exception to
+  the "LLM routers default hidden" rule, not a schema change); `kind` stays
+  `llm-router`.
+- `eden-ai`: `kind` changed `llm-router` → `reseller` (it also resells OCR,
+  speech, translation and vision AI APIs behind one key, not just LLM
+  routing) and `hidden` flipped to `false`.
+- `rapidapi` / `zyla-api-hub` / `api-market`: `kind` changed `reseller` →
+  the new `marketplace` enum member (each is subscribed to per upstream API,
+  not through one shared key/balance).
+- `agentic-market` / `x402scan`: gained `tags: ["x402-crypto"]`.
 
 ### Six steps to add one aggregator
 
@@ -832,8 +857,10 @@ vendor's scale or pricing claims.
 3. Pick representative tools, one per use-case group, each with a price you
    actually saw in plain text on a public page -- a tool with no visible
    price is left out, not guessed.
-4. Decide `kind` (`reseller` / `first-party` / `llm-router`) from how the
-   vendor describes itself, not just "it's a marketplace."
+4. Decide `kind` (`reseller` / `first-party` / `llm-router` / `marketplace`)
+   from how the vendor describes itself: `marketplace` is for a per-API
+   subscription model (no shared key/balance across listings), not just
+   "it's a marketplace" in the colloquial sense.
 5. Append one object to the `aggregators` array in
    `site/data/aggregator-profiles.json` -- no template or build-pipeline
    change needed.
@@ -859,8 +886,9 @@ a non-negative integer with `basis == "vendor-stated"`; `representative_tools`
 ≤6 entries, unique `group` per aggregator, required `price.text`, https
 `source`, ISO `checked`; `unknown[]` entries limited to the four allowed
 field names and rejected if they contradict a field that is actually present;
-`notes[]` entries ≤200 chars; and, at every depth of the whole document, an
-explicit `null` anywhere is rejected outright (omit the key instead).
+`notes[]` entries ≤200 chars; `tags[]` ≤4 entries, each a known tag name,
+unique; and, at every depth of the whole document, an explicit `null`
+anywhere is rejected outright (omit the key instead).
 
 ## Regenerating
 

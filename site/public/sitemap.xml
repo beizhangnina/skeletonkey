@@ -29,7 +29,11 @@
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
-    <loc>https://skeletonkey.run/apis/aggregators/apilayer/</loc>
+    <loc>https://skeletonkey.run/apis/aggregators/context-dev/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://skeletonkey.run/apis/aggregators/deepline/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>
@@ -50,6 +54,10 @@
   </url>
   <url>
     <loc>https://skeletonkey.run/apis/aggregators/monid/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://skeletonkey.run/apis/aggregators/o11/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
   <url>

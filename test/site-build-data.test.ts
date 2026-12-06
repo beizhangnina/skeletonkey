@@ -156,6 +156,17 @@ describe("hidden rows: noindex, excluded from listing/sitemap/llms.txt", () => {
     expect(fs.existsSync(path.join(outDir, "apis", "aggregators", "openrouter"))).toBe(false);
   });
 
+  it("apilayer (a single vendor's own API suite, not a multi-vendor aggregator) is gone, not just hidden -- ND-23b, 2026-12-05", () => {
+    const aggregators = (apisJson as unknown as { aggregators?: { slug: string }[] }).aggregators ?? [];
+    expect(aggregators.find((a) => a.slug === "apilayer")).toBeUndefined();
+    expect(sitemapXml).not.toContain("/apis/aggregators/apilayer/");
+    expect(fs.existsSync(path.join(outDir, "apis", "aggregators", "apilayer"))).toBe(false);
+  });
+
+  it("coldiq (dropped by Bei from the aggregator section, never shipped) has no page", () => {
+    expect(fs.existsSync(path.join(outDir, "apis", "aggregators", "coldiq"))).toBe(false);
+  });
+
   it("every hidden row in apis.json is absent from sitemap.xml and llms.txt; no listed row is missing", () => {
     const hiddenSlugs = apisJson.apis.filter((r) => (r as { visibility: string }).visibility === "hidden")
       .map((r) => r.slug as string);

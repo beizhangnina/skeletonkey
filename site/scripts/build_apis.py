@@ -117,14 +117,20 @@ AGG = {a['slug']: a for a in AGGS}
 SRC_MAP = {'glasser': 'glasser', 'monid': 'monid', 'flatkey': 'flatkey', 'apify': 'apify-store', 'rapidapi': 'rapidapi'}
 KEY_UNKNOWN = {'apify-store', 'rapidapi'}   # third-party listings: we did not confirm whether a vendor key is needed
 
-# ND-20b: site/data/aggregator-preview.json -- a human-maintained overlay
-# (Glasser's purpose/use_when/preview[]), validated by
-# data/apis/scripts/validate.py's check_aggregator_preview(), never written
-# into apis.json. Read here only, for the one aggregator page that uses it;
-# missing file or missing entry means that page falls back to the unchanged
-# agg_body().
-_agg_preview_path = os.path.join(SITE_DATA, 'aggregator-preview.json')
-AGG_PREVIEW = ((json.load(open(_agg_preview_path)) or {}).get('aggregators') or {}) if os.path.isfile(_agg_preview_path) else {}
+# ND-23b: site/data/aggregator-profiles.json (ND-23a) is now the single
+# source of truth for every /apis/aggregators/ page's content (hero, skills,
+# representative tools, Connect, compare line, Sources) -- it supersedes the
+# ND-20b Glasser-only preview mock entirely (that overlay predated profiles
+# and only ever covered one page by hand). aggregator-preview.json itself is
+# left alone -- still validated by check_aggregator_preview(), just no longer
+# read here. AGG_PROFILES is an ordered list (array order = default display
+# order); AGG_PROFILE_BY_SLUG indexes it. Not every profile slug has a match
+# in AGG (the routes/aggregators.json + extra_aggregators vendor-routing
+# system) -- o11, context-dev and deepline are profile-only, so any AGG
+# lookup below must tolerate a miss.
+_agg_profiles_path = os.path.join(SITE_DATA, 'aggregator-profiles.json')
+AGG_PROFILES = (json.load(open(_agg_profiles_path)) or {}).get('aggregators') or []
+AGG_PROFILE_BY_SLUG = {p['slug']: p for p in AGG_PROFILES}
 
 def status(r):
     if r.get('no_public_api'): return 'no-public-api'
@@ -972,203 +978,294 @@ def vendor_body(x):
     b.append(routes_section(x))
     return '\n'.join(c for c in b if c)
 
-# ---------- ND-20b: Glasser aggregator page mock (slug == 'glasser' only) ----------
-# Reads AGG_PREVIEW['glasser'] (site/data/aggregator-preview.json); falls back
-# to the unchanged agg_body() when the overlay or its preview[] is missing, so
-# no preview is ever invented. example_call is rendered exactly as the
-# overlay string -- never src/aggregators.ts's call_path.
-def glasser_preview_card(item):
-    name, purpose, call = item.get('name'), item.get('purpose'), item.get('example_call')
-    price = item.get('price_on_glasser')
-    links = []
-    listing = item.get('glasser_listing_url')
-    if listing: links.append(f'<a href="{E(listing)}" rel="noopener">Glasser listing</a>')
-    idx = item.get('index_id')
-    if idx and idx in ID_INFO:
-        s, _n = ID_INFO[idx]
-        links.append(f'<a href="/apis/{E(s)}/">Vendor page</a>')
-    elif item.get('vendor_page'):
-        links.append(f'<a href="{E(item["vendor_page"])}" rel="noopener">Vendor docs</a>')
-    if price:
-        head, sep, tail = price.partition(' Up to ')
-        price_html = E(head) + (' · Up to ' + E(tail) if sep else '')
-    else:
-        price_html = '—'
-    return ('<div class="ap-nd20b-preview-card">'
-            f'<h3>{E(name)}</h3><p>{E(purpose)}</p>'
-            f'<pre class="ap-nd20b-call"><code>{E(call) if call else "—"}</code></pre>'
-            f'<p class="ap-nd20b-price">{price_html}</p>'
-            + (f'<p class="ap-nd20b-links">{" · ".join(links)}</p>' if links else '')
-            + '</div>')
+# ---------- ND-23b: aggregator profiles pages (site/data/aggregator-profiles.json) ----------
+# Supersedes the old AGG/routes/aggregators.json-driven agg_body()/
+# agg_index_body() for every /apis/aggregators/ page's HTML. AGG/AGGS/aggs
+# keep doing exactly what they did before this section for everything else
+# (apis.json's `aggregators[]`, llms.txt, the ND-9/ND-12/ND-13 "Also on" /
+# alternatives links on vendor pages) -- none of that changes shape.
+AGG_KIND_LABEL = {'reseller': 'Reseller', 'first-party': 'First-party', 'llm-router': 'LLM router', 'marketplace': 'Marketplace'}
+AGG_BILLING_LABEL = {'prepaid-payg': 'Prepaid / pay-as-you-go', 'subscription': 'Subscription',
+                      'credit-plans': 'Credit plans', 'hybrid': 'Hybrid', 'unknown': 'Unknown'}
+AGG_ACCESS_LABEL = {'api': 'API', 'mcp': 'MCP', 'sdk': 'SDK', 'cli': 'CLI', 'skill': 'Skill',
+                     'web-app': 'Web app', 'connector': 'Connector'}
+AGG_SKILL_TYPE_LABEL = {'installable': 'Installable', 'kit': 'Kit', 'task-page': 'Task page', 'guide': 'Guide'}
+# Payment-rail tags read straight off the data (never a hardcoded slug check
+# in any template function below) -- today's only member flags on-chain USDC
+# billing via the x402 protocol.
+AGG_TAG_LABEL = {'x402-crypto': 'x402 crypto pay'}
 
-def glasser_preview_section(items):
-    return (f'<section class="ap-card ap-nd20b-preview" id="preview"><h2>Preview</h2>'
-            f'<div class="ap-nd20b-preview-grid">{"".join(glasser_preview_card(it) for it in items)}</div></section>')
+def agg_access_list(access):
+    return ', '.join(AGG_ACCESS_LABEL.get(a, a) for a in (access or []))
 
-def glasser_vendor_list_section(a):
-    visible_v = [v for v in a['vendors'] if v['slug'] not in HIDDEN_SLUGS]
-    hidden_n = len(a['vendors']) - len(visible_v)
-    if not visible_v: return ''
-    hidden_note = (f' {hidden_n} more hidden LLM vendor{"" if hidden_n == 1 else "s"} routed here '
-                   f'{"is" if hidden_n == 1 else "are"} not shown by default.') if hidden_n else ''
-    items = ''.join(f'<li class="ap-item" data-q="{E((v["name"] + " " + v["category"]).lower())}">'
-                    f'<a href="/apis/{E(v["slug"])}/"><span class="ap-name">{E(v["name"])}</span>'
-                    f'<span class="ap-cat">{E(v["category"])}</span>'
-                    f'<span class="ap-sum">{E(v["price_text"] or "No price confirmed")}'
-                    f'{" · e.g. " + E(v["example_endpoint"]) if v.get("example_endpoint") else ""}</span></a></li>'
-                    for v in visible_v)
-    return (f'<section class="ap-nd20b-fulllist" id="all-vendors"><h2 class="ap-h2">All vendors routed through {E(a["name"])} ({len(visible_v)})</h2>'
-            f'<p class="ap-note">Prices are the cheapest listing we read on this gateway for that vendor on {E(a["checked_date"])}. '
-            f'Open a vendor page for the side-by-side route table.{hidden_note}</p>'
-            '<form class="ap-filters" role="search" onsubmit="return false">'
-            '<label>Search <input id="ap-nd20b-q" type="search" placeholder="e.g. search, email, weather" autocomplete="off"></label></form>'
-            f'<p class="ap-count" id="ap-nd20b-count" aria-live="polite">{len(visible_v)} shown</p>'
-            f'<ul class="ap-list" id="ap-nd20b-list">{items}</ul>'
-            '<script>(function(){var q=document.getElementById(\'ap-nd20b-q\'),n=document.getElementById(\'ap-nd20b-count\'),'
-            'li=[].slice.call(document.querySelectorAll(\'#ap-nd20b-list .ap-item\'));'
-            'function f(){var t=q.value.trim().toLowerCase(),k=0;li.forEach(function(e){var ok=!t||e.dataset.q.indexOf(t)>-1;e.hidden=!ok;if(ok)k++});n.textContent=k+\' shown\'}'
-            'q.addEventListener(\'input\',f);f();})();</script></section>')
+# A trailing parenthetical aside on a size_claim value (e.g. glasser's
+# providers: '100+ (derived: 6 shown + "103 more" in the data-sources nav)')
+# is real detail, not noise -- but it reads badly jammed into a card/compare-
+# table cell, so it's trimmed off there and surfaced as a title="" tooltip on
+# the detail page instead (Eng review: cards/table must stay concise).
+AGG_SIZE_ASIDE = re.compile(r'^(.*?)\s*\(([^()]*)\)\s*$')
+# A value that is nothing but a bare number (treg's providers: '140+', o11's
+# tools: '8,416', ...) needs the generic label appended so it reads as a
+# fact, not a floating number; a value that already names itself (glasser's
+# tools: '2,000+ endpoints', api-market's providers: '1,330+ APIs & AI
+# Models') must NOT get a second, redundant label appended after it (Eng
+# review: 'tools' value showing as '...endpoints tools').
+AGG_SIZE_BARE_NUMBER = re.compile(r'^[\d,]+\+?$')
 
-def glasser_agg_body(a, ov):
-    meta = ('<span class="ap-badge ap-shelved-badge">Shelved</span>' if a['visibility'] == 'hidden' else '')
-    b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> <a href="/apis/aggregators/">Aggregators</a></nav>',
-         f'<h1 class="ap-title">{E(a["name"])}</h1>',
-         f'<p class="ap-meta">{meta} <span>Updated {E(a["checked_date"])}</span></p>']
-    if a['visibility'] == 'hidden': b.append(shelved_notice(a.get('collection_scope'), a.get('visibility_note')))
-    purpose = ov.get('purpose')
-    if purpose: b.append(purpose_section(purpose))
-    elif a['what_it_is']: b.append(f'<p class="ap-lede">{E(a["what_it_is"])}</p>')
-    b.append('<section class="ap-card ap-caution"><h2>Before you route through this</h2>'
-             '<p>SkeletonKey lists aggregator gateways as directory entries, not as a recommended access layer. '
-             'A gateway holds one key that stands in for many vendors; keeping your own account and key with each '
-             'vendor keeps you in control of your own data, limits and billing. '
-             '<a href="/#install">Register locally with SkeletonKey</a> instead where you can &mdash; the details '
-             'below are what we read on this gateway\'s own pages, for reference.</p></section>')
-    if not a['verified']: b.append('<section class="ap-card"><h2>Not confirmed</h2><p>We could not read this gateway\'s own pages as of the last updated date, so nothing below is confirmed. Treat it as a lead.</p></section>')
-    b.append(use_when_section(ov.get('use_when')))
-    b.append(glasser_preview_section(ov['preview']))
-    au = a['auth']
-    hdr = au.get('header') or ''
-    if hdr.startswith('query:'): auth = f'Query parameter <code>{E(hdr[6:])}</code>'
-    elif hdr: auth = f'<code>{E(hdr)}: {E(au.get("format") or "{key}")}</code>'
-    else: auth = 'No key (open endpoint)' if a['slug'] == 'agentic-market' else 'Not confirmed'
-    s = a['signup']
-    buttons = ''
-    if a.get('docs_url'): buttons += f'<a class="btn btn-secondary" href="{E(a["docs_url"])}" rel="noopener">Official docs</a>'
-    if s.get('url'): buttons += f'<a class="btn btn-primary" href="{E(s["url"])}" rel="noopener">Sign up</a>'
-    b.append('<section class="ap-card"><h2>Connect</h2><dl class="ap-dl">'
-             f'<dt>Site</dt><dd>{"<a href=\""+E(a["url"])+"\" rel=\"noopener\">"+E(a["url"])+"</a>" if a.get("url") else "—"}</dd>'
-             f'<dt>API base URL</dt><dd>{"<code>"+E(a["api_base_url"])+"</code>" if a.get("api_base_url") else "Not confirmed"}</dd>'
-             f'<dt>Auth</dt><dd>{auth}</dd>'
-             f'<dt>Catalog size claimed</dt><dd>{E(a["provider_count_claimed"] or "—")}</dd></dl>'
-             + (f'<div class="ap-nd20b-btnrow">{buttons}</div>' if buttons else '') + '</section>')
-    b.append('<section class="ap-card"><h2>Sign up</h2><dl class="ap-dl">'
-             f'<dt>Methods</dt><dd>{E(", ".join(s["methods"])) if s["methods"] else "No account needed"}</dd>'
-             f'<dt>Signup page</dt><dd>{"<a href=\""+E(s["url"])+"\" rel=\"noopener\">"+E(s["url"])+"</a>" if s.get("url") else "—"}</dd>'
-             f'<dt>Card required</dt><dd>{yn(s["requires_card"])}</dd>'
-             f'<dt>Free credit or trial</dt><dd>{E(a["free_credit"] or "None stated")}</dd></dl></section>')
-    b.append('<section class="ap-card"><h2>Billing</h2><dl class="ap-dl">'
-             f'<dt>Payment model</dt><dd>{E(", ".join(a["payment_model"]) or "—")}</dd>'
-             f'<dt>How it bills</dt><dd>{E(a["billing_model"] or "Not confirmed")}</dd>'
-             f'<dt>Payment methods</dt><dd>{E(", ".join(a["payment_methods"]) or "—")}</dd>'
-             f'<dt>Fees stated</dt><dd>{E(a["fee_or_markup_policy"] or "None stated")}</dd>'
-             f'<dt>Rate limits</dt><dd>{E(a["rate_limits"] or "None published")}</dd>'
-             f'<dt>Pricing page</dt><dd>{"<a href=\""+E(a["pricing_url"])+"\" rel=\"noopener\">"+E(a["pricing_url"])+"</a>" if a.get("pricing_url") else "—"}</dd></dl></section>')
-    if a['vendors']:
-        sec = glasser_vendor_list_section(a)
-        if sec:
-            b.append(sec)
-        else:
-            hidden_n = len(a['vendors'])
-            b.append(f'<section class="ap-card"><h2>Vendors routed through it</h2><p>{hidden_n} vendor{"" if hidden_n == 1 else "s"} routed here are hidden LLM entries, not shown by default.</p></section>')
-    else:
-        b.append(f'<section class="ap-card"><h2>Vendors routed through it</h2><p>None of the {len(rows)} vendors in our index are listed for this gateway yet.</p></section>')
-    if a['sources']: b.append('<section class="ap-card"><h2>Sources</h2><ul class="ap-src">' + ''.join(f'<li><a href="{E(u)}" rel="noopener nofollow">{E(u)}</a></li>' for u in a['sources']) + '</ul></section>')
+def agg_size_part(value):
+    """One size_claim.providers/tools string -> (display core, aside-or-None)."""
+    m = AGG_SIZE_ASIDE.match(value)
+    return (m.group(1).strip(), m.group(2)) if m else (value.strip(), None)
+
+def agg_size_text(size_claim, with_asides=False):
+    """Concise 'N providers · M endpoints'-style line for cards/compare table.
+    with_asides=True additionally returns the list of trimmed parentheticals,
+    for the detail page's title="" tooltip -- never shown inline there."""
+    if not size_claim:
+        return (None, []) if with_asides else None
+    bits, asides = [], []
+    for key, label in (('providers', 'providers'), ('tools', 'tools')):
+        v = size_claim.get(key)
+        if not v:
+            continue
+        core, aside = agg_size_part(v)
+        if AGG_SIZE_BARE_NUMBER.match(core):
+            core = f'{core} {label}'
+        bits.append(core)
+        if aside:
+            asides.append(aside)
+    text = ' · '.join(bits) if bits else None
+    return (text, asides) if with_asides else text
+
+def agg_vendor_stated(url, checked):
+    """'vendor-stated' as a link to the source, plus the checked date -- every
+    claim-derived number on a card or detail page is labeled this way, never
+    shown as a bare SkeletonKey fact."""
+    link = f'<a href="{E(url)}" rel="noopener nofollow">vendor-stated</a>' if url_ok(url) else 'vendor-stated'
+    return f'{link}, checked {E(checked)}' if checked else link
+
+def agg_skills_count(p):
+    st = p.get('skills_total')
+    if st and isinstance(st.get('count'), int): return st['count']
+    return len(p.get('skills') or [])
+
+def agg_tag_badges(p):
+    return ''.join(f'<span class="ap-agg-tag">{E(AGG_TAG_LABEL.get(t, t))}</span>' for t in (p.get('tags') or []))
+
+def agg_card(p):
+    size = p.get('size_claim')
+    size_text = agg_size_text(size) or 'Scale not stated'
+    size_src = (f' <span class="ap-agg-factsrc">({agg_vendor_stated(size["source"], size.get("checked"))})</span>'
+                if size else '')
+    billing = p['billing']
+    skills_n = agg_skills_count(p)
+    # No outer <a> wrapping the whole card: the Scale row already carries a
+    # real <a> (the vendor-stated source link) and nested <a>s are invalid
+    # HTML -- browsers silently close/reopen anchors to recover, which
+    # fragments this exact <dl> into several disconnected links and breaks
+    # the card's layout (found in Eng review). Only the name is a real link;
+    # `.ap-agg-card-link::after` stretches it to cover the whole card (CSS),
+    # and the Scale row's own link sits above that overlay via z-index.
+    return (f'<li class="ap-agg-card" data-kind="{E(p["kind"])}" data-skills="{1 if skills_n else 0}">'
+            f'<h3><a class="ap-agg-card-link" href="/apis/aggregators/{E(p["slug"])}/">{E(p["name"])}</a> '
+            f'{agg_tag_badges(p)}<span class="ap-agg-kind">{E(AGG_KIND_LABEL.get(p["kind"], p["kind"]))}</span></h3>'
+            f'<p class="ap-agg-oneliner">{E(p["one_liner"])}</p>'
+            '<dl class="ap-agg-facts">'
+            f'<dt>Scale</dt><dd>{E(size_text)}{size_src}</dd>'
+            f'<dt>Billing</dt><dd>{E(AGG_BILLING_LABEL.get(billing["model"], billing["model"]))}</dd>'
+            f'<dt>Access</dt><dd>{E(agg_access_list(p["access"]))}</dd>'
+            f'<dt>Skills</dt><dd>{skills_n} skill{"" if skills_n == 1 else "s"}</dd>'
+            '</dl></li>')
+
+def agg_compact_row(p):
+    skills_n = agg_skills_count(p)
+    return (f'<li class="ap-agg-compact-row" data-kind="{E(p["kind"])}" data-skills="{1 if skills_n else 0}">'
+            f'<a href="/apis/aggregators/{E(p["slug"])}/"><span class="ap-name">{E(p["name"])} {agg_tag_badges(p)}</span>'
+            f'<span class="ap-cat">{E(AGG_KIND_LABEL.get(p["kind"], p["kind"]))}</span>'
+            f'<span class="ap-sum">{E(brief(p["one_liner"], 160))}</span></a></li>')
+
+def agg_skills_band(profiles):
+    """Up to 4 tiles for aggregators with at least one packaged skill, ranked
+    by their own skills_total (or len(skills) when no total is stated)."""
+    withskills = [p for p in profiles if p.get('skills')]
+    if not withskills: return ''
+    withskills.sort(key=agg_skills_count, reverse=True)
+    tiles = []
+    for p in withskills[:4]:
+        skills = p['skills']
+        example = next((s for s in skills if s.get('highlight')), skills[0])
+        n = agg_skills_count(p)
+        tiles.append('<div class="ap-agg-skilltile">'
+                     f'<p class="ap-agg-skilltile-vendor">{E(p["name"])}</p>'
+                     f'<p class="ap-agg-skilltile-kind">{E(AGG_KIND_LABEL.get(p["kind"], p["kind"]))}</p>'
+                     f'<p class="ap-agg-skilltile-count">{n}</p>'
+                     f'<p class="ap-agg-skilltile-example">{E(example["name"])}{" — " + E(example["blurb"]) if example.get("blurb") else ""}</p>'
+                     f'<a class="ap-agg-skilltile-link" href="/apis/aggregators/{E(p["slug"])}/#skills">See skills ↗</a>'
+                     '</div>')
+    return (f'<section class="ap-agg-skillsband"><div class="ap-agg-skillsband-inner">'
+            f'<p class="ap-agg-sectionlabel">Skills &amp; packaged workflows</p>'
+            f'<div class="ap-agg-skilltiles">{"".join(tiles)}</div></div></section>')
+
+AGG_COMPARE_ROWS = [
+    ('Kind', lambda p: AGG_KIND_LABEL.get(p['kind'], p['kind'])),
+    ('Billing', lambda p: AGG_BILLING_LABEL.get(p['billing']['model'], p['billing']['model'])),
+    ('Access', lambda p: agg_access_list(p['access']) or 'unknown'),
+    ('Skills', lambda p: str(agg_skills_count(p))),
+    ('Scale', lambda p: agg_size_text(p.get('size_claim')) or 'not stated'),
+    ('Auth', lambda p: brief(p['auth'], 40)),
+]
+
+def agg_compare_table(profiles):
+    thead = '<tr><th scope="col">Gateway</th>' + ''.join(f'<th scope="col">{E(label)}</th>' for label, _ in AGG_COMPARE_ROWS) + '</tr>'
+    # data-label on every <td>: below 640px this table collapses into
+    # stacked blocks (the sitewide .ap-table mobile pattern, see apis.css's
+    # `@media (max-width: 639px)` rules -- same one `.ap-routes` already
+    # relies on), and td::before reads the label from this attribute.
+    rows = ''.join(
+        f'<tr><th scope="row"><a href="/apis/aggregators/{E(p["slug"])}/">{E(p["name"])}</a></th>'
+        + ''.join(f'<td data-label="{E(label)}">{E(fn(p))}</td>' for label, fn in AGG_COMPARE_ROWS) + '</tr>'
+        for p in profiles)
+    return (f'<div class="ap-scroll ap-agg-comparewrap"><table class="ap-table ap-agg-compare">'
+            f'<thead>{thead}</thead><tbody>{rows}</tbody></table></div>')
+
+def agg_chip_filters(profiles):
+    kinds = sorted({p['kind'] for p in profiles})
+    chips = ''.join(f'<button type="button" class="ap-agg-chip" data-filter="kind:{E(k)}">{E(AGG_KIND_LABEL.get(k, k))}</button>' for k in kinds)
+    if any(p.get('skills') for p in profiles):
+        chips += '<button type="button" class="ap-agg-chip" data-filter="skills">Has skills</button>'
+    return (f'<div class="ap-agg-chiprow" id="ap-agg-chips" role="group" aria-label="Filter aggregators">'
+            f'<button type="button" class="ap-agg-chip active" data-filter="all">All</button>{chips}</div>')
+
+AGG_CHIP_SCRIPT = ('<script>(function(){var row=document.getElementById("ap-agg-chips");if(!row)return;'
+                    'var items=[].slice.call(document.querySelectorAll("[data-kind]"));'
+                    'row.addEventListener("click",function(e){var b=e.target.closest(".ap-agg-chip");if(!b)return;'
+                    '[].slice.call(row.querySelectorAll(".ap-agg-chip")).forEach(function(x){x.classList.remove("active")});'
+                    'b.classList.add("active");var f=b.getAttribute("data-filter");'
+                    'items.forEach(function(it){var show=f==="all"||(f==="skills"?it.dataset.skills==="1":it.dataset.kind===f.slice(5));'
+                    'it.hidden=!show});});})();</script>')
+
+def agg_index_body(profiles):
+    visible = [p for p in profiles if not p.get('hidden')]
+    hidden = [p for p in profiles if p.get('hidden')]
+    featured = [p for p in visible if p.get('featured')]
+    rest = [p for p in visible if not p.get('featured')]
+    rest.sort(key=lambda p: p['name'].lower())
+    use_compact = len(visible) >= 10
+    cards = featured if use_compact else visible
+    compact = rest if use_compact else []
+    b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> Aggregators</nav>',
+         '<h1 class="ap-title">Aggregator gateways</h1>',
+         f'<p class="ap-lede">{len(visible)} directory entries that resell or index other vendors\' tools and data behind '
+         f'one account, one key and one balance -- compared here on scale, billing, access and packaged skills. '
+         f'Machine-readable: <a href="/apis.json">/apis.json</a>.</p>',
+         '<p class="ap-note">These are directory entries, not a recommended way to connect: a gateway key stands in for '
+         'many vendors at once. <a href="/#install">Register locally with SkeletonKey</a> and keep your own account and '
+         'key with each vendor where you can.</p>',
+         agg_chip_filters(visible),
+         f'<ul class="ap-agg-grid">{"".join(agg_card(p) for p in cards)}</ul>',
+         agg_skills_band(visible),
+         agg_compare_table(visible)]
+    if compact:
+        b.append(f'<h2 class="ap-h2">More gateways ({len(compact)})</h2>'
+                 f'<ul class="ap-list ap-agg-compactlist">{"".join(agg_compact_row(p) for p in compact)}</ul>')
+    if hidden:
+        items = ''.join(agg_compact_row(p) for p in hidden)
+        b.append(f'<details class="ap-agg-hiddendetails"><summary>Show LLM routers ({len(hidden)})</summary>'
+                 f'<ul class="ap-list ap-agg-compactlist">{items}</ul></details>')
+    b.append(AGG_CHIP_SCRIPT)
     return '\n'.join(c for c in b if c)
 
-def agg_body(a):
-    if a['slug'] == 'glasser':
-        ov = AGG_PREVIEW.get('glasser') or {}
-        if ov.get('preview'):
-            return glasser_agg_body(a, ov)
-    meta = ('<span class="ap-badge ap-shelved-badge">Shelved</span>' if a['visibility'] == 'hidden' else '')
-    b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> <a href="/apis/aggregators/">Aggregators</a></nav>',
-         f'<h1 class="ap-title">{E(a["name"])}</h1>',
-         f'<p class="ap-meta">{meta} <span>Updated {E(a["checked_date"])}</span></p>']
-    if a['visibility'] == 'hidden': b.append(shelved_notice(a.get('collection_scope'), a.get('visibility_note')))
-    if a['what_it_is']: b.append(f'<p class="ap-lede">{E(a["what_it_is"])}</p>')
-    # ND-9: a directory entry, not a recommended way to connect -- said up
-    # front on every aggregator page, not only the ones whose own `what_it_is`
-    # text happens to mention it.
-    b.append('<section class="ap-card ap-caution"><h2>Before you route through this</h2>'
-             '<p>SkeletonKey lists aggregator gateways as directory entries, not as a recommended access layer. '
-             'A gateway holds one key that stands in for many vendors; keeping your own account and key with each '
-             'vendor keeps you in control of your own data, limits and billing. '
-             '<a href="/#install">Register locally with SkeletonKey</a> instead where you can &mdash; the details '
-             'below are what we read on this gateway\'s own pages, for reference.</p></section>')
-    if not a['verified']: b.append('<section class="ap-card"><h2>Not confirmed</h2><p>We could not read this gateway\'s own pages as of the last updated date, so nothing below is confirmed. Treat it as a lead.</p></section>')
-    au = a['auth']
-    hdr = au.get('header') or ''
-    if hdr.startswith('query:'): auth = f'Query parameter <code>{E(hdr[6:])}</code>'
-    elif hdr: auth = f'<code>{E(hdr)}: {E(au.get("format") or "{key}")}</code>'
-    else: auth = 'No key (open endpoint)' if a['slug'] == 'agentic-market' else 'Not confirmed'
-    b.append('<section class="ap-card"><h2>Connect</h2><dl class="ap-dl">'
-             f'<dt>Site</dt><dd>{"<a href=\""+E(a["url"])+"\" rel=\"noopener\">"+E(a["url"])+"</a>" if a.get("url") else "—"}</dd>'
-             f'<dt>API base URL</dt><dd>{"<code>"+E(a["api_base_url"])+"</code>" if a.get("api_base_url") else "Not confirmed"}</dd>'
-             f'<dt>Auth</dt><dd>{auth}</dd>'
-             f'<dt>Docs</dt><dd>{"<a href=\""+E(a["docs_url"])+"\" rel=\"noopener\">"+E(a["docs_url"])+"</a>" if a.get("docs_url") else "—"}</dd>'
-             f'<dt>Catalog size claimed</dt><dd>{E(a["provider_count_claimed"] or "—")}</dd></dl></section>')
-    s = a['signup']
-    b.append('<section class="ap-card"><h2>Sign up</h2><dl class="ap-dl">'
-             f'<dt>Methods</dt><dd>{E(", ".join(s["methods"])) if s["methods"] else "No account needed"}</dd>'
-             f'<dt>Signup page</dt><dd>{"<a href=\""+E(s["url"])+"\" rel=\"noopener\">"+E(s["url"])+"</a>" if s.get("url") else "—"}</dd>'
-             f'<dt>Card required</dt><dd>{yn(s["requires_card"])}</dd>'
-             f'<dt>Free credit or trial</dt><dd>{E(a["free_credit"] or "None stated")}</dd></dl></section>')
-    b.append('<section class="ap-card"><h2>Billing</h2><dl class="ap-dl">'
-             f'<dt>Payment model</dt><dd>{E(", ".join(a["payment_model"]) or "—")}</dd>'
-             f'<dt>How it bills</dt><dd>{E(a["billing_model"] or "Not confirmed")}</dd>'
-             f'<dt>Payment methods</dt><dd>{E(", ".join(a["payment_methods"]) or "—")}</dd>'
-             f'<dt>Fees stated</dt><dd>{E(a["fee_or_markup_policy"] or "None stated")}</dd>'
-             f'<dt>Rate limits</dt><dd>{E(a["rate_limits"] or "None published")}</dd>'
-             f'<dt>Pricing page</dt><dd>{"<a href=\""+E(a["pricing_url"])+"\" rel=\"noopener\">"+E(a["pricing_url"])+"</a>" if a.get("pricing_url") else "—"}</dd></dl></section>')
-    if a['vendors']:
-        # ND-9b: hidden LLM vendors are left off this list by default (listing
-        # surface, same rule as the /apis/ index) -- noted as a count, not deleted;
-        # their routes and apis.json's own vendor_count still carry them unfiltered.
-        visible_v = [v for v in a['vendors'] if v['slug'] not in HIDDEN_SLUGS]
-        hidden_n = len(a['vendors']) - len(visible_v)
-        hidden_note = f' {hidden_n} more hidden LLM vendor{"" if hidden_n == 1 else "s"} routed here {"is" if hidden_n == 1 else "are"} not shown by default.' if hidden_n else ''
-        if visible_v:
-            li = ''.join(f'<li><a href="/apis/{E(v["slug"])}/"><span class="ap-name">{E(v["name"])}</span>'
-                         f'<span class="ap-cat">{E(v["category"])}</span>'
-                         f'<span class="ap-sum">{E(v["price_text"] or "No price confirmed")}'
-                         f'{" · e.g. "+E(v["example_endpoint"]) if v.get("example_endpoint") else ""}</span></a></li>' for v in visible_v)
-            b.append(f'<h2 class="ap-h2">Vendors routed through {E(a["name"])} ({len(visible_v)})</h2>'
-                     f'<p class="ap-note">Prices are the cheapest listing we read on this gateway for that vendor on {E(a["checked_date"])}. Open a vendor page for the side-by-side route table.{hidden_note}</p>'
-                     f'<ul class="ap-list">{li}</ul>')
-        else:
-            b.append(f'<section class="ap-card"><h2>Vendors routed through it</h2><p>{hidden_n} vendor{"" if hidden_n == 1 else "s"} routed here are hidden LLM entries, not shown by default.</p></section>')
-    else:
-        b.append(f'<section class="ap-card"><h2>Vendors routed through it</h2><p>None of the {len(rows)} vendors in our index are listed for this gateway yet.</p></section>')
-    if a['sources']: b.append('<section class="ap-card"><h2>Sources</h2><ul class="ap-src">' + ''.join(f'<li><a href="{E(u)}" rel="noopener nofollow">{E(u)}</a></li>' for u in a['sources']) + '</ul></section>')
-    return '\n'.join(b)
+def agg_representative_tools_section(p):
+    reps = p.get('representative_tools') or []
+    if not reps:
+        return '<section class="ap-card" id="tools"><h2>Representative tools</h2><p>No tool with a public price was found on this gateway\'s own pages yet.</p></section>'
+    items = ''.join(
+        f'<li class="ap-agg-tool"><p class="ap-agg-tool-head"><strong>{E(r["name"])}</strong> '
+        f'<span class="ap-agg-tool-price">{E(r["price"]["text"])}</span></p>'
+        f'<p class="ap-agg-tool-action">{E(r["action"])}</p>'
+        f'<p class="ap-agg-tool-group">{E(r["group"])}</p></li>'
+        for r in reps)
+    return f'<section class="ap-card" id="tools"><h2>Representative tools</h2><ul class="ap-agg-tools">{items}</ul></section>'
 
-def agg_index_body(aggs_list):
-    li = ''.join(f'<li><a href="/apis/aggregators/{E(a["slug"])}/"><span class="ap-name">{E(a["name"])}</span>'
-                 f'<span class="ap-cat">{a["vendor_count"]} vendor{"" if a["vendor_count"] == 1 else "s"} routed'
-                 f'{" · "+E(", ".join(a["payment_model"])) if a["payment_model"] else ""}</span>'
-                 f'<span class="ap-sum">{E(brief(a["what_it_is"], 180))}</span></a></li>' for a in aggs_list)
-    nv = sum(1 for a in aggs_list if a['verified'])
-    return (f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> Aggregators</nav>'
-            f'<h1 class="ap-title">Aggregator gateways</h1>'
-            f'<p class="ap-lede">{len(aggs_list)} gateways that resell or index other vendors\' APIs behind one account, one key and one balance. '
-            f'Each vendor page lists its routes side by side so you can see what a gateway gives up in coverage. '
-            f'Machine-readable: <a href="/apis.json">/apis.json</a>.</p>'
-            f'<p class="ap-note">These are directory entries, not a recommended way to connect: a gateway key stands in for many vendors at once. '
-            f'<a href="/#install">Register locally with SkeletonKey</a> and keep your own account and key with each vendor where you can.</p>'
-            f'<ul class="ap-list">{li}</ul>'
-            f'<p class="ap-small">Payment model tokens come from our own reading of each gateway\'s billing pages: '
-            f'<code>prepaid_credits</code>, <code>payg</code>, <code>subscription</code>, <code>x402</code>, <code>no_account</code>.</p>')
+def agg_skills_section(p):
+    skills = p.get('skills') or []
+    st = p.get('skills_total')
+    parts = ['<section class="ap-card" id="skills"><h2>Skills &amp; packaged workflows</h2>']
+    if not skills:
+        parts.append('<p>No packaged skills published for this gateway.</p>')
+    else:
+        items = ''.join(
+            f'<li class="ap-agg-skill{" ap-agg-skill-highlight" if s.get("highlight") else ""}">'
+            f'<p class="ap-agg-skill-head"><strong>{E(s["name"])}</strong> <span class="ap-agg-skill-type">{E(AGG_SKILL_TYPE_LABEL.get(s["type"], s["type"]))}</span></p>'
+            f'<p>{E(s["blurb"])}</p><a href="{E(s["url"])}" rel="noopener">Open ↗</a></li>'
+            for s in skills)
+        parts.append(f'<ul class="ap-agg-skills">{items}</ul>')
+        if st and isinstance(st.get('count'), int) and st['count'] > len(skills):
+            parts.append(f'<p class="ap-note">{st["count"]} skills total ({agg_vendor_stated(st.get("source"), st.get("checked"))}); {len(skills)} shown above.</p>')
+    parts.append('</section>')
+    return ''.join(parts)
+
+def agg_connect_section(p):
+    billing = p['billing']
+    free_start = billing.get('free_start')
+    return ('<section class="ap-card" id="connect"><h2>Connect</h2><dl class="ap-dl">'
+            f'<dt>Site</dt><dd><a href="{E(p["url"])}" rel="noopener">{E(p["url"])}</a></dd>'
+            f'<dt>Auth</dt><dd>{E(p["auth"])}</dd>'
+            f'<dt>Access</dt><dd>{E(agg_access_list(p["access"]))}</dd>'
+            f'<dt>Billing</dt><dd>{E(billing["summary"])}</dd>'
+            + (f'<dt>Free to start</dt><dd>{E(free_start)}</dd>' if free_start else '')
+            + '</dl><div class="ap-nd20b-btnrow">'
+            f'<a class="btn btn-primary" href="{E(p["url"])}" rel="noopener">Visit site</a></div></section>')
+
+def agg_compare_line(p, profiles):
+    others = [o for o in profiles if o['slug'] != p['slug']]
+    n = agg_skills_count(p)
+    counts = sorted(agg_skills_count(o) for o in others) if others else [0]
+    median = counts[len(counts) // 2] if counts else 0
+    reps_n = len(p.get('representative_tools') or [])
+    billing_label = AGG_BILLING_LABEL.get(p['billing']['model'], p['billing']['model'])
+    return (f'<p class="ap-agg-compareline">Of the {len(profiles)} aggregators in this directory, {E(p["name"])} lists '
+            f'{n} skill{"" if n == 1 else "s"} (directory median {median}) and {reps_n} priced representative tool'
+            f'{"" if reps_n == 1 else "s"}, billed {E(billing_label.lower())}.</p>')
+
+def agg_sources_section(p):
+    sources = []
+    seen = set()
+    def add(url, checked):
+        if url_ok(url) and url not in seen:
+            seen.add(url)
+            sources.append((url, checked))
+    size = p.get('size_claim')
+    if size: add(size.get('source'), size.get('checked'))
+    add(p['billing'].get('source'), p['billing'].get('checked'))
+    st = p.get('skills_total')
+    if st: add(st.get('source'), st.get('checked'))
+    for r in (p.get('representative_tools') or []):
+        add(r.get('source'), r.get('checked'))
+    if not sources:
+        return ''
+    items = ''.join(f'<li><a href="{E(u)}" rel="noopener nofollow">{E(u)}</a>{" — checked " + E(c) if c else ""}</li>' for u, c in sources)
+    return f'<section class="ap-card" id="sources"><h2>Sources</h2><ul class="ap-src">{items}</ul></section>'
+
+def agg_detail_body(p, profiles):
+    size = p.get('size_claim')
+    size_text, size_asides = agg_size_text(size, with_asides=True)
+    size_title = f' title="{E("; ".join(size_asides))}"' if size_asides else ''
+    b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> <a href="/apis/aggregators/">Aggregators</a></nav>',
+         f'<h1 class="ap-title">{E(p["name"])}</h1>',
+         f'<p class="ap-meta"><span class="ap-badge">{E(AGG_KIND_LABEL.get(p["kind"], p["kind"]))}</span>{agg_tag_badges(p)}</p>',
+         f'<p class="ap-lede">{E(p["one_liner"])}</p>',
+         '<dl class="ap-dl ap-agg-herofacts">'
+         + (f'<dt>Scale</dt><dd><span{size_title}>{E(size_text)}</span> ({agg_vendor_stated(size["source"], size.get("checked"))})</dd>' if size_text else '')
+         + f'<dt>Billing</dt><dd>{E(AGG_BILLING_LABEL.get(p["billing"]["model"], p["billing"]["model"]))}</dd>'
+         + f'<dt>Access</dt><dd>{E(agg_access_list(p["access"]))}</dd>'
+         + f'<dt>Skills</dt><dd>{agg_skills_count(p)}</dd></dl>',
+         agg_skills_section(p),
+         agg_representative_tools_section(p),
+         agg_connect_section(p),
+         agg_compare_line(p, profiles),
+         agg_sources_section(p)]
+    return '\n'.join(c for c in b if c)
 
 out = os.path.join(OUT_ROOT, 'apis'); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
 shutil.copy(os.path.join(ROOT, 'scripts', 'apis.css'), os.path.join(out, 'apis.css'))
@@ -1184,12 +1281,25 @@ for x in ALL_ROWS:
         desc, extra_head, body_class = (x.get('summary') or x['name'])[:155], (NOINDEX if x['visibility'] == 'hidden' else ''), ''
     open(os.path.join(out, x['slug'], 'index.html'), 'w').write(
         page(title, desc, f'/apis/{x["slug"]}/', vendor_body(x), extra_head=extra_head, body_class=body_class))
+# ND-23b: every /apis/aggregators/ page (index + one per slug) is now driven
+# by AGG_PROFILES (site/data/aggregator-profiles.json), the section's single
+# source of truth -- not `aggs` (still used for apis.json/llms.txt only, see
+# below). AGG_VISIBLE_PROFILES excludes `hidden` rows from the index/compare
+# surfaces the same way `rows`/`VISIBLE_AGGS` already exclude the LLM set-aside
+# elsewhere; today no profile has hidden=true (flatkey/eden-ai were flipped to
+# false 2026-12-05), so that branch renders nothing until a future row sets it.
+AGG_VISIBLE_PROFILES = [p for p in AGG_PROFILES if not p.get('hidden')]
 os.makedirs(os.path.join(out, 'aggregators'))
-open(os.path.join(out, 'aggregators', 'index.html'), 'w').write(page('Aggregator gateways — SkeletonKey API index', f'{len(VISIBLE_AGGS)} API aggregator gateways compared on signup, payment, vendor key and coverage.', '/apis/aggregators/', agg_index_body(VISIBLE_AGGS)))
-for a in aggs:
-    os.makedirs(os.path.join(out, 'aggregators', a['slug']))
-    open(os.path.join(out, 'aggregators', a['slug'], 'index.html'), 'w').write(
-        page(f'{a["name"]} — aggregator gateway — SkeletonKey', (a['what_it_is'] or a['name'])[:155], f'/apis/aggregators/{a["slug"]}/', agg_body(a), extra_head=NOINDEX if a['visibility'] == 'hidden' else ''))
+open(os.path.join(out, 'aggregators', 'index.html'), 'w').write(
+    page('Aggregator gateways — SkeletonKey API index',
+         f'{len(AGG_VISIBLE_PROFILES)} API aggregator gateways compared on scale, billing, access and packaged skills.',
+         '/apis/aggregators/', agg_index_body(AGG_PROFILES)))
+for p in AGG_PROFILES:
+    os.makedirs(os.path.join(out, 'aggregators', p['slug']))
+    open(os.path.join(out, 'aggregators', p['slug'], 'index.html'), 'w').write(
+        page(f'{p["name"]} — aggregator gateway — SkeletonKey', p['one_liner'][:155],
+             f'/apis/aggregators/{p["slug"]}/', agg_detail_body(p, AGG_VISIBLE_PROFILES),
+             extra_head=NOINDEX if p.get('hidden') else ''))
 
 cats = sorted({x['category'] for x in rows})
 cnt = {s: sum(x['status'] == s for x in rows) for s in STATUSES}
