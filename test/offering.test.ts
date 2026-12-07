@@ -760,6 +760,24 @@ ${offeringBlock}`;
     expect(ok.out).not.toMatch(/connect\.base_url/);
   });
 
+  it("rejects connect.base_url with a space embedded in the host (EB-10 verify bug 1: urlsplit doesn't strip it, unlike TS's URL parser)", () => {
+    const target = write(
+      row(`    offering:
+      summary: "Fine."
+      categories: ["llm"]
+      connect:
+        base_url: "https://x .test"
+`),
+    );
+    for (const env of [{}, noYaml()]) {
+      const result = run(target, env);
+      expect(result.code, JSON.stringify(env)).toBe(1);
+      // Same message as the http:// case above -- not endpoints[].base_url's
+      // "expected no query string, fragment, credentials or whitespace".
+      expect(result.out).toMatch(/connect\.base_url: expected an absolute https URL with a host/);
+    }
+  });
+
   it("rejects more than the capped number of highlights", () => {
     const highlights = Array.from(
       { length: HIGHLIGHTS_MAX + 1 },

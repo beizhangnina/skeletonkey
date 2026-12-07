@@ -1011,8 +1011,13 @@ def is_https_base_url(v):
     `endpoints[].base_url` (ND-16-merge). Named apart from the unrelated,
     pre-existing `is_https_url` (aggregator-profiles url/source checks,
     regex-based) above -- same name once shadowed it and silently disabled
-    those checks."""
-    if not isinstance(v, str):
+    those checks.
+
+    The explicit `\\s` check matters: `urlsplit` only strips tab/CR/LF (the
+    CVE-2022-0391 fix), not a literal space, so "https://x .test" would
+    otherwise parse to a truthy (but bogus) hostname "x .test" and pass --
+    same guard `check_endpoint_base_url` already has for endpoints[].base_url."""
+    if not isinstance(v, str) or re.search(r'\s', v):
         return False
     parts = urlsplit(v)
     return parts.scheme == 'https' and bool(parts.hostname)
