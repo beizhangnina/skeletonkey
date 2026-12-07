@@ -1085,7 +1085,15 @@ export function validateApis(input: unknown, options: ValidateApisOptions = {}):
 
     for (const field of URL_FIELDS) {
       const value = entry[field];
-      if (value !== null && value !== undefined && !(typeof value === "string" && isHttpUrl(value))) {
+      if (value === null || value === undefined) continue;
+      // EB-9: base_url carries the credential at request time, so it is
+      // https-only -- signup_url/key_page_url (human-facing pages) keep the
+      // permissive http(s) rule.
+      if (field === "base_url") {
+        if (!(typeof value === "string" && isHttpsUrl(value))) {
+          errors.push(`${at}.${field}: expected an absolute https URL with a host`);
+        }
+      } else if (!(typeof value === "string" && isHttpUrl(value))) {
         errors.push(`${at}.${field}: expected an http(s) URL or null`);
       }
     }
@@ -1217,6 +1225,21 @@ function isHttpUrl(value: string): boolean {
   try {
     const url = new URL(value);
     return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * EB-9: like `isHttpUrl`, but https-only -- for the two `base_url` fields that
+ * carry credentials at request time (`entries[].base_url`, `connect.base_url`),
+ * where `http://` would send them in cleartext. Same rule `checkEndpointBaseUrl`
+ * already applies to `endpoints[].base_url` (ND-16-merge).
+ */
+function isHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname !== "";
   } catch {
     return false;
   }
@@ -1556,8 +1579,11 @@ function validateOfferingConnect(errors: string[], at: string, value: unknown): 
     if (!known.has(key)) errors.push(`${field}.${key}: unknown field`);
   }
   const base = raw["base_url"];
-  if (base !== null && base !== undefined && !(typeof base === "string" && isHttpUrl(base))) {
-    errors.push(`${field}.base_url: expected an http(s) URL or null`);
+  // EB-9: https-only, same rule and message as entries[].base_url and
+  // endpoints[].base_url (ND-16-merge) -- connect.base_url carries the
+  // credential at request time too.
+  if (base !== null && base !== undefined && !(typeof base === "string" && isHttpsUrl(base))) {
+    errors.push(`${field}.base_url: expected an absolute https URL with a host`);
   }
   const auth = raw["auth"];
   if (auth !== null && auth !== undefined) {

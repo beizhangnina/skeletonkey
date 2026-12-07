@@ -204,7 +204,7 @@ describe("the offering block (Layer 1)", () => {
 
   it("validates connect: a real base URL, an enum auth, and a {key} template", () => {
     expect(check(offering({ connect: { base_url: "ftp://vendor.test" } })).join(" ")).toMatch(
-      /connect\.base_url: expected an http\(s\) URL or null/,
+      /connect\.base_url: expected an absolute https URL with a host/,
     );
     expect(check(offering({ connect: { auth: "magic" } })).join(" ")).toMatch(
       /connect\.auth: expected one of api_key \| bearer/,
@@ -219,6 +219,15 @@ describe("the offering block (Layer 1)", () => {
     ).toMatch(/connect\.auth_format: must contain the \{key\} placeholder/);
     expect(check(offering({ connect: { auth_format: "Bearer {key}" } })).join(" ")).toMatch(
       /connect\.auth_header: required when auth_format is set/,
+    );
+  });
+
+  it("rejects connect.base_url over http:// and accepts https:// (EB-9: the credential is injected at request time)", () => {
+    expect(check(offering({ connect: { base_url: "http://api.vendor.test" } })).join(" ")).toMatch(
+      /connect\.base_url: expected an absolute https URL with a host/,
+    );
+    expect(check(offering({ connect: { base_url: "https://api.vendor.test" } })).join(" ")).not.toMatch(
+      /connect\.base_url/,
     );
   });
 
@@ -722,6 +731,33 @@ ${offeringBlock}`;
       expect(result.out).toMatch(/catalog_url: expected an http\(s\) URL or null/);
       expect(result.out).toMatch(/verified_date: required when verified_url is set/);
     }
+  });
+
+  it("rejects connect.base_url over http:// and accepts https:// (EB-9: the credential is injected at request time)", () => {
+    const target = write(
+      row(`    offering:
+      summary: "Fine."
+      categories: ["llm"]
+      connect:
+        base_url: "http://api.vendor.test"
+`),
+    );
+    for (const env of [{}, noYaml()]) {
+      const result = run(target, env);
+      expect(result.code, JSON.stringify(env)).toBe(1);
+      expect(result.out).toMatch(/connect\.base_url: expected an absolute https URL with a host/);
+    }
+
+    const okTarget = write(
+      row(`    offering:
+      summary: "Fine."
+      categories: ["llm"]
+      connect:
+        base_url: "https://api.vendor.test"
+`),
+    );
+    const ok = run(okTarget);
+    expect(ok.out).not.toMatch(/connect\.base_url/);
   });
 
   it("rejects more than the capped number of highlights", () => {

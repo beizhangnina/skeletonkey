@@ -1004,6 +1004,17 @@ def is_url(v):
     return isinstance(v, str) and bool(URL.match(v))
 
 
+def is_https_url(v):
+    """EB-9: like `is_url`, but https-only -- for `connect.base_url`, which
+    carries the credential at request time, where `http://` would send it in
+    cleartext. Same rule `check_endpoint_base_url` already applies to
+    `endpoints[].base_url` (ND-16-merge)."""
+    if not isinstance(v, str):
+        return False
+    parts = urlsplit(v)
+    return parts.scheme == 'https' and bool(parts.hostname)
+
+
 def flag(errs, where, key, v):
     """Tri-state: True, False, or None for `nobody checked`."""
     if v is not None and not isinstance(v, bool):
@@ -1147,8 +1158,8 @@ def check_offering(errs, where, off):
             for k in conn:
                 if k not in CONNECT_KEYS:
                     errs.append('%s.%s: unknown field' % (cat, k))
-            if conn.get('base_url') is not None and not is_url(conn.get('base_url')):
-                errs.append('%s.base_url: expected an http(s) URL or null' % cat)
+            if conn.get('base_url') is not None and not is_https_url(conn.get('base_url')):
+                errs.append('%s.base_url: expected an absolute https URL with a host' % cat)
             auth = conn.get('auth')
             if auth is not None and auth not in CONNECT_AUTH_KINDS:
                 errs.append('%s.auth: expected one of %s or null'
