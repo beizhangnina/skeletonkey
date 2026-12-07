@@ -107,16 +107,6 @@ def vendor_collection(r):
     note = ov.get('visibility_note') if ov.get('visibility_note') is not None else r.get('visibility_note')
     return scope, visibility, note
 
-AGGS = json.load(open(os.path.join(RDIR, 'aggregators.json'))) + EXTRA_AGGREGATORS
-for _a in AGGS:
-    _ov = AGGREGATOR_OVERRIDES.get(_a['slug']) or {}
-    _a['collection_scope'] = 'aggregator'
-    _a['visibility'] = _ov.get('visibility') or 'listed'
-    _a['visibility_note'] = _ov.get('visibility_note')
-AGG = {a['slug']: a for a in AGGS}
-SRC_MAP = {'glasser': 'glasser', 'monid': 'monid', 'flatkey': 'flatkey', 'apify': 'apify-store', 'rapidapi': 'rapidapi'}
-KEY_UNKNOWN = {'apify-store', 'rapidapi'}   # third-party listings: we did not confirm whether a vendor key is needed
-
 # ND-23b: site/data/aggregator-profiles.json (ND-23a) is now the single
 # source of truth for every /apis/aggregators/ page's content (hero, skills,
 # representative tools, Connect, compare line, Sources) -- it supersedes the
@@ -137,6 +127,21 @@ AGG_PROFILE_BY_SLUG = {p['slug']: p for p in AGG_PROFILES}
 # aggregator_page/page fields for the same slugs (that system is otherwise
 # unrelated to AGG_PROFILES; it only shares slugs by coincidence).
 AGG_HIDDEN_SLUGS = {p['slug'] for p in AGG_PROFILES if p.get('hidden')}
+
+AGGS = json.load(open(os.path.join(RDIR, 'aggregators.json'))) + EXTRA_AGGREGATORS
+for _a in AGGS:
+    _ov = AGGREGATOR_OVERRIDES.get(_a['slug']) or {}
+    _a['collection_scope'] = 'aggregator'
+    # EB-10: a slug hidden in the profile directory (AGG_HIDDEN_SLUGS, e.g.
+    # flatkey) has no page to list, so apis.json must call it visibility=hidden
+    # too -- not just null out `page` -- otherwise the listing contract
+    # (effectiveVisibility / validate.py) still treats it as listed. The
+    # override channel can still supply a visibility_note either way.
+    _a['visibility'] = 'hidden' if _a['slug'] in AGG_HIDDEN_SLUGS else (_ov.get('visibility') or 'listed')
+    _a['visibility_note'] = _ov.get('visibility_note')
+AGG = {a['slug']: a for a in AGGS}
+SRC_MAP = {'glasser': 'glasser', 'monid': 'monid', 'flatkey': 'flatkey', 'apify': 'apify-store', 'rapidapi': 'rapidapi'}
+KEY_UNKNOWN = {'apify-store', 'rapidapi'}   # third-party listings: we did not confirm whether a vendor key is needed
 
 def status(r):
     if r.get('no_public_api'): return 'no-public-api'

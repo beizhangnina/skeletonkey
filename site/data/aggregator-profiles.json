@@ -661,7 +661,7 @@
         "representative_tools"
       ],
       "notes": [
-        "kind=llm-router (model routing + GPU rental); tool catalog is a secondary, plan-gated add-on. PM rule hides llm-router by default -- Bei made an explicit exception here, so hidden=false.",
+        "kind=llm-router; tool catalog is a secondary, plan-gated add-on. PM rule hides llm-router by default; hidden=true (Bei, 2026-12-06): not onboarding Flatkey, not a priority tool.",
         "Tool catalog needs a Pro-tier top-up to view; PM will verify its contents with Bei's login."
       ]
     },

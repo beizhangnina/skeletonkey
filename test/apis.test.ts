@@ -292,6 +292,28 @@ describe("auth fields", () => {
     expect(joined).toContain("entries[0].human_steps");
   });
 
+  it("rejects base_url over http:// and accepts https:// (EB-9: it carries the credential at request time)", () => {
+    const http = validateApis({
+      version: 1,
+      entries: [entry({ base_url: "http://api.example.com" })],
+    });
+    expect(http.errors.join("\n")).toContain(
+      "entries[0].base_url: expected an absolute https URL with a host",
+    );
+    const https = validateApis({
+      version: 1,
+      entries: [entry({ base_url: "https://api.example.com" })],
+    });
+    expect(https.errors.join("\n")).not.toContain("entries[0].base_url");
+    // signup_url/key_page_url (human-facing pages) keep the permissive
+    // http(s) rule -- only base_url (the credential's destination) tightened.
+    const signupHttp = validateApis({
+      version: 1,
+      entries: [entry({ signup_url: "http://app.example.com/signup" })],
+    });
+    expect(signupHttp.errors.join("\n")).not.toContain("entries[0].signup_url");
+  });
+
   it("rejects email_only_signup: true alongside a card or phone requirement", () => {
     const card = validateApis({
       version: 1,

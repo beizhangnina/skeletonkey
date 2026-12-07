@@ -14,7 +14,10 @@ import {
 } from "../src/secrets/types.js";
 
 const CARD = "4242424242424242";
-const CVV = "321";
+// A non-hex-digit char (hex is 0-9a-f) means CVV can never collide with a
+// PopupRegistry id (`sec_` + random hex) or an ISO timestamp, so the
+// "value never leaks" assertions below can't flake on a random match.
+const CVV = "3n1";
 const PASSWORD = "generated-FAKE-password-canary";
 const OTP = "483920";
 
