@@ -173,6 +173,16 @@ describe("hidden rows: noindex, excluded from listing/sitemap/llms.txt", () => {
     expect(fs.existsSync(path.join(outDir, "apis", "aggregators", "coldiq"))).toBe(false);
   });
 
+  it("flatkey (hidden in aggregator-profiles.json, ND-25/EB-10) is visibility=hidden in apis.json, not just page=null", () => {
+    const aggregators = (apisJson as unknown as { aggregators?: { slug: string; visibility: string; page: string | null }[] })
+      .aggregators ?? [];
+    const flatkey = aggregators.find((a) => a.slug === "flatkey");
+    expect(flatkey).toBeDefined();
+    expect(flatkey?.visibility).toBe("hidden");
+    expect(flatkey?.page).toBeNull();
+    expect(fs.existsSync(path.join(outDir, "apis", "aggregators", "flatkey"))).toBe(false);
+  });
+
   it("every hidden row in apis.json is absent from sitemap.xml and llms.txt; no listed row is missing", () => {
     const hiddenSlugs = apisJson.apis.filter((r) => (r as { visibility: string }).visibility === "hidden")
       .map((r) => r.slug as string);
