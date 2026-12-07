@@ -255,24 +255,54 @@
    `data-copy` attribute still carries the complete "METHOD https://host/path"
    text (see TINYFISH_COPY_SCRIPT), so what gets pasted into a terminal is
    unchanged. */
-/* Round 3 fix: with table-layout: fixed, percentage <col> widths are
-   resolved against the table's box, but in practice Chrome still lets a
-   nowrap/inline-flex cell's intrinsic min-content redistribute width away
-   from other columns at render time (verified: computed <col> width and the
-   actual <td> box width diverge even though every cell has overflow:
-   hidden). Pixel/rem <col> widths that sum to exactly the table's own
-   min-width remove the ambiguity the percentage math left for the browser
-   to "helpfully" resolve by content -- there is no leftover space to
-   redistribute, so every column renders at exactly its declared width. */
-.ap-nd26 .ap-nd26-eptable { width: 100%; table-layout: fixed; min-width: 60.5rem; }
-.ap-nd26 .ap-nd26-col-fn { width: 14rem; }
-.ap-nd26 .ap-nd26-col-call { width: 20.5rem; }
-.ap-nd26 .ap-nd26-col-price { width: 9.5rem; }
-.ap-nd26 .ap-nd26-col-limit { width: 10.5rem; }
-.ap-nd26 .ap-nd26-col-docs { width: 6rem; }
+/* Round 3 fix (still applies <900px, see the max-width: 899px block below):
+   with table-layout: fixed, percentage <col> widths are resolved against the
+   table's box, but in practice Chrome still lets a nowrap/inline-flex cell's
+   intrinsic min-content redistribute width away from other columns at render
+   time. Pixel/rem <col> widths that sum to exactly the table's own min-width
+   remove that ambiguity -- there is no leftover space to redistribute, so
+   every column renders at exactly its declared width. That min-width made
+   the table wider than the main column at every desktop size, though, which
+   is exactly what a fixed min-width + horizontal scroll is for below 900px:
+   Round 4 fix moves it into the mobile-only block and gives >=900px (where
+   .ap-nd26-main is the fluid grid track, not the whole viewport) its own
+   fluid, scroll-free column widths instead. */
+.ap-nd26 .ap-nd26-eptable { width: 100%; table-layout: fixed; }
 .ap-nd26 .ap-nd26-eptable td, .ap-nd26 .ap-nd26-eptable th { overflow: hidden; }
-.ap-nd26 .ap-nd26-eptable td:nth-child(3) { font-weight: 600; white-space: nowrap; }
+/* Round 4 fix: nowrap on Price clipped "$0.002 per minute" to "$0.002 per
+   minut" the moment table-layout: fixed made its column narrower than the
+   text -- wrapping (the default) lets it break onto a second line instead. */
+.ap-nd26 .ap-nd26-eptable td:nth-child(3) { font-weight: 600; }
+.ap-nd26 .ap-nd26-eptable td:nth-child(4) { font-size: var(--f--2); line-height: var(--lh-micro); overflow-wrap: break-word; }
 .ap-nd26 .ap-nd26-eptable td:nth-child(5) { white-space: nowrap; }
+
+/* Round 4 fix: below 900px .ap-nd26-main is full-width (single-column
+   layout, see the min-width: 900px block near the bottom), so the old fixed
+   widths + min-width: 60.5rem scroll table is still the right call here.
+   At >=900px .ap-nd26-main is a fluid 1fr grid track next to a 23rem sticky
+   sidebar -- on a 1280px screen that resolves to roughly 680-760px, well
+   under 60.5rem (968px), which is why Limit and Docs were scrolled out of
+   view and Price got clipped: the table never actually fit the column it
+   was laid out in. Dropping the min-width and switching <col> widths to
+   percentages (summing to 100%) lets the table size itself to whatever the
+   main column actually is, with Price/Limit wrapping (see above) instead of
+   overflowing. */
+@media (max-width: 899px) {
+  .ap-nd26 .ap-nd26-eptable { min-width: 60.5rem; }
+  .ap-nd26 .ap-nd26-col-fn { width: 14rem; }
+  .ap-nd26 .ap-nd26-col-call { width: 20.5rem; }
+  .ap-nd26 .ap-nd26-col-price { width: 9.5rem; }
+  .ap-nd26 .ap-nd26-col-limit { width: 10.5rem; }
+  .ap-nd26 .ap-nd26-col-docs { width: 6rem; }
+}
+@media (min-width: 900px) {
+  .ap-nd26 .ap-nd26-eptable { min-width: 0; }
+  .ap-nd26 .ap-nd26-col-fn { width: 24%; }
+  .ap-nd26 .ap-nd26-col-call { width: 26%; }
+  .ap-nd26 .ap-nd26-col-price { width: 14%; }
+  .ap-nd26 .ap-nd26-col-limit { width: 22%; }
+  .ap-nd26 .ap-nd26-col-docs { width: 14%; }
+}
 .ap-nd26 .ap-nd26-eptable tr.ap-nd26-grouprow th {
   background: var(--accent-wash); color: var(--accent); font-family: var(--font-display); font-weight: 400;
   font-size: var(--f-1); text-align: left; padding: var(--s-75) var(--s-100); border-top: 1px solid var(--border-strong);

@@ -228,19 +228,6 @@ describe("375px: table scrolls horizontally in its own container, chosen over st
 });
 
 describe("endpoint table columns stay fixed-width under real content (Round 3 fixes for Bug 1 + Bug 2)", () => {
-  it("every .ap-nd26-col-* width is an absolute length (rem/px), not a percentage", () => {
-    // Percentages on <col> left table-layout: fixed's column-width
-    // resolution ambiguous in practice (verified: computed <col> widths
-    // diverged from the table's % math once real content was involved).
-    // Absolute lengths that sum to the table's own min-width remove that
-    // ambiguity entirely.
-    for (const col of ["fn", "call", "price", "limit", "docs"]) {
-      const m = apisCss.match(new RegExp(`\\.ap-nd26-col-${col} \\{ width: ([^;]+); \\}`));
-      expect(m, col).toBeTruthy();
-      expect(m![1], col).toMatch(/^[\d.]+(rem|px)$/);
-    }
-  });
-
   it("the eptable and every cell clip overflow instead of painting into the next column (Bug 1)", () => {
     expect(apisCss).toMatch(/\.ap-nd26-eptable td, \.ap-nd26 \.ap-nd26-eptable th \{ overflow: hidden; \}/);
   });
@@ -253,6 +240,68 @@ describe("endpoint table columns stay fixed-width under real content (Round 3 fi
   it("Function/Limit text can break words, so a too-narrow column wraps instead of overflowing", () => {
     expect(apisCss).toMatch(/\.ap-nd26-fn-name \{[^}]*overflow-wrap:\s*break-word/);
     expect(apisCss).toMatch(/\.ap-nd26-fn-line \{[^}]*overflow-wrap:\s*break-word/);
+  });
+});
+
+describe("endpoint table: desktop fits the main column with no scroll, mobile keeps the wide scrollable table (Round 4 fix)", () => {
+  function mediaBlock(css: string, query: string): string {
+    const at = css.indexOf(query);
+    expect(at, query).toBeGreaterThan(-1);
+    const braceAt = css.indexOf("{", at);
+    let depth = 0;
+    for (let i = braceAt; i < css.length; i++) {
+      if (css[i] === "{") depth++;
+      else if (css[i] === "}") {
+        depth--;
+        if (depth === 0) return css.slice(braceAt + 1, i);
+      }
+    }
+    throw new Error(`unterminated media block for ${query}`);
+  }
+
+  it("has no unconditional (or desktop-only) min-width on .ap-nd26-eptable -- the old 60.5rem forced a scrollbar on every desktop width", () => {
+    const unconditional = apisCss.slice(0, apisCss.indexOf("@media (max-width: 899px)"));
+    expect(unconditional).toMatch(/\.ap-nd26-eptable \{[^}]*\}/);
+    expect(unconditional).not.toMatch(/\.ap-nd26-eptable \{[^}]*min-width/);
+  });
+
+  it("at >=900px (the two-column breakpoint), the eptable drops its min-width and sizes columns by percentage summing to 100%", () => {
+    const block = mediaBlock(apisCss, "@media (min-width: 900px)");
+    const eptableRule = block.match(/\.ap-nd26-eptable \{[^}]*\}/);
+    if (block.includes("ap-nd26-eptable")) {
+      expect(eptableRule, "eptable rule inside min-width: 900px").toBeTruthy();
+      expect(eptableRule![0]).toMatch(/min-width:\s*0/);
+    }
+    let total = 0;
+    for (const col of ["fn", "call", "price", "limit", "docs"]) {
+      const m = block.match(new RegExp(`\\.ap-nd26-col-${col} \\{ width: ([\\d.]+)%; \\}`));
+      expect(m, col).toBeTruthy();
+      total += Number(m![1]);
+    }
+    expect(total).toBe(100);
+  });
+
+  it("below 900px, the eptable keeps the old 60.5rem min-width and absolute (rem/px) column widths so it scrolls instead of squeezing", () => {
+    const block = mediaBlock(apisCss, "@media (max-width: 899px)");
+    expect(block).toMatch(/\.ap-nd26-eptable \{ min-width: 60\.5rem; \}/);
+    for (const col of ["fn", "call", "price", "limit", "docs"]) {
+      const m = block.match(new RegExp(`\\.ap-nd26-col-${col} \\{ width: ([^;]+); \\}`));
+      expect(m, col).toBeTruthy();
+      expect(m![1], col).toMatch(/^[\d.]+(rem|px)$/);
+    }
+  });
+
+  it("Price can wrap onto a second line instead of being clipped (no more nowrap on the Price column)", () => {
+    const priceRule = apisCss.match(/\.ap-nd26-eptable td:nth-child\(3\) \{[^}]*\}/);
+    expect(priceRule).toBeTruthy();
+    expect(priceRule![0]).not.toMatch(/white-space:\s*nowrap/);
+  });
+
+  it("Limit uses the micro font size and can break words", () => {
+    const limitRule = apisCss.match(/\.ap-nd26-eptable td:nth-child\(4\) \{[^}]*\}/);
+    expect(limitRule).toBeTruthy();
+    expect(limitRule![0]).toMatch(/font-size:\s*var\(--f--2\)/);
+    expect(limitRule![0]).toMatch(/overflow-wrap:\s*break-word/);
   });
 });
 
