@@ -124,7 +124,6 @@
    New classes only, prefixed ap-nd20b- -- no existing rule above is changed,
    and apis.css?v=3 is not bumped, so this file's content can grow without
    changing the <link> on every other generated page. ---------- */
-.ap-nd20b-purpose strong { color: var(--meta); font-weight: 600; margin-right: var(--s-75); text-transform: uppercase; font-size: var(--f--2); letter-spacing: .04em; vertical-align: middle; }
 .ap-nd20b-cards { display: grid; gap: var(--s-200); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin-top: var(--s-200); }
 .ap-nd20b-product { border: 1px solid var(--border); border-radius: var(--r-base); padding: var(--s-200); background: var(--surface); }
 .ap-nd20b-product h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--f-1); margin: 0 0 var(--s-100); }
@@ -140,15 +139,12 @@
 .ap-nd20b-links a { color: var(--accent); margin-right: var(--s-100); }
 .ap-nd20b-fulllist { margin-top: var(--s-300); max-width: 68rem; }
 
-/* ---------- ND-20c: eptable rebalanced from 6 columns to 4 (Capability/Call/
-   Price/Docs) -- the section/table containers (.ap-nd20b-calls, .ap-nd20b-account)
-   are untouched; only the inner <table> moved from ap-nd20b-eptable to
-   ap-nd20c-eptable since every column rule changed shape. Capability and Call
-   each carry a second line (Does / Limit) as a block child, so vertical-align:
-   top (inherited from .ap-table) keeps every row's first line level. Single
-   breakpoint at 768px, matching the spec's desktop/mobile split. */
-.ap-nd20c-does { display: block; color: var(--muted); margin-top: var(--s-50); }
-.ap-nd20c-limit { display: block; color: var(--meta); font-size: var(--f--2); margin-top: var(--s-50); }
+/* ap-nd20c-docs: the only ND-20c survivor -- still emitted by
+   build_apis.py's ep_docs_cell() for TinyFish's Docs cells. The rest of the
+   ND-20c eptable (Capability/Call/Price/Docs, 6->4 columns) and the whole
+   ND-22 disclosure-list redesign were both superseded by ND-26's single
+   catalog table below and are gone -- grep confirmed neither class is
+   emitted by build_apis.py nor present in any generated page anymore. */
 .ap-nd20c-docs {
   display: inline-block;
   padding: var(--s-25) var(--s-75);
@@ -160,68 +156,6 @@
   text-decoration: none;
 }
 .ap-nd20c-docs:hover { border-color: var(--accent); }
-
-@media (min-width: 768px) {
-  .ap-nd20c-eptable { width: 100%; table-layout: fixed; }
-  .ap-nd20c-eptable col:nth-child(1) { width: 38%; }
-  .ap-nd20c-eptable col:nth-child(2) { width: 36%; }
-  .ap-nd20c-eptable col:nth-child(3) { width: 16%; }
-  .ap-nd20c-eptable col:nth-child(4) { width: 10%; }
-  .ap-nd20c-eptable th:nth-child(3), .ap-nd20c-eptable td:nth-child(3) { text-align: right; }
-  .ap-nd20c-eptable td:nth-child(3) { font-weight: 600; white-space: nowrap; }
-  .ap-nd20c-eptable td:nth-child(4) { white-space: nowrap; }
-}
-
-/* <768px: eptable rows become stacked cards (same idea as the global
-   @media (max-width: 639px) .ap-table rules above, but eptable-scoped and
-   extended through 767px so 640-767 stacks too, instead of falling back to
-   the global rules' plain label/value grid): Capability full-width, Call
-   full-width, Price+Docs sharing one row. */
-@media (max-width: 767px) {
-  .ap-nd20c-eptable thead {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
-  }
-  .ap-nd20c-eptable, .ap-nd20c-eptable tbody { display: block; }
-  .ap-nd20c-eptable tr {
-    display: flex; flex-wrap: wrap; column-gap: var(--s-200);
-    border: 1px solid var(--border); border-radius: var(--r-base);
-    padding: var(--s-100) var(--s-200); margin: 0 0 var(--s-100);
-  }
-  .ap-nd20c-eptable tr:last-child { margin-bottom: 0; }
-  .ap-nd20c-eptable td {
-    display: block; flex: 1 1 100%; border-top: 0; padding: var(--s-50) 0;
-  }
-  .ap-nd20c-eptable td::before { content: none; }
-  .ap-nd20c-eptable td:nth-child(3), .ap-nd20c-eptable td:nth-child(4) { flex: 0 1 auto; }
-}
-
-/* ---------- ND-22: TinyFish-only sample redesign of "What you can call"
-   (o11 recs 1/3/4/5). Every rule below is scoped under body.ap-nd22, a class
-   only the TinyFish page carries (see build_apis.py's `page(body_class=...)`),
-   so no other of the 176 generated vendor pages is affected -- apis.css?v=3
-   is not bumped. List-like hierarchy (name + price on one line, a quieter
-   one-liner under it, Call/Limit/Docs behind a native <details>) in place of
-   the old 4-column ap-nd20c-eptable grid; .ap-nd20b-account (dashed border)
-   is reused as-is for the secondary Account section. */
-.ap-nd22 .ap-nd22-group { margin: 0 0 var(--s-300); }
-.ap-nd22 .ap-nd22-group:last-child { margin-bottom: 0; }
-.ap-nd22 .ap-nd22-grouptitle { font-family: var(--font-display); font-weight: 400; font-size: var(--f-1); margin: 0 0 var(--s-50); }
-.ap-nd22 .ap-nd22-groupline { font-size: var(--f--1); color: var(--meta); margin: 0 0 var(--s-100); }
-.ap-nd22 .ap-nd22-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-100); }
-.ap-nd22 .ap-nd22-row { border: 1px solid var(--border); border-radius: var(--r-base); padding: var(--s-100) var(--s-200); }
-.ap-nd22 .ap-nd22-rowtop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-200); }
-.ap-nd22 .ap-nd22-name { font-family: var(--font-display); font-size: var(--f-1); }
-.ap-nd22 .ap-nd22-price { font-weight: 600; white-space: nowrap; }
-.ap-nd22 .ap-nd22-line { font-size: var(--f-0); color: var(--muted); line-height: var(--lh-body); margin: var(--s-75) 0 0; max-width: 52rem; }
-.ap-nd22 .ap-nd22-detail { margin-top: var(--s-100); }
-.ap-nd22 .ap-nd22-detail summary { font-size: var(--f--1); color: var(--accent); cursor: pointer; }
-.ap-nd22 .ap-nd22-detail[open] summary { margin-bottom: var(--s-100); }
-.ap-nd22 .ap-nd22-detail .ap-dl { font-size: var(--f--1); }
-
-@media (max-width: 480px) {
-  .ap-nd22 .ap-nd22-rowtop { flex-direction: column; align-items: flex-start; gap: var(--s-50); }
-}
 
 /* ---------- ND-23b: /apis/aggregators/ -- profile-driven directory + detail
    pages (site/data/aggregator-profiles.json). Reuses .ap-card/.ap-title/
@@ -276,4 +210,162 @@
 
 @media (max-width: 480px) {
   .ap-agg-card h3 { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- ND-26: TinyFish hybrid layout -- B's endpoint catalog table
+   (grouped by product, anchor filter tags, no search box/JS) + C's
+   copy-paste prompt and free/paid line + A's sticky Connect card. Scoped
+   under body.ap-nd26 (only the TinyFish page carries this class, replacing
+   ND-22's body.ap-nd22) so no other vendor page is affected; apis.css?v=3's
+   <link> tag on every other page is unchanged even though this file grows. */
+.ap-nd26 .ap-nd26-side { margin: 0 0 var(--s-300); }
+
+/* Round 2 fix 1+2: the prompt card was 340px tall (full-width <pre> clipped
+   to one line, button on its own row, loose padding) and alone pushed the
+   catalog table below the 800px fold. Tightened padding/margins throughout,
+   the <pre> wraps (pre-wrap + anywhere) instead of clipping, and the copy
+   button sits absolutely in the card's top-right corner instead of taking a
+   row of its own. */
+.ap-nd26 .ap-nd26-prompt { padding: var(--s-200); }
+.ap-nd26 .ap-nd26-prompt h2 { font-size: var(--f-0); margin: 0 0 var(--s-100); }
+.ap-nd26 .ap-nd26-prompt .code { position: relative; margin-top: 0; padding: var(--s-100) var(--s-200); }
+.ap-nd26 .ap-nd26-prompt .code pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible;
+  padding-right: 4.5rem; line-height: var(--lh-micro);
+}
+.ap-nd26 .ap-nd26-prompt .code .copy { position: absolute; top: var(--s-100); right: var(--s-100); margin: 0; display: inline-block; }
+.ap-nd26 .ap-nd26-pricenote { font-size: var(--f--2); color: var(--muted); line-height: var(--lh-micro); margin: var(--s-100) 0 0; max-width: 56rem; }
+
+.ap-nd26 .ap-nd26-calls h2 { margin: 0 0 var(--s-100); }
+.ap-nd26 .ap-nd26-filters { display: flex; flex-wrap: wrap; gap: var(--s-75); margin: 0 0 var(--s-200); }
+.ap-nd26 .ap-nd26-filters a {
+  font-family: var(--font-sans); font-size: var(--f--2); font-weight: 600; letter-spacing: .02em;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--meta); text-decoration: none;
+}
+.ap-nd26 .ap-nd26-filters a:hover, .ap-nd26 .ap-nd26-filters a:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+/* Round 2 fix 3+4: one <table> (not one per group) with a <colgroup> fixing
+   column widths up front -- a later <tr><th colspan="5"> group row can't be
+   trusted to seed table-layout: fixed's column widths itself, so the widths
+   live on explicit <col>s instead. Group rows carry the anchor id (spec step
+   5) and scroll-margin-top, styled as a full-width accent divider like B's
+   own tr.v-group. Method+host/path cells show a bold method badge then the
+   host/path with the protocol stripped for display only -- the copy button's
+   `data-copy` attribute still carries the complete "METHOD https://host/path"
+   text (see TINYFISH_COPY_SCRIPT), so what gets pasted into a terminal is
+   unchanged. */
+/* Round 3 fix (still applies <900px, see the max-width: 899px block below):
+   with table-layout: fixed, percentage <col> widths are resolved against the
+   table's box, but in practice Chrome still lets a nowrap/inline-flex cell's
+   intrinsic min-content redistribute width away from other columns at render
+   time. Pixel/rem <col> widths that sum to exactly the table's own min-width
+   remove that ambiguity -- there is no leftover space to redistribute, so
+   every column renders at exactly its declared width. That min-width made
+   the table wider than the main column at every desktop size, though, which
+   is exactly what a fixed min-width + horizontal scroll is for below 900px:
+   Round 4 fix moves it into the mobile-only block and gives >=900px (where
+   .ap-nd26-main is the fluid grid track, not the whole viewport) its own
+   fluid, scroll-free column widths instead. */
+.ap-nd26 .ap-nd26-eptable { width: 100%; table-layout: fixed; }
+.ap-nd26 .ap-nd26-eptable td, .ap-nd26 .ap-nd26-eptable th { overflow: hidden; }
+/* Round 4 fix: nowrap on Price clipped "$0.002 per minute" to "$0.002 per
+   minut" the moment table-layout: fixed made its column narrower than the
+   text -- wrapping (the default) lets it break onto a second line instead. */
+.ap-nd26 .ap-nd26-eptable td:nth-child(3) { font-weight: 600; }
+.ap-nd26 .ap-nd26-eptable td:nth-child(4) { font-size: var(--f--2); line-height: var(--lh-micro); overflow-wrap: break-word; }
+.ap-nd26 .ap-nd26-eptable td:nth-child(5) { white-space: nowrap; }
+
+/* Round 4 fix: below 900px .ap-nd26-main is full-width (single-column
+   layout, see the min-width: 900px block near the bottom), so the old fixed
+   widths + min-width: 60.5rem scroll table is still the right call here.
+   At >=900px .ap-nd26-main is a fluid 1fr grid track next to a 23rem sticky
+   sidebar -- on a 1280px screen that resolves to roughly 680-760px, well
+   under 60.5rem (968px), which is why Limit and Docs were scrolled out of
+   view and Price got clipped: the table never actually fit the column it
+   was laid out in. Dropping the min-width and switching <col> widths to
+   percentages (summing to 100%) lets the table size itself to whatever the
+   main column actually is, with Price/Limit wrapping (see above) instead of
+   overflowing. */
+@media (max-width: 899px) {
+  .ap-nd26 .ap-nd26-eptable { min-width: 60.5rem; }
+  .ap-nd26 .ap-nd26-col-fn { width: 14rem; }
+  .ap-nd26 .ap-nd26-col-call { width: 20.5rem; }
+  .ap-nd26 .ap-nd26-col-price { width: 9.5rem; }
+  .ap-nd26 .ap-nd26-col-limit { width: 10.5rem; }
+  .ap-nd26 .ap-nd26-col-docs { width: 6rem; }
+}
+@media (min-width: 900px) {
+  .ap-nd26 .ap-nd26-eptable { min-width: 0; }
+  .ap-nd26 .ap-nd26-col-fn { width: 24%; }
+  .ap-nd26 .ap-nd26-col-call { width: 26%; }
+  .ap-nd26 .ap-nd26-col-price { width: 14%; }
+  .ap-nd26 .ap-nd26-col-limit { width: 22%; }
+  .ap-nd26 .ap-nd26-col-docs { width: 14%; }
+}
+.ap-nd26 .ap-nd26-eptable tr.ap-nd26-grouprow th {
+  background: var(--accent-wash); color: var(--accent); font-family: var(--font-display); font-weight: 400;
+  font-size: var(--f-1); text-align: left; padding: var(--s-75) var(--s-100); border-top: 1px solid var(--border-strong);
+  scroll-margin-top: var(--s-200); overflow: visible;
+}
+.ap-nd26 .ap-nd26-eptable tr.ap-nd26-grouprow:first-child th { border-top: 0; }
+.ap-nd26 .ap-nd26-fn-name { display: block; font-weight: 600; overflow-wrap: break-word; }
+.ap-nd26 .ap-nd26-fn-line { display: block; font-size: var(--f--2); color: var(--meta); line-height: var(--lh-micro); margin-top: 2px; overflow-wrap: break-word; }
+.ap-nd26 .ap-nd26-callcell { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s-75); min-width: 0; max-width: 100%; }
+.ap-nd26 .ap-nd26-callcell code { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.ap-nd26 .ap-nd26-method { font-weight: 700; color: var(--accent); margin-right: 3px; white-space: nowrap; }
+.ap-nd26 .ap-nd26-url { color: var(--muted); }
+.ap-nd26 .ap-nd26-callcell .copy { display: inline-block; margin: 0; flex: 0 0 auto; }
+
+/* Round 2 fix 6: chose horizontal scroll over stacked cards for <640px (the
+   table stays one real <table>, so group rows don't need separate "is this a
+   data row or a heading row" stacking logic) -- cancels the generic
+   @media (max-width: 639px) .ap-table rules (block rows, data-label pseudo
+   column) for this table specifically, keeping it a real table that
+   overflows its own .ap-scroll wrapper instead of the page. */
+@media (max-width: 639px) {
+  .ap-nd26 .ap-scroll { overflow-x: auto; }
+  /* Round 3 fix (Bug 2 root cause): `tbody { display: table }` (not
+     `table-row-group`) makes the tbody its own ANONYMOUS NESTED table --
+     an independent formatting context that ignores the outer <colgroup>
+     entirely and lays out its rows with automatic (content-based) column
+     widths, which is why Function/Limit got squeezed toward 0 while the
+     nowrap Price/call columns ballooned, regardless of any width fix on
+     <col>. table-row-group keeps it participating in the outer table's
+     own table-layout: fixed sizing. */
+  .ap-nd26 .ap-nd26-eptable { display: table; }
+  .ap-nd26 .ap-nd26-eptable tbody { display: table-row-group; }
+  .ap-nd26 .ap-nd26-eptable thead {
+    position: static; width: auto; height: auto; margin: 0; padding: 0; border: 0;
+    overflow: visible; clip: auto; clip-path: none; white-space: nowrap;
+  }
+  .ap-nd26 .ap-nd26-eptable tr { display: table-row; border: 0; border-radius: 0; padding: 0; margin: 0; }
+  .ap-nd26 .ap-nd26-eptable th, .ap-nd26 .ap-nd26-eptable td { display: table-cell; border-top: 1px solid var(--border); padding: var(--s-75) var(--s-100); }
+  .ap-nd26 .ap-nd26-eptable td::before { content: none; }
+}
+
+/* Round 2 fix 5: Connect card -- label-above-value (A's own pattern) instead
+   of the generic .ap-dl side-by-side grid, whose minmax(8rem,12rem) label
+   column was eating half of what was then a 21rem sidebar and squeezing
+   host/auth values down to ~130px, wrapping them one or two characters at a
+   time. Widened the sidebar to 23rem and stripped the protocol from each
+   host's display text (copy is not offered on these, so there is no
+   paste-ability to preserve -- unlike the call cells above). */
+.ap-nd26 .ap-nd26-side .ap-dl { grid-template-columns: 1fr; gap: var(--s-50) 0; }
+.ap-nd26 .ap-nd26-side .ap-dl dt { margin-top: var(--s-100); }
+.ap-nd26 .ap-nd26-side .ap-dl dt:first-child { margin-top: 0; }
+.ap-nd26 .ap-nd26-hosts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-50); }
+.ap-nd26 .ap-nd26-hosts li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--s-100); }
+.ap-nd26 .ap-nd26-hostname { color: var(--meta); font-size: var(--f--2); }
+.ap-nd26 .ap-nd26-hosts code { font-size: var(--f--2); white-space: nowrap; overflow-wrap: normal; }
+
+/* Two-column layout above 900px: main catalog on the left, Connect sticky on
+   the right. Below 900px the layout stays a plain block, so the aside (DOM
+   order: first) falls right under the header, above the main column --
+   satisfies "Connect card drops under the title at 375px" without a media
+   query of its own. */
+@media (min-width: 900px) {
+  .ap-nd26 .ap-nd26-layout { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: var(--s-300); align-items: start; }
+  .ap-nd26 .ap-nd26-main { grid-column: 1; grid-row: 1; }
+  .ap-nd26 .ap-nd26-side { grid-column: 2; grid-row: 1; margin: 0; position: sticky; top: var(--s-300); }
 }

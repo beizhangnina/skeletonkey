@@ -533,7 +533,7 @@ def page(title, desc, path, body, extra_head='', body_class=''):
 <link rel="preload" href="/fonts/fraunces.woff2?v=4" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope.woff2?v=4" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=7">
-<link rel="stylesheet" href="/apis/apis.css?v=3">
+<link rel="stylesheet" href="/apis/apis.css?v=4">
 <link rel="alternate" type="application/json" href="/apis.json">
 {extra_head}</head>
 <body class="{cls}">
@@ -750,8 +750,12 @@ def register_section(x):
 # rate_limit/kind already ride along with it) and the raw shard row's
 # purpose/use_when (ENTRY_BY_SLUG, never added to the public() dict).
 def purpose_section(purpose):
+    """ND-26: one-line intro under the title/meta row, no label prefix --
+    other vendor pages use x['summary'] the same way (see vendor_body's
+    `ap-lede` paragraph); TinyFish uses the shard's own shorter `purpose`
+    field instead, read straight off the raw row, never invented."""
     if not purpose: return ''
-    return f'<p class="ap-lede ap-nd20b-purpose"><strong>Purpose</strong> {E(purpose)}</p>'
+    return f'<p class="ap-lede">{E(purpose)}</p>'
 
 def use_when_section(items):
     if not items: return ''
@@ -764,9 +768,6 @@ def sources_section(x):
             + ''.join(f'<li><a href="{E(u)}" rel="noopener nofollow">{E(u)}</a></li>' for u in x['sources'])
             + '</ul></section>')
 
-def ep_call_cell(e):
-    return f'<code>{E(e.get("method"))} {E((e.get("base_url") or "") + (e.get("path") or ""))}</code>'
-
 def ep_price_cell(e):
     if e.get('price_usd') is not None and e.get('price_unit'):
         return E(f'{money(e["price_usd"])} {e["price_unit"]}')
@@ -776,15 +777,15 @@ def ep_docs_cell(e):
     return (f'<a class="ap-nd20c-docs" href="{E(e["docs_url"])}" rel="noopener">Docs <span aria-hidden="true">&#8599;</span></a>'
             if e.get('docs_url') else '—')
 
-# ---------- ND-22: TinyFish-only redesign of "What you can call" (o11 recs
-# 1/3/4/5) -- scoped entirely to the slug == 'tinyfish' branch above; no other
-# vendor page calls any function below. One-liners are a small override map
-# keyed by the endpoint's own (product, method, path) identity (unique even
-# where two Browser rows share a product, or Search/Fetch/Browser-create
-# share a path), falling back to the data's own `summary` so nothing here can
-# silently go blank if a row is ever added or reordered upstream. Prices,
-# calls, hosts and docs URLs are read from the same endpoint dict as before --
-# never invented.
+# ---------- ND-26: hybrid redesign (B's catalog table + C's agent prompt and
+# free/paid line + A's sticky Connect card) -- scoped entirely to the slug ==
+# 'tinyfish' branch above; no other vendor page calls any function below.
+# One-liners/row labels are a small override map keyed by the endpoint's own
+# (product, method, path) identity (unique even where two Browser rows share
+# a product, or Search/Fetch/Browser-create share a path), falling back to
+# the data's own `summary` so nothing here can silently go blank if a row is
+# ever added or reordered upstream. Prices, calls, hosts and docs URLs are
+# read from the same endpoint dict as before -- never invented.
 def _ep_key(e): return (e.get('product'), e.get('method'), e.get('path'))
 
 TINYFISH_ONELINERS = {
@@ -805,55 +806,146 @@ TINYFISH_ROW_LABELS = {
     ('Account', 'GET', '/v1/wallet'): 'Account — read wallet',
     ('Account', 'GET', '/usage'): 'Account — usage history',
 }
-# Job groups the data supports (recommendation 3); Account stays its own
-# secondary section below, not a job group (built separately in
-# tinyfish_calls_section_nd22).
-TINYFISH_GROUPS = [
-    ('Search the web', 'Return ranked results for a query.', [('Search', 'GET', '/')]),
-    ('Fetch pages', 'Turn URLs into clean page content.', [('Fetch', 'POST', '/')]),
-    ('Browse & automate', 'Run or manage a live browser session.',
-     [('Agent', 'POST', '/v1/automation/run-sse'), ('Browser', 'POST', '/'), ('Browser', 'DELETE', '/{session_id}')]),
-    ('Monitor for changes', 'Watch a page or topic on a schedule.', [('Monitor', 'POST', '/v1/monitors')]),
-]
+# Filter-tag/anchor order (spec step 5): one group per product, Account last.
+# Built dynamically from whichever products the data actually has (so a future
+# row never silently falls out of both the table and the nav).
+TINYFISH_GROUP_ORDER = ['Search', 'Fetch', 'Agent', 'Browser', 'Monitor', 'Account']
 
-def nd22_row(e):
-    """First view: name, one-liner, price. Call/Limit/Docs sit behind a native
-    <details> disclosure -- no JS, works with the page's existing a11y."""
+def tinyfish_call_cell(e):
+    """Round 2 fix 4: compact 'METHOD host/path' display (protocol stripped,
+    matching B's `api.search.tinyfish.ai/`), with the copy button inline and
+    the *full* 'METHOD https://host/path' text carried in `data-copy` itself
+    (read directly by TINYFISH_COPY_SCRIPT, not reconstructed from the
+    display text) -- so what gets pasted into a terminal is always the
+    complete, correct call, even though the displayed host/path is shorter."""
+    method = e.get('method') or ''
+    host_path = (e.get('base_url') or '') + (e.get('path') or '')
+    full_text = f'{method} {host_path}'.strip()
+    display = re.sub(r'^https?://', '', host_path)
+    return (f'<span class="ap-nd26-callcell"><code><span class="ap-nd26-method">{E(method)}</span>'
+            f'<span class="ap-nd26-url">{E(display)}</span></code>'
+            f'<button class="copy ap-nd26-copybtn" type="button" data-copy="{E(full_text)}" '
+            f'aria-label="Copy {E(full_text)}" aria-live="polite">copy</button></span>')
+
+def tinyfish_row(e):
     label = TINYFISH_ROW_LABELS.get(_ep_key(e)) or e.get('product') or '—'
     line = TINYFISH_ONELINERS.get(_ep_key(e)) or e.get('summary') or '—'
     limit = e.get('rate_limit')
-    detail = f'<dt>Call</dt><dd>{ep_call_cell(e)}</dd>'
-    if limit: detail += f'<dt>Limit</dt><dd>{E(limit)}</dd>'
-    detail += f'<dt>Docs</dt><dd>{ep_docs_cell(e)}</dd>'
-    return (f'<li class="ap-nd22-row">'
-            f'<div class="ap-nd22-rowtop"><span class="ap-nd22-name">{E(label)}</span>'
-            f'<span class="ap-nd22-price">{ep_price_cell(e)}</span></div>'
-            f'<p class="ap-nd22-line">{E(line)}</p>'
-            f'<details class="ap-nd22-detail"><summary>Call, limit &amp; docs</summary>'
-            f'<dl class="ap-dl">{detail}</dl></details></li>')
+    return ('<tr>'
+            f'<td data-label="Function"><span class="ap-nd26-fn-name">{E(label)}</span>'
+            f'<span class="ap-nd26-fn-line">{E(line)}</span></td>'
+            f'<td data-label="Method &amp; host/path">{tinyfish_call_cell(e)}</td>'
+            f'<td data-label="Price">{ep_price_cell(e)}</td>'
+            f'<td data-label="Limit">{E(limit) if limit else "—"}</td>'
+            f'<td data-label="Docs">{ep_docs_cell(e)}</td>'
+            '</tr>')
 
-def nd22_group(title, line, eps):
-    return (f'<div class="ap-nd22-group"><h3 class="ap-nd22-grouptitle">{E(title)}</h3>'
-            f'<p class="ap-nd22-groupline">{E(line)}</p>'
-            f'<ul class="ap-nd22-list">{"".join(nd22_row(e) for e in eps)}</ul></div>')
+def tinyfish_group_row(title):
+    """Round 2 fix 3: a single full-width divider row (`<th colspan="5">`),
+    not a separate table per product -- matches B's `tr.v-group` exactly, and
+    keeps one consistent column grid for the whole catalog instead of each
+    group computing its own. Carries the anchor id the filter tags (spec step
+    5) jump to; `scroll-margin-top` lives on the row in apis.css."""
+    gid = f'group-{title.lower()}'
+    return f'<tr class="ap-nd26-grouprow"><th colspan="5" scope="colgroup" id="{gid}">{E(title)}</th></tr>'
 
-def tinyfish_calls_section_nd22(eps):
-    by_key = {_ep_key(e): e for e in (eps or [])}
-    groups = ''.join(nd22_group(title, line, [by_key[k] for k in keys if k in by_key])
-                      for title, line, keys in TINYFISH_GROUPS if any(k in by_key for k in keys))
-    out = f'<section class="ap-card ap-nd22-calls" id="calls"><h2>What you can call</h2>{groups}</section>'
-    acct = [e for e in (eps or []) if e.get('kind') == 'account']
-    if acct:
-        out += (f'<section class="ap-card ap-nd22-calls ap-nd20b-account" id="account"><h2>Account</h2>'
-                f'<ul class="ap-nd22-list">{"".join(nd22_row(e) for e in acct)}</ul></section>')
-    return out
+def tinyfish_calls_section(eps):
+    by_product = {}
+    for e in (eps or []):
+        key = 'Account' if e.get('kind') == 'account' else e.get('product')
+        if key: by_product.setdefault(key, []).append(e)
+    present = [p for p in TINYFISH_GROUP_ORDER if by_product.get(p)]
+    nav = ''.join(f'<a href="#group-{p.lower()}">{E(p)}</a>' for p in present)
+    hdr = ''.join(f'<th scope="col">{E(c)}</th>' for c in ('Function', 'Method & host/path', 'Price', 'Limit', 'Docs'))
+    cols = ''.join(f'<col class="ap-nd26-col-{c}">' for c in ('fn', 'call', 'price', 'limit', 'docs'))
+    body = ''.join(tinyfish_group_row(p) + ''.join(tinyfish_row(e) for e in by_product[p]) for p in present)
+    table = (f'<div class="ap-scroll"><table class="ap-table ap-nd26-eptable"><colgroup>{cols}</colgroup>'
+             f'<thead><tr>{hdr}</tr></thead><tbody>{body}</tbody></table></div>')
+    return (f'<section class="ap-card ap-nd26-calls" id="calls"><h2>What you can call</h2>'
+            f'<nav class="ap-nd26-filters" aria-label="Jump to a group">{nav}</nav>'
+            f'{table}</section>')
+
+def _join_and(items):
+    items = list(items)
+    if len(items) <= 1: return ''.join(items)
+    return ', '.join(items[:-1]) + ' and ' + items[-1]
+
+def tinyfish_pricing_line(x):
+    """ND-26 step 3: one line on what's free vs metered, built only from
+    endpoints[].price_usd/price_unit (never invented), plus the vendor's own
+    free_tier_note (ND-8 overlay field) for the wallet-credit detail."""
+    by_product, order = {}, []
+    for e in (x.get('endpoints') or []):
+        prod = e.get('product')
+        if not prod or e.get('kind') == 'account' or prod in by_product: continue
+        if e.get('price_usd') is None or not e.get('price_unit'): continue
+        by_product[prod] = e
+        order.append(prod)
+    free = [p for p in order if by_product[p]['price_usd'] == 0]
+    paid = [p for p in order if by_product[p]['price_usd'] > 0]
+    bits = []
+    note = x.get('free_tier_note')
+    if note:
+        bits.append(E(note))
+    elif free:
+        bits.append(f'{_join_and(free)} {"is" if len(free) == 1 else "are"} free within the rate limit below.')
+    if paid:
+        priced = [f'{p} ({money(by_product[p]["price_usd"])} {E(by_product[p]["price_unit"])})' for p in paid]
+        bits.append(f'{_join_and(priced)} {"is" if len(paid) == 1 else "are"} billed per use from the prepaid wallet.')
+    return f'<p class="ap-nd26-pricenote">{" ".join(bits)}</p>' if bits else ''
+
+AGENT_PROMPT_TEXT = ('Use SkeletonKey to call TinyFish for me: register it locally if it is not set up yet, '
+                     'then search the web, fetch a URL, or run a browser agent, whichever fits what I asked.')
+
+def tinyfish_prompt_section(x):
+    return ('<section class="ap-card ap-nd26-prompt"><h2>Copy-paste prompt for your agent</h2>'
+            f'<div class="code"><pre>{E(AGENT_PROMPT_TEXT)}</pre>'
+            '<button class="copy" type="button" data-copy aria-live="polite">copy</button></div>'
+            + tinyfish_pricing_line(x) + '</section>')
+
+# Same copy-button behavior as the homepage's inline script (cycling
+# copy/copied/press ctrl c), emitted here (inside the page body) rather than
+# site/public/index.html's own <script>, so it loads only on this one vendor
+# page. Two text sources: a non-empty `data-copy="..."` value is copied
+# as-is (the call cells use this, so the copied text -- full method + host +
+# path -- can differ from the shorter, protocol-stripped text shown on
+# screen); a bare `data-copy` (empty value, the prompt button) falls back to
+# the element right before the button, same as before.
+TINYFISH_COPY_SCRIPT = '''<script>
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      if (!text) {
+        var holder = btn.previousElementSibling;
+        text = holder ? holder.textContent.trim() : '';
+      }
+      var done = function (ok) {
+        btn.textContent = ok ? 'copied' : 'press ctrl c';
+        btn.dataset.state = ok ? 'done' : '';
+        setTimeout(function () { btn.textContent = 'copy'; btn.dataset.state = ''; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        done(false);
+      }
+    });
+  });
+})();
+</script>'''
 
 def tinyfish_hosts_dl(eps):
     """ND-20b review: TinyFish has no single base URL -- each product's host
     comes straight from its endpoint.base_url (never the vendor-level overlay
     base_url, which is wrong for every product but Agent/Monitor). Grouped by
     host, in first-seen order, so Agent and Monitor (same host) collapse to
-    one line."""
+    one line. Round 2 fix 5: one host per line (label above/beside a short,
+    protocol-stripped value) instead of the old `label: <code>full URL</code>`
+    single line, which wrapped character-by-character once the sidebar's
+    label column left the value only ~130px -- see tinyfish_connect_section
+    and apis.css's `.ap-nd26-side .ap-dl` override."""
     order, host_products = [], {}
     for e in eps or []:
         if e.get('kind') == 'account': continue
@@ -862,8 +954,12 @@ def tinyfish_hosts_dl(eps):
         if host not in host_products: host_products[host] = []; order.append(host)
         if prod not in host_products[host]: host_products[host].append(prod)
     if not order: return '<dt>Hosts</dt><dd>—</dd>'
-    lines = [f'{E(" & ".join(host_products[h]))}: <code>{E(h)}</code>' for h in order]
-    return f'<dt>Hosts</dt><dd>{"<br>".join(lines)}</dd>'
+    items = ''.join(
+        f'<li><span class="ap-nd26-hostname">{E(" & ".join(host_products[h]))}</span>'
+        f'<code>{E(re.sub(r"^https?://", "", h))}</code></li>'
+        for h in order
+    )
+    return f'<dt>Hosts</dt><dd><ul class="ap-nd26-hosts">{items}</ul></dd>'
 
 def tinyfish_connect_section(x):
     a = x.get('auth') or {}
@@ -876,11 +972,13 @@ def tinyfish_connect_section(x):
     buttons = ''
     if docs_href: buttons += f'<a class="btn btn-secondary" href="{E(docs_href)}" rel="noopener">Official docs</a>'
     if s.get('url'): buttons += f'<a class="btn btn-primary" href="{E(s["url"])}" rel="noopener">Sign up</a>'
+    # Round 2 fix 5: Card/Phone required merged into one "Requirements" row
+    # (was two separate dt/dd pairs) -- same yn() values, same facts, just one
+    # compact line instead of two.
     return ('<section class="ap-card" id="connect"><h2>Connect</h2><dl class="ap-dl">'
             f'{tinyfish_hosts_dl(x.get("endpoints"))}'
             f'<dt>Auth</dt><dd>{E(a.get("type") or "unknown")} · {auth}</dd>'
-            f'<dt>Card required</dt><dd>{yn(s.get("requires_card"))}</dd>'
-            f'<dt>Phone required</dt><dd>{yn(s.get("requires_phone"))}</dd></dl>'
+            f'<dt>Requirements</dt><dd>Card: {yn(s.get("requires_card"))} · Phone: {yn(s.get("requires_phone"))}</dd></dl>'
             + (f'<div class="ap-nd20b-btnrow">{buttons}</div>' if buttons else '') + '</section>')
 
 AGG_NAME_TO_SLUG = {name: s for s, (name, _) in CATS.items()}
@@ -898,6 +996,27 @@ def tinyfish_register_section():
             '<p>This page never collects your key. Install SkeletonKey on your own machine and let your agent '
             'register TinyFish for you under your own account; the key it gets back stays in your local vault.</p>'
             '<a class="btn btn-primary" href="/#install">Set up SkeletonKey</a></section>')
+
+def tinyfish_route_item(rt):
+    """ND-26 step 6: name + link only, no price -- the one aggregator route we
+    have (Monid, $0.00) is a stale read, and refreshing it is a separate data
+    task, not a page-copy fix. Same route fields the generic `routes_section`
+    uses, just without the price/signup/payment/coverage columns."""
+    if rt['kind'] == 'direct':
+        head = ext(rt['link'], 'Direct') if rt['link'] else 'Direct'
+        return f'<li>{head} <span class="ap-ex">{E(rt["source_name"])}</span></li>'
+    n = f'<a href="/apis/aggregators/{E(rt["source_slug"])}/">{E(rt["source_name"])}</a>' if rt.get('aggregator_page') else E(rt['source_name'])
+    extra = f' <span class="ap-ex">{ext(rt["link"], "listing")} <span aria-hidden="true">&#8599;</span></span>' if rt.get('link') else ''
+    return f'<li>{n}{extra}</li>'
+
+def tinyfish_routes_section(x):
+    rts = x['routes']
+    if len(rts) < 2: return ''
+    items = ''.join(tinyfish_route_item(rt) for rt in rts)
+    return ('<section class="ap-card" id="routes"><h2>Other routes</h2>'
+            '<p class="ap-note">Besides registering your own account (see Connect), this data has also shown up '
+            "through the route below, billed through that route's own key, not yours.</p>"
+            f'<ul class="ap-pick">{items}</ul></section>')
 
 # ND-22: complete (non-truncated) meta description -- the generic `page()`
 # call below slices every other vendor's summary to 155 chars mid-sentence;
@@ -925,19 +1044,32 @@ def tinyfish_jsonld(desc):
     return f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":")).replace("</", "<\\/")}</script>\n'
 
 def tinyfish_vendor_body(x):
+    """ND-26: breadcrumb/title/FREE badge/updated date/one-line intro, then a
+    two-column layout -- left: agent prompt + free/paid line, the endpoint
+    catalog grouped by product with anchor filter tags, Use when, other
+    routes, sources, register; right: a sticky Connect card (A). The aside is
+    the layout's first child so at narrow widths (no grid, see apis.css) it
+    falls in plain DOM order right under the header, above the left column --
+    not after it."""
     raw = ENTRY_BY_SLUG.get(x['slug']) or {}
-    meta = badge(x['status'])
     b = [f'<nav class="ap-crumb" aria-label="Breadcrumb"><a href="/apis/">API index</a> <span aria-hidden="true">/</span> {E(x["category"])}</nav>',
-         f'<h1 class="ap-title">{E(x["name"])}</h1>', f'<p class="ap-meta">{meta} <span>Updated {E(x["checked_date"])}</span></p>']
-    b.append(cost_section(x))
-    b.append(purpose_section(raw.get('purpose')))
-    b.append(use_when_section(raw.get('use_when')))
-    b.append(tinyfish_calls_section_nd22(x.get('endpoints')))
-    b.append(tinyfish_connect_section(x))
-    b.append(also_on_line(x))
-    b.append(sources_section(x))
-    b.append(tinyfish_register_section())
-    b.append(routes_section(x))
+         f'<h1 class="ap-title">{E(x["name"])}</h1>',
+         f'<p class="ap-meta">{cost_pill(x)} <span>Updated {E(x["checked_date"])}</span></p>',
+         purpose_section(raw.get('purpose'))]
+    main = [c for c in [
+        tinyfish_prompt_section(x),
+        tinyfish_calls_section(x.get('endpoints')),
+        use_when_section(raw.get('use_when')),
+        also_on_line(x),
+        tinyfish_routes_section(x),
+        sources_section(x),
+        tinyfish_register_section(),
+    ] if c]
+    b.append('<div class="ap-nd26-layout">'
+              f'<aside class="ap-nd26-side">{tinyfish_connect_section(x)}</aside>'
+              f'<div class="ap-nd26-main">{"".join(main)}</div>'
+              '</div>')
+    b.append(TINYFISH_COPY_SCRIPT)
     return '\n'.join(c for c in b if c)
 
 def vendor_body(x):
@@ -1212,7 +1344,7 @@ for x in ALL_ROWS:
     os.makedirs(os.path.join(out, x['slug']))
     title = f'{x["name"]} API — SkeletonKey API index'
     if x['slug'] == 'tinyfish':
-        desc, extra_head, body_class = TINYFISH_META_DESC, tinyfish_jsonld(TINYFISH_META_DESC), 'ap-nd22'
+        desc, extra_head, body_class = TINYFISH_META_DESC, tinyfish_jsonld(TINYFISH_META_DESC), 'ap-nd26'
     else:
         desc, extra_head, body_class = (x.get('summary') or x['name'])[:155], (NOINDEX if x['visibility'] == 'hidden' else ''), ''
     open(os.path.join(out, x['slug'], 'index.html'), 'w').write(
