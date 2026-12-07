@@ -533,7 +533,7 @@ def page(title, desc, path, body, extra_head='', body_class=''):
 <link rel="preload" href="/fonts/fraunces.woff2?v=4" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/manrope.woff2?v=4" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=7">
-<link rel="stylesheet" href="/apis/apis.css?v=3">
+<link rel="stylesheet" href="/apis/apis.css?v=4">
 <link rel="alternate" type="application/json" href="/apis.json">
 {extra_head}</head>
 <body class="{cls}">
